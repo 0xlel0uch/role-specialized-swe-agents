@@ -123,5 +123,17 @@ Who: assistant (HF API, no weight download)
 - Instance type / region for AWS.
 - Whether to serve Qwen via vLLM, SGLang, or a hosted API.
 - Which exact Lite `instance_id` is the smoke-test task.
-- LoRA rank, sequence length, or training library (Unsloth vs PEFT vs torchtune).
 - Any dependency versions in our `requirements.txt` (still empty on purpose).
+
+---
+
+### 2026-10-31 — LoRA scripts live beside, not inside, the full-FT baseline
+
+Status: decided (Sameer workstream)
+Who: assistant (Sameer: LoRA scripts; Misha: full-FT replication)
+
+**Decision:** Put LoRA/QLoRA on `feat/lora-training` under `src/training/` and `configs/lora/`. Do not edit `configs/replication/` or claim a LoRA run is the SWE-Gym 7B full-FT reproduction. First adapter is a **shared** LoRA on the official 491-row SFT mix (assistant-only loss). That is a B3 *data precursor*, not B3, until role-labeled navigator/coder JSONL exists.
+
+**Starting values (not tuned):** PEFT LoRA, rank 16, alpha 32, QLoRA 4-bit default, `max_seq_len=4096` (32K only after a measured GPU benchmark). Library: Hugging Face PEFT + transformers, not torchtune, so adapter export is a standard `adapter_model.safetensors` folder Anya can load later.
+
+**Rejected alternatives:** Changing Misha's full-FT YAML to LoRA; Unsloth (harder to pin); training on the invented navigator/coder examples in `CURSOR_CONTEXT.md`.

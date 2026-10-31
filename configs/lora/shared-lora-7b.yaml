@@ -1,0 +1,36 @@
+# Same as shared-qlora-7b.yaml but 16-bit LoRA (no bitsandbytes).
+# Use only if the host has enough VRAM; QLoRA is the default for the $450 cap.
+
+experiment_id: shared-lora-sft
+description: >
+  16-bit LoRA control against QLoRA. Same data and rank as shared-qlora-sft.
+
+model_id: Qwen/Qwen2.5-Coder-7B-Instruct
+model_revision: c03e6d358207e414f1eca0bb1891e29f1db0e242
+
+data_path: data/openhands_sft.jsonl
+output_dir: adapters/shared-lora-sft
+
+lora_rank: 16
+lora_alpha: 32
+lora_dropout: 0.05
+target_modules:
+  - q_proj
+  - k_proj
+  - v_proj
+  - o_proj
+  - gate_proj
+  - up_proj
+  - down_proj
+quantization: none
+
+max_seq_len: 4096
+batch_size: 1
+gradient_accumulation_steps: 8
+learning_rate: 0.0002
+weight_decay: 0.0
+max_steps: 50
+warmup_steps: 5
+seed: 42
+train_on_input: false
+roles: []
