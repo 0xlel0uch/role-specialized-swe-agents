@@ -87,8 +87,9 @@ def tokenize_messages(
         labels.extend(ids if supervise else [IGNORE_INDEX] * len(ids))
 
     if len(input_ids) > max_seq_len:
-        input_ids = input_ids[:max_seq_len]
-        labels = labels[:max_seq_len]
+        # Keep the tail so assistant targets survive long trajectories.
+        input_ids = input_ids[-max_seq_len:]
+        labels = labels[-max_seq_len:]
     if not any(label != IGNORE_INDEX for label in labels):
         raise ValueError("example has no supervised (assistant) tokens")
     return TokenizedExample(
@@ -110,12 +111,15 @@ def load_tokenized_examples(
 ) -> list[TokenizedExample]:
     examples: list[TokenizedExample] = []
     for row in iter_sft_rows(path, roles=roles):
-        example = tokenize_messages(
-            row["messages"],
-            tokenizer,
-            train_on_input=train_on_input,
-            max_seq_len=max_seq_len,
-        )
+        try:
+            example = tokenize_messages(
+                row["messages"],
+                tokenizer,
+                train_on_input=train_on_input,
+                max_seq_len=max_seq_len,
+            )
+        except ValueError:
+            continue
         examples.append(
             TokenizedExample(
                 input_ids=example.input_ids,
@@ -125,4 +129,6 @@ def load_tokenized_examples(
                 source_role=row.get("role"),
             )
         )
+    if not examples:
+        raise ValueError(f"no supervised examples in {path}")
     return examples

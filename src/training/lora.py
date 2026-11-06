@@ -44,9 +44,11 @@ def plan_from_config(config: LoraTrainConfig) -> LoraPlan:
 def attach_lora(model: Any, plan: LoraPlan) -> Any:
     """Wrap a Hugging Face causal LM. Imports PEFT only when called."""
     try:
-        from peft import LoraConfig, get_peft_model
+        from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
     except ImportError as exc:
         raise ImportError("peft is required to attach adapters; not needed for config/data tests") from exc
+    if plan.quantization == "4bit":
+        model = prepare_model_for_kbit_training(model)
     peft_config = LoraConfig(**plan.to_peft_kwargs())
     wrapped = get_peft_model(model, peft_config)
     return wrapped

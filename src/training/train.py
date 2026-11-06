@@ -120,17 +120,22 @@ def _load_backbone(config: LoraTrainConfig, local_model_path: Path | None, allow
 
 
 def run_optimizer(model: Any, examples: list[TokenizedExample], config: LoraTrainConfig) -> dict[str, float]:
+    import random
+
     import torch
 
     if not examples:
         raise ValueError("no training examples")
+    order = list(range(len(examples)))
+    rng = random.Random(config.seed)
+    rng.shuffle(order)
     params = [param for param in model.parameters() if param.requires_grad]
     optimizer = torch.optim.AdamW(params, lr=config.learning_rate, weight_decay=config.weight_decay)
     model.train()
     step = 0
     last_loss = 0.0
     while step < config.max_steps:
-        example = examples[step % len(examples)]
+        example = examples[order[step % len(order)]]
         batch = {
             "input_ids": torch.tensor([example.input_ids], dtype=torch.long),
             "labels": torch.tensor([example.labels], dtype=torch.long),
@@ -145,7 +150,9 @@ def run_optimizer(model: Any, examples: list[TokenizedExample], config: LoraTrai
             optimizer.zero_grad()
         last_loss = float(loss.detach().cpu())
         step += 1
-    return {"steps": float(step), "last_loss": last_loss}
+        if step == 1 or step % 50 == 0 or step == config.max_steps:
+            print(f"step {step}/{config.max_steps} loss={last_loss:.4f}", flush=True)
+    return {"steps": float(step), "last_loss": last_loss, "n_examples": float(len(examples))}
 
 
 def train(config: LoraTrainConfig, local_model_path: Path | None, allow_download: bool) -> Path:

@@ -137,3 +137,14 @@ Who: assistant (Sameer: LoRA scripts; Misha: full-FT replication)
 **Starting values (not tuned):** PEFT LoRA, rank 16, alpha 32, QLoRA 4-bit default, `max_seq_len=4096` (32K only after a measured GPU benchmark). Library: Hugging Face PEFT + transformers, not torchtune, so adapter export is a standard `adapter_model.safetensors` folder Anya can load later.
 
 **Rejected alternatives:** Changing Misha's full-FT YAML to LoRA; Unsloth (harder to pin); training on the invented navigator/coder examples in `CURSOR_CONTEXT.md`.
+
+---
+
+### 2026-11-06 — QLoRA fits on g5.2xlarge at 4096; R2 is one shared pass
+
+Status: decided (measured smoke)
+Who: Sameer + assistant, AWS us-east-1 A10G
+
+**Decision:** Keep QLoRA 4-bit, rank 16, seq 4096. Do not jump to 32K. First real run (R2 / single-agent LoRA) is one shuffled pass over the 491 official trajectories (`max_steps=491`, accum 8). Smoke (5 steps) is logged in `docs/compute_log.md` and is not a result.
+
+**Why:** 5 steps completed without OOM on 22 GiB; last loss 0.79; adapter 155 MB. Account GPU quota is now non-zero. Stop the instance between runs.
