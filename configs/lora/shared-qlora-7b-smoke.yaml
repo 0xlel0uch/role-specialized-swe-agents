@@ -1,0 +1,35 @@
+# Short GPU smoke only. Not a training run. Do not report as R2 results.
+experiment_id: shared-qlora-sft-smoke
+description: >
+  Five optimizer steps of 4-bit QLoRA on the official 491 trajectories.
+  Used to measure VRAM and step time on g5.2xlarge.
+
+model_id: Qwen/Qwen2.5-Coder-7B-Instruct
+model_revision: c03e6d358207e414f1eca0bb1891e29f1db0e242
+
+data_path: data/openhands_sft.jsonl
+output_dir: adapters/shared-qlora-sft-smoke
+
+lora_rank: 16
+lora_alpha: 32
+lora_dropout: 0.05
+target_modules:
+  - q_proj
+  - k_proj
+  - v_proj
+  - o_proj
+  - gate_proj
+  - up_proj
+  - down_proj
+quantization: 4bit
+
+max_seq_len: 4096
+batch_size: 1
+gradient_accumulation_steps: 1
+learning_rate: 0.0002
+weight_decay: 0.0
+max_steps: 5
+warmup_steps: 0
+seed: 42
+train_on_input: false
+roles: []

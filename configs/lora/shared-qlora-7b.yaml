@@ -1,0 +1,43 @@
+# Shared QLoRA on the official successful OpenHands SFT mix.
+# Precursor to B3 (one adapter, both roles). Not B3 until role-labeled
+# navigator/coder examples exist. Not a full-FT replication (see configs/replication/).
+# Rank/seq-len are starting values, not tuned. Do not use 32768 until a GPU
+# memory benchmark is measured (CURSOR_CONTEXT Gate 5).
+
+experiment_id: shared-qlora-sft
+description: >
+  One LoRA on the 491 official successful trajectories, assistant-only loss.
+  QLoRA 4-bit. Same source examples B4 will later split by role.
+
+model_id: Qwen/Qwen2.5-Coder-7B-Instruct
+model_revision: c03e6d358207e414f1eca0bb1891e29f1db0e242
+
+# Local export only. scripts/load_data.py writes this; do not commit the file.
+data_path: data/openhands_sft.jsonl
+output_dir: adapters/shared-qlora-sft
+
+lora_rank: 16
+lora_alpha: 32
+lora_dropout: 0.05
+target_modules:
+  - q_proj
+  - k_proj
+  - v_proj
+  - o_proj
+  - gate_proj
+  - up_proj
+  - down_proj
+quantization: 4bit
+
+max_seq_len: 4096
+batch_size: 1
+gradient_accumulation_steps: 8
+learning_rate: 0.0002
+weight_decay: 0.0
+# One pass over the 491 official trajectories; accum 8 => 61 optimizer updates.
+max_steps: 491
+warmup_steps: 5
+seed: 42
+train_on_input: false
+# Empty = use every row. Set to [navigator] or [coder] after role labels exist.
+roles: []
