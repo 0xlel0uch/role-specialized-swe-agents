@@ -19,6 +19,23 @@ Record actual GPU use and approximate $. Not paper results.
 
 This is a wiring check. Do not cite it as R2 or as a SWE-Gym replica.
 
-## Next run (R2)
+## 2026-11-06 — R2 shared QLoRA one pass
 
-One shared QLoRA pass over the same 491 trajectories (`configs/lora/shared-qlora-7b.yaml`): `max_steps=491`, `gradient_accumulation_steps=8` → 61 optimizer updates. Still not role-split R4. Still not 32K.
+| | |
+|---|---|
+| Experiment | `shared-qlora-sft` (R2) |
+| Host | AWS `us-east-1` `44.200.43.6`, NVIDIA A10G, same disk as the smoke |
+| Config | `configs/lora/shared-qlora-7b.yaml` |
+| Method | PEFT LoRA r=16 α=32, 4-bit QLoRA, seq 4096, `max_steps=491`, accum 8, seed 42, shuffle |
+| Outcome | `trained: true`, last_loss 0.782, adapter 155 MB, trainable 40,370,176 / 4,393,342,464 |
+| Loss print | 1: 0.97, 50: 0.42, 100: 0.53, 150: 0.38, 200: 0.36, 250: 0.64, 300: 0.88, 350: 0.43, 400: 0.81, 450: 1.15, 491: 0.78 |
+| Wall clock | ~1h 20m including 4-bit load (~2 min) |
+| Peak VRAM | 18763 MiB / 23028 MiB, GPU util 100% during steps |
+| Adapter | `adapters/shared-qlora-sft/` (instance + laptop copy). Log `/tmp/r2-train.log` |
+| Cost | ~1.3h compute + **~5h idle** before a human stop. On-demand g5.2xlarge ~$1.21/h. Idle was wasted. Next GPU jobs use `scripts/train_lora_gpu.sh` (Stop on EXIT). |
+
+This is one shared adapter on the official 491 trajectories. Not role-split R4. Not a SWE-bench number.
+
+## Next run
+
+Role-split R4 is blocked on Member C role labels. Do not start another GPU job without `scripts/train_lora_gpu.sh`.

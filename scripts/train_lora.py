@@ -4,8 +4,9 @@
 Examples (CPU, no weights):
     python scripts/train_lora.py --config configs/lora/shared-qlora-7b.yaml --dry-run
 
-A real 7B run is AWS-only, after a written cost estimate. This script will not
-download the backbone unless you pass --allow-download.
+A real 7B run is AWS-only, after a written cost estimate. On the GPU box use
+``scripts/train_lora_gpu.sh`` so the instance Stop-shutdowns when the job ends.
+This script will not download the backbone unless you pass --allow-download.
 """
 
 from __future__ import annotations

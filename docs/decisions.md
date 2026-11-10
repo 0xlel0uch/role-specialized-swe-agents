@@ -148,3 +148,16 @@ Who: Sameer + assistant, AWS us-east-1 A10G
 **Decision:** Keep QLoRA 4-bit, rank 16, seq 4096. Do not jump to 32K. First real run (R2 / single-agent LoRA) is one shuffled pass over the 491 official trajectories (`max_steps=491`, accum 8). Smoke (5 steps) is logged in `docs/compute_log.md` and is not a result.
 
 **Why:** 5 steps completed without OOM on 22 GiB; last loss 0.79; adapter 155 MB. Account GPU quota is now non-zero. Stop the instance between runs.
+
+---
+
+### 2026-11-06 — GPU jobs Stop the instance on EXIT
+
+Status: decided
+Who: Sameer
+
+**Decision:** Real GPU runs go through `scripts/train_lora_gpu.sh`, which wraps the trainer in `scripts/run_and_stop.sh`. That script `sudo shutdown -h now` after the job (success or failure). That is **Stop**, not Terminate: the EBS volume with weights/data/adapters is kept. It refuses to shut down unless EC2 metadata is reachable, so a laptop run cannot power off the Mac.
+
+**Why:** R2 finished at 23:35 UTC and the box sat idle until checked ~5h later. Console stop is easy to forget; the job itself should turn the GPU off.
+
+**Rejected alternatives:** IAM `ec2:StopInstances` from the instance (needs an instance role we do not have); stopping from the laptop AWS CLI (this account's local keys are invalid).
