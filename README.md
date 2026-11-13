@@ -15,3 +15,4 @@ GPU run and SWE-bench evaluation have not been executed.
 - [Verified diagnostic and results](docs/replication/colab-t4-diagnostic.md)
 - [7B configuration and token census](docs/replication/7b-training-config.md)
 - [Staging requirements and remaining checks](docs/replication/preflight-review.md)
+- [500-issue B0/B1 evaluation runner and preparation](docs/replication/final-evaluation-runner.md)

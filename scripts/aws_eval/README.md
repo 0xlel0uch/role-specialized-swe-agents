@@ -51,6 +51,87 @@ ARM=B1 ./03_smoke_test.sh
 ARM=B1 ./06_run_one.sh django__django-11099
 ```
 
+### LiteLLM installation compatibility fix
+
+The upstream lock pins `litellm==1.52.5`, which is no longer available from PyPI.
+`04_setup_openhands.sh` now uses `install_openhands_deps.py` to install **1.53.1**
+from a temporary copy of the lock, with PyPI's SHA256 hashes. Its core dependency
+requirements match 1.52.5's locked requirements. Every other package pin, including
+the SWE-bench harness commit, stays unchanged. The original `pyproject.toml` and
+`poetry.lock` are never edited; the helper checks for prior edits before installing.
+No dependency resolution or `poetry update` is performed.
+
+The runtime Docker image performs a separate dependency installation. Before the
+agent starts, `06_run_one.sh` uses `prepare_runtime_image.py` to generate the
+upstream build context, apply the same lock overlay to its copied `poetry.lock`,
+and build under `role-specialized/openhands-runtime-litellm1531-v3`. OpenHands uses
+that namespace to find and reuse the prepared image. Original upstream images
+are not reused or overwritten. Full Docker output is saved in
+`~/work/logs/build-<run_id>.log`; a failed build stops before agent retries.
+The build time remains included in inference/setup timing. Source files in the
+upstream checkout are never patched. Each result records `runtime_image_repo`.
+The copied Dockerfile also disables Poetry cache-cleanup confirmation and passes
+`--yes` to micromamba cleanup. Without these flags, cleanup can loop on
+`Delete ... entries? ... Aborted` when Docker's build stdin is closed.
+
+### Workspace directory-listing correction (runtime v3)
+
+The fork links `/workspace/<repo>` to `/testbed`. In pinned `openhands-aci==0.1.0`,
+the editor's directory view runs `find <path> ...`, which lists only the symlink
+itself when given this workspace path. The observed xarray pilot displayed no
+repository contents for this reason. `patch_runtime_editor.py` changes this to
+`find -H <path> ...` inside the image, following the starting symlink while
+preserving hidden-file filtering and not traversing nested symlinks.
+
+Image construction now runs the actual public `file_editor` against a temporary
+repository and workspace symlink, checking directory/file views and filtering.
+The build fails if the source version/pattern differs or this check fails.
+Look for `PASS: editor lists workspace symlink contents` in the build log.
+The `v3` namespace prevents reuse of the earlier runtime image, and result rows
+record `runtime_editor_patch=find-H-v1`. This is a documented runtime-tool change
+from the pinned upstream setup, not evidence of an exact paper reproduction.
+
+Preserve all v2 pilot outputs. Use fresh names such as
+`pilot3fixed-b1-<issue>` and `pilot3fixed-b0-<issue>` for a separate corrected pilot
+on the same task list. Do not merge the old and corrected pilot measurements.
+
+After a failed LiteLLM install, update this project to include the fix and rerun:
+
+```bash
+cd ~/role-specialized-swe-agents/scripts/aws_eval
+bash 04_setup_openhands.sh
+```
+
+Existing successful package installations are reused. Setup finishes by checking
+that OpenHands' LLM class imports with LiteLLM 1.53.1 and that both arm configs use
+text-based tool calls. `06_run_one.sh` records the installed `litellm_version` in
+each result. This is an explicit dependency deviation from the upstream baseline;
+local lock checks do not establish successful GPU inference on AWS. Running a plain
+upstream `poetry install` would request the unavailable 1.52.5 again; use `04`.
+
+Artifact metadata: https://pypi.org/pypi/litellm/1.53.1/json.
+
+### vLLM tokenizer compatibility fix
+
+vLLM 0.8.5 declares `transformers>=4.51.1` without an upper bound. Newer
+Transformers releases can remove the `all_special_tokens_extended` API it uses,
+causing startup to fail before serving. `vllm-requirements.txt` pins Transformers
+4.51.3 alongside vLLM 0.8.5; setup installs them together, and `02` checks the
+versions and API before model loading. This addresses tokenizer compatibility;
+GPU model loading and generation still require validation on the instance.
+
+To repair an existing serving environment without rerunning system setup:
+
+```bash
+cd ~/role-specialized-swe-agents
+export PATH="$HOME/.local/bin:$PATH"
+uv pip install --python "${WORK:-$HOME/work}/venv-vllm/bin/python" \
+  -r scripts/aws_eval/vllm-requirements.txt
+uv pip check --python "${WORK:-$HOME/work}/venv-vllm/bin/python"
+```
+
+Upstream requirements: https://github.com/vllm-project/vllm/blob/v0.8.5/requirements/common.txt.
+
 `06_run_one.sh` refuses to run if the served model doesn't match `ARM` or the issue isn't in the
 dataset. It pulls the one image it needs, runs the agent, runs the official tests, and prints:
 
@@ -73,8 +154,67 @@ plus status, tokens, seconds, and $. Raw trajectories stay in `external/OpenHand
 
 **Status values:** `resolved`, `unresolved`, `empty-patch`, `test-env-failed` (harness error),
 `infrastructure-failed` (agent/runtime error), `not-test-run`.
+Harness grading takes precedence over agent errors. Loop detection and iteration
+limits remain in the `error` field but are not infrastructure failures by
+themselves: a graded patch is resolved/unresolved, and no patch is empty-patch.
+Earlier result rows written before this correction retain their original labels;
+consult their saved `report.json` for the official outcome.
 
 ## 2. After one issue works
+
+Validate the conversion/test/grading path before scaling model runs. From
+`external/OpenHands`, using the already-built Sphinx test environment:
+
+```bash
+poetry run python ../../scripts/aws_eval/07_check_harness.py sphinx-doc__sphinx-11445
+```
+
+This makes no model calls. It runs the dataset's reference fix (must resolve)
+and a nonempty unrelated-file patch (must not resolve), through the same
+OpenHands output converter and pinned SWE-bench harness. Each control has a fresh
+run ID and isolated test container. Checks require successful patch application,
+all expected pass-to-pass tests passing, all required regression tests passing
+for the reference fix, and a regression failure for the unrelated patch. Merely
+getting `resolved: false` from a broken test environment cannot pass the check.
+
+Evidence and reference patches stay under `~/work/harness_controls/<session>/`,
+outside model outputs. Full harness logs stay in OpenHands' `logs/run_evaluation/`
+under separate `control-...` IDs. Results are never appended to `runs.jsonl`.
+Do not expose control/reference patches to agents. Expected final message:
+`PASS: reference resolves; unrelated patch does not.` If either control fails,
+inspect the saved `summary.json`, grading report and test output before scaling.
+This checks one issue's harness path, not every repository or the entire agent.
+
+### Matplotlib 24026 test-image repair
+
+The locally rebuilt test image was observed to contain pandas 3.1.0 and NumPy
+1.25.2; pandas import fails because it requires NumPy >=2.0.2. The reference fix
+passed both regression tests but had 13 pandas-related existing-test errors.
+Those grades must not be treated as model-caused regressions.
+
+From OpenHands' Poetry environment, run:
+
+```bash
+poetry run python ../../scripts/aws_eval/08_repair_matplotlib_image.py
+poetry run python ../../scripts/aws_eval/07_check_harness.py matplotlib__matplotlib-24026
+```
+
+The repair refuses unexpected package versions. It backs up the original image,
+derives a new one with `pandas==1.5.3` using `--no-deps`, and requires successful
+imports with unchanged NumPy 1.25.2 before moving the harness tag. Evidence under
+`~/work/harness_repairs/<session>/repair.json` records both image IDs and the backup
+tag. No host packages or agent runtime images change. This is a documented test
+environment deviation, scoped only to `matplotlib__matplotlib-24026`.
+If pandas 1.5's required `pytz` dependency is absent, the repair also installs
+`pytz==2023.3` and records that addition; existing pytz versions are retained.
+The import check alone does not validate grading: both fresh controls must pass.
+Control evidence records the actual test-image ID and labels. Afterward, retest
+saved B0/B1 patches under fresh evaluation IDs, preserving all original results.
+New `06` summaries also record `test_image_id`. The repair is explicit rather
+than automatically applied to other tasks or newly built environments.
+
+To restore the old harness tag, use the recorded `backup_tag` in:
+`docker tag <backup_tag> sweb.eval.x86_64.matplotlib__matplotlib-24026:latest`.
 
 1. Run 3–5 more fixed issues per arm, so the per-issue time and $ aren't one lucky case.
 2. Freeze the task manifest (once, then commit it):
@@ -130,3 +270,13 @@ Proposed; these need a human to confirm and log them:
 | Agent stops with a context-length error | Expected for some issues (the paper also caps at 32K); counts as a failed issue. |
 | `run_infer.sh` complains about uncommitted changes | Something besides `config.toml` changed in `external/OpenHands`. Check `git status` there. |
 | Rerunning an issue skips it | The fork resumes from an existing `output.jsonl`. Pass a new experiment name: `./06_run_one.sh <id> <name>`. |
+
+## Full 500-issue evaluation
+
+The resumable paired B0/B1 runner is documented in
+[final-evaluation-runner.md](../../docs/replication/final-evaluation-runner.md).
+Its public task manifest is pinned to all 500 Verified issues. The selected
+`configs/evaluation/verified500.repo-settings.json` protocol keeps this repo's
+existing B0/B1 settings and evaluates all 500 issues per arm. Historical
+paper-replication questions do not block this selected configuration. Use
+`06_run_one.sh` for pilots, not as the full batch runner.

@@ -59,12 +59,19 @@ def test_tokens_time_and_dollars(tmp_path: Path) -> None:
     ({"empty_patch_ids": [IID]}, None, "", "empty-patch"),
     (None, None, "", "empty-patch"),
     (None, None, "diff", "not-test-run"),
-    ({"resolved_ids": [IID]}, "Runtime crashed", "diff", "infrastructure-failed"),
+    ({"resolved_ids": [IID]}, "Agent got stuck in a loop", "diff", "resolved"),
+    ({"unresolved_ids": [IID]}, "Agent reached maximum iteration in headless mode. Current iteration: 100.00, max iteration: 100.00", "diff", "unresolved"),
+    ({"empty_patch_ids": [IID]}, "Agent got stuck in a loop", "", "empty-patch"),
+    (None, "Agent got stuck in a loop", "", "empty-patch"),
+    (None, "Agent got stuck in a loop", "diff", "not-test-run"),
+    (None, "Runtime crashed", "diff", "infrastructure-failed"),
+    ({"incomplete_ids": [IID]}, "Runtime crashed", "diff", "infrastructure-failed"),
 ])
 def test_outcome_categories(tmp_path: Path, report, error, patch, expected) -> None:
     out = make_run(tmp_path, report=report, error=error, patch=patch)
     [s] = cost_report.build_summaries(str(out), 100, 10, 1.0)
     assert s["status"] == expected
+    assert s["error"] == error
 
 
 def test_missing_completion_logs_are_zero(tmp_path: Path) -> None:

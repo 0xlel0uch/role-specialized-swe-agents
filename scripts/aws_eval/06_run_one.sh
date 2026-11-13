@@ -46,7 +46,13 @@ trap 'rm -f "$OH_DIR/$SELECT_FILE"' EXIT
 echo "== 4/6 Agent rollout ($ARM, local Docker runtime, temp 0, max $MAX_ITER turns)"
 unset ALLHANDS_API_KEY SANDBOX_REMOTE_RUNTIME_API_URL EVAL_DOCKER_IMAGE_PREFIX
 export RUNTIME=eventstream USE_INSTANCE_IMAGE=true USE_HINT_TEXT=false
+# The container installs its own dependencies. Prepare the same LiteLLM fix as
+# the host, in a separate image namespace so original images are never reused.
+export OH_RUNTIME_RUNTIME_IMAGE_REPO="role-specialized/openhands-runtime-litellm1531-v3"
 t0=$(date +%s)
+BASE_IMAGE="docker.io/$IMAGE_NAMESPACE/sweb.eval.x86_64.${INSTANCE_ID//__/_s_}"
+poetry run python "$HERE/prepare_runtime_image.py" "${BASE_IMAGE,,}" \
+  2>&1 | tee "$LOG_DIR/build-$RUN_ID.log"
 ./evaluation/swe_bench/scripts/run_infer.sh \
   "$LLM_CONFIG" HEAD CodeActAgent 1 "$MAX_ITER" 1 "$DATASET" "$SPLIT" 1 \
   2>&1 | tee "$LOG_DIR/infer-$RUN_ID.log"
@@ -79,5 +85,9 @@ poetry run python "$REPO_ROOT/src/evaluation/cost_report.py" \
          model_repo="$MODEL_REPO" model_revision="$MODEL_REVISION" \
          openhands_commit="$OH_COMMIT" swebench_harness_commit="$SWEBENCH_FORK_COMMIT" \
          dataset="$DATASET" split="$SPLIT" max_iter="$MAX_ITER" temperature=0 \
+         litellm_version="$(poetry run python -c 'from importlib.metadata import version; print(version("litellm"))')" \
+         runtime_image_repo="$OH_RUNTIME_RUNTIME_IMAGE_REPO" \
+         runtime_editor_patch=find-H-v1 \
+         test_image_id="$(docker image inspect --format '{{.Id}}' "sweb.eval.x86_64.${INSTANCE_ID}:latest")" \
          gpu_type="$GPU_INSTANCE_TYPE" repo_commit="$(git -C "$REPO_ROOT" rev-parse --short HEAD)" \
   --append-to "$REPO_ROOT/experiments/gate3/runs.jsonl"

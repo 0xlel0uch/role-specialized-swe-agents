@@ -2,7 +2,8 @@
 # Clone SWE-Gym's OpenHands fork into external/ at the pinned commit, install it,
 # and write config.toml with one LLM group per arm.
 set -euo pipefail
-source "$(dirname "$0")/env.sh"
+HERE="$(cd "$(dirname "$0")" && pwd)"
+source "$HERE/env.sh"
 export PATH="$HOME/.local/bin:$PATH"
 
 if [ ! -d "$OH_DIR/.git" ]; then
@@ -16,7 +17,9 @@ echo "OpenHands fork @ $(git rev-parse --short HEAD); $(grep -m1 "VERSION =" ope
 # Python 3.12 env with the evaluation group (SWE-Gym's SWE-bench fork, resolved by poetry.lock).
 # Skip the llama-index group: it pulls in torch, which nothing here needs.
 poetry env use "$(uv python find 3.12)"
-poetry install --without llama-index,dev,test
+# Install from a temporary lock overlay: PyPI no longer serves LiteLLM 1.52.5.
+# Keep the upstream checkout and every other locked dependency unchanged.
+"$(uv python find 3.12)" "$HERE/install_openhands_deps.py"
 
 locked=$(awk '/^name = "swebench"/,/^\[\[package\]\]/' poetry.lock | sed -n 's/^resolved_reference = "\(.*\)"/\1/p')
 if [ "$locked" != "$SWEBENCH_FORK_COMMIT" ]; then

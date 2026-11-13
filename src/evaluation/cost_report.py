@@ -78,13 +78,20 @@ def history_span(history: list[Any]) -> float:
 
 
 def outcome(instance_id: str, row: dict[str, Any], report: dict[str, Any] | None) -> str:
-    """One status per issue, distinguishing agent/infra failures from test outcomes."""
-    if row.get("error"):
-        return "infrastructure-failed"
+    """Prefer harness grading; agent stopping conditions do not invalidate a patch."""
     if report:
         for key, status in _STATUS_FROM_REPORT:
-            if instance_id in report.get(key, []):
+            if key != "incomplete_ids" and instance_id in report.get(key, []):
                 return status
+    error = row.get("error")
+    expected_stop = isinstance(error, str) and (
+        error == "Agent got stuck in a loop"
+        or error.startswith("Agent reached maximum iteration in headless mode.")
+    )
+    if error and not expected_stop:
+        return "infrastructure-failed"
+    if report and instance_id in report.get("incomplete_ids", []):
+        return "not-test-run"
     if not ((row.get("test_result") or {}).get("git_patch") or "").strip():
         return "empty-patch"
     return "not-test-run"
@@ -150,7 +157,7 @@ def print_summary(s: dict[str, Any]) -> None:
     print(f"\n{s['instance_id']}  [{s.get('experiment_id', '?')}]")
     print(f"  status              {s['status']}   (patch: {s['patch_lines']} lines)")
     if s["error"]:
-        print(f"  error               {s['error']}")
+        print(f"  agent stop/error    {s['error']}")
     print(f"  agent loop          {s['agent_seconds'] / 60:6.1f} min   ({s['llm_calls']} LLM calls)")
     print(f"  container setup     {s['setup_seconds'] / 60:6.1f} min   (first run per image builds a runtime image)")
     print(f"  test execution      {s['eval_seconds'] / 60:6.1f} min")

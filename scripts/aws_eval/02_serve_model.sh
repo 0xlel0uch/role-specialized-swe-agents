@@ -6,6 +6,21 @@ source "$(dirname "$0")/env.sh"
 # shellcheck disable=SC1091
 source "$WORK/venv-vllm/bin/activate"
 
+# Fail before downloading weights if setup predates the tokenizer compatibility pin.
+python - <<'PY'
+from importlib.metadata import version
+from transformers import PreTrainedTokenizerBase
+
+if version("vllm") != "0.8.5" or version("transformers") != "4.51.3":
+    raise SystemExit(
+        "Incompatible serving dependencies. Run: uv pip install --python "
+        '"$WORK/venv-vllm/bin/python" -r scripts/aws_eval/vllm-requirements.txt '
+        "(from the project root, with WORK set to your work directory)."
+    )
+assert hasattr(PreTrainedTokenizerBase, "all_special_tokens_extended")
+print("PASS: serving dependency versions and tokenizer API")
+PY
+
 echo "Serving $ARM: $MODEL_REPO @ $MODEL_REVISION as '$SERVED_NAME'"
 
 # Flags and why:

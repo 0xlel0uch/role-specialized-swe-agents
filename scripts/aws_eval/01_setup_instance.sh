@@ -3,7 +3,8 @@
 # Assumes the "Deep Learning Base OSS Nvidia Driver GPU AMI (Ubuntu 22.04)",
 # which ships NVIDIA drivers, Docker, and the NVIDIA container toolkit.
 set -euo pipefail
-source "$(dirname "$0")/env.sh"
+HERE="$(cd "$(dirname "$0")" && pwd)"
+source "$HERE/env.sh"
 
 echo "== GPU"
 nvidia-smi --query-gpu=name,memory.total --format=csv
@@ -53,7 +54,8 @@ if [ ! -d "$WORK/venv-vllm" ]; then
 fi
 # shellcheck disable=SC1091
 source "$WORK/venv-vllm/bin/activate"
-uv pip install "vllm==0.8.5"
+uv pip install -r "$HERE/vllm-requirements.txt"
+uv pip check
 deactivate
 
 echo
