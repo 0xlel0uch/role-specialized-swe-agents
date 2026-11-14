@@ -1,0 +1,3620 @@
+{
+  "dataset": {
+    "count": 500,
+    "name": "princeton-nlp/SWE-bench_Verified",
+    "revision": "c104f840cc67f8b6eec6f759ebc8b2693d585d4a",
+    "split": "test"
+  },
+  "experiment_id": "5cd387d230e4c508fe6e5d60344015b0d230d3b685827c00ad44dd1926a038de",
+  "protocol": {
+    "adapter": "openhands-fork-v3",
+    "controls": [
+      "sphinx-doc__sphinx-11445",
+      "matplotlib__matplotlib-24026"
+    ],
+    "description": "All 500 Verified issues per arm with a 30-turn agent limit and validated prebuilt-image grading; other model and evaluation settings retained.",
+    "grading": {
+      "controls": "per-issue-reference-and-unrelated",
+      "mode": "prebuilt"
+    },
+    "harness": {
+      "commit": "e440817248cf29bee71ca9ab3c3a762177ab8f7c",
+      "repo": "https://github.com/SWE-Gym/SWE-Bench-Fork"
+    },
+    "max_turns": 30,
+    "models": {
+      "B0": {
+        "llm_config": "llm.b0",
+        "repo": "Qwen/Qwen2.5-Coder-7B-Instruct",
+        "revision": "c03e6d358207e414f1eca0bb1891e29f1db0e242",
+        "served_name": "qwen25-coder-7b-b0",
+        "tokenizer_repo": "Qwen/Qwen2.5-Coder-7B-Instruct",
+        "tokenizer_revision": "c03e6d358207e414f1eca0bb1891e29f1db0e242"
+      },
+      "B1": {
+        "llm_config": "llm.b1",
+        "repo": "SWE-Gym/OpenHands-7B-Agent",
+        "revision": "97054e70501d79c27499518af5ce613be6278bcb",
+        "served_name": "swe-gym-7b-b1",
+        "tokenizer_repo": "Qwen/Qwen2.5-Coder-7B-Instruct",
+        "tokenizer_revision": "c03e6d358207e414f1eca0bb1891e29f1db0e242"
+      }
+    },
+    "protocol_basis": "existing-repository-settings",
+    "replication_notes": [
+      "Uses the existing CodeAct 2.2 author fork and vLLM 0.8.5, rather than claiming exact historical paper settings.",
+      "Retains local Docker and runtime v3 compatibility fixes. Grading uses unmodified prebuilt repository images after per-issue reference/negative controls; the rebuilt-image pandas repair is not applied.",
+      "Keeps max_output_tokens unset in the LLM config, retaining the pinned scaffold default resolution.",
+      "The user selected a 30-turn cap for both B0 and B1 to limit compute. Results are a separate experiment from the 100-turn configuration."
+    ],
+    "runtime": {
+      "image_repo": "role-specialized/openhands-runtime-litellm1531-v3"
+    },
+    "runtime_mode": "local-docker",
+    "scaffold": {
+      "agent_version": "2.2",
+      "commit": "e644a2ca45c3623b27a7e6c169e3d479f0a87fbc",
+      "repo": "https://github.com/SWE-Gym/OpenHands"
+    },
+    "serving": {
+      "context_tokens": 32768,
+      "dtype": "bfloat16",
+      "engine": "vllm",
+      "generation_config": "vllm",
+      "gpu_memory_utilization": 0.9,
+      "max_output_tokens": null,
+      "max_output_tokens_source": "scaffold-default",
+      "prefix_caching": true,
+      "repetition_penalty": 1,
+      "stop": [
+        "</function"
+      ],
+      "temperature": 0,
+      "top_p": 1,
+      "version": "0.8.5"
+    },
+    "status": "ready",
+    "storage": {
+      "chunk_size": 5,
+      "min_free_gib": 60
+    },
+    "test_repairs": {},
+    "timeouts": {
+      "grade": 2700,
+      "infer": 3600,
+      "prepare": 2700,
+      "test": 1800
+    },
+    "unresolved": []
+  },
+  "schema_version": 1,
+  "source_files": {
+    "scripts/aws_eval/01_setup_instance.sh": "70d3eb0069ce46f8ca05d8a332cfa3c770edf4cc8907b1c93db414eb565a54df",
+    "scripts/aws_eval/02_serve_model.sh": "c109aad8e2c8557ae476e29bb3dafcd6c75a23529f4edb9cbe5daa487519dd29",
+    "scripts/aws_eval/03_smoke_test.sh": "9134f1d9b5f63d7faf6713cd65f4a886bc8e30deb1acd6cb87546c97fabbb788",
+    "scripts/aws_eval/04_setup_openhands.sh": "b4c98764027b274342cd3b51053a6ecd82c6ab6bd9011f7d63443d8635be14aa",
+    "scripts/aws_eval/05_pull_images.sh": "439151946c6dffa5c992e713f42b22fc0780ac5d770fe91887e5d8a00fad8113",
+    "scripts/aws_eval/06_run_one.sh": "22c92885e8ebfd649e67b701e00a66da9302b604f9517eb5e63fbaaaed4d18a6",
+    "scripts/aws_eval/07_check_harness.py": "6f3562f29bb21989d5a3c521a76c7b2a52e9efeffef556274f9f9b6d9c229cf0",
+    "scripts/aws_eval/08_repair_matplotlib_image.py": "02f18ad72e211e753a522d9a164fc14aa6f816409a914fa5f19028d87e2018db",
+    "scripts/aws_eval/09_check_prebuilt_image.py": "1d4f7a8f4a85e6feccc21191f373ecc4cbb53fc99ee2cc9fa7efc12912641cc5",
+    "scripts/aws_eval/env.sh": "159718952a78685f368936f1b6432e4b051b3c636bea97d7d13d0ab5bcbd1860",
+    "scripts/aws_eval/install_openhands_deps.py": "f07aacdf3411512696a4cf6915c56ae0ff6546cf50f0ddb1f81ebb4b96cac8e4",
+    "scripts/aws_eval/patch_runtime_editor.py": "4cde56ae2ea329803a3786a916518d7ee84c9c6ef9d3345cd9049b4cd651d6d9",
+    "scripts/aws_eval/prebuilt_harness.py": "0420c7cfd919597fe006fb85e87121e54d8403a9667cdc0fe876a2c07e7ea170",
+    "scripts/aws_eval/prepare_batch_task.py": "a3c2fb17c3feff749cb5366e1b15e9bd1a33bdd8e98a726d2c8ecc70cd7bfa5e",
+    "scripts/aws_eval/prepare_runtime_image.py": "a21bd1fe8d4034cb0fa6819d953bae64a56e2831c5f415520bf1637d1ac4686e",
+    "scripts/aws_eval/run_pinned_entry.py": "5eb5bdeb59838c2cc8139b2258e32925d1420ba95e65db7c464040253d3ba1da",
+    "scripts/eval_batch.py": "63f5cde0b65700717943bccfe9073ed0dde7c93686a47f3bb26a21b9eb404dff",
+    "src/evaluation/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/evaluation/batch.py": "e5be5e5078cecc34f20132fb18c3c628eb0d92b1b8f76b7d408040e8640693ea",
+    "src/evaluation/cost_report.py": "553f5e35286eababdf46f53d1519c9f5ac2c55e18ede0f8a6cba951da0efa6ed",
+    "src/evaluation/experiment.py": "515d3bd19d69161103e2ce06bea0582fa4daadfebb63f79232fe8ea11ec5813a",
+    "src/evaluation/image_cache.py": "93a648c3192a543c10c62a29fad4ce2a686577b26e65e706cacba7e9ab420b39",
+    "src/evaluation/openhands_backend.py": "e9b7edc869138d6e1816ab7063d1d01bf48114e7d4c319e9866d363cefeae0d0",
+    "src/evaluation/prebuilt.py": "7b8d942ab105ff6f94872cfb2c7e3982c6c4e40e02d833ebbe5301646dbbcfb8",
+    "src/evaluation/process.py": "0b402f1349dac7a21ea04315895d274af173a0cd92b4282fa76df60268163bbe"
+  },
+  "tasks": [
+    {
+      "base_commit": "d16bfe05a744909de4b27f5875fe0d4ed41ce607",
+      "instance_id": "astropy__astropy-12907",
+      "repo": "astropy/astropy",
+      "row_sha256": "bcadb9e2ee9c01d1951516eeb31a5864abb90adc8e3bedc5419ce4eb414517db",
+      "version": "4.3"
+    },
+    {
+      "base_commit": "298ccb478e6bf092953bca67a3d29dc6c35f6752",
+      "instance_id": "astropy__astropy-13033",
+      "repo": "astropy/astropy",
+      "row_sha256": "6d9e2cb53d09e7548b95f959d73521f6fcd48f28234e6bb17525c68b7610c665",
+      "version": "4.3"
+    },
+    {
+      "base_commit": "6ed769d58d89380ebaa1ef52b300691eefda8928",
+      "instance_id": "astropy__astropy-13236",
+      "repo": "astropy/astropy",
+      "row_sha256": "228f80fd88b31d739e75ba2120e4eca271c734025e39856a77346f71abd78b09",
+      "version": "5.0"
+    },
+    {
+      "base_commit": "6500928dc0e57be8f06d1162eacc3ba5e2eff692",
+      "instance_id": "astropy__astropy-13398",
+      "repo": "astropy/astropy",
+      "row_sha256": "7ae665be8df7cbb7ec7dca754b11da5c72350d5781699e8456bde37f8c8700ce",
+      "version": "5.0"
+    },
+    {
+      "base_commit": "19cc80471739bcb67b7e8099246b391c355023ee",
+      "instance_id": "astropy__astropy-13453",
+      "repo": "astropy/astropy",
+      "row_sha256": "bed71a248ba1900eae254dec69a0f08660cfdf09e3e2f0d671cad3fbd01aabd0",
+      "version": "5.0"
+    },
+    {
+      "base_commit": "0df94ff7097961e92fd7812036a24b145bc13ca8",
+      "instance_id": "astropy__astropy-13579",
+      "repo": "astropy/astropy",
+      "row_sha256": "b3f142a75708f13cbc141fdb189efde0ceb48831e70c4468ea2b0d302839bd2e",
+      "version": "5.0"
+    },
+    {
+      "base_commit": "5250b2442501e6c671c6b380536f1edb352602d1",
+      "instance_id": "astropy__astropy-13977",
+      "repo": "astropy/astropy",
+      "row_sha256": "f5ff4281926082cee76f9cc656d7e28bfe3a0c99df63965932cf94701070d355",
+      "version": "5.1"
+    },
+    {
+      "base_commit": "1a4462d72eb03f30dc83a879b1dd57aac8b2c18b",
+      "instance_id": "astropy__astropy-14096",
+      "repo": "astropy/astropy",
+      "row_sha256": "2ab9bc4442553756efedd9737e68d2c11a68954da353a12acb903c86ba414ec0",
+      "version": "5.1"
+    },
+    {
+      "base_commit": "a5917978be39d13cd90b517e1de4e7a539ffaa48",
+      "instance_id": "astropy__astropy-14182",
+      "repo": "astropy/astropy",
+      "row_sha256": "9dcacc272ac4712c0fa81524e85d78d0543c8e001a48cf32c1f8d723bec21cc0",
+      "version": "5.1"
+    },
+    {
+      "base_commit": "cdb66059a2feb44ee49021874605ba90801f9986",
+      "instance_id": "astropy__astropy-14309",
+      "repo": "astropy/astropy",
+      "row_sha256": "ee34d5ae02c6c96717633dc3bdcf3168d9cfcdad1354a4fc148babd063150b5d",
+      "version": "5.1"
+    },
+    {
+      "base_commit": "7269fa3e33e8d02485a647da91a5a2a60a06af61",
+      "instance_id": "astropy__astropy-14365",
+      "repo": "astropy/astropy",
+      "row_sha256": "800486ffa7bff291ca7bd2934604175a813004128f883bdb9e11dfc6a8a65d4e",
+      "version": "5.1"
+    },
+    {
+      "base_commit": "fa4e8d1cd279acf9b24560813c8652494ccd5922",
+      "instance_id": "astropy__astropy-14369",
+      "repo": "astropy/astropy",
+      "row_sha256": "548e31e1d3d06dd1586124a0c637932dd906b96fc712a344d2f4b313559ec2da",
+      "version": "5.1"
+    },
+    {
+      "base_commit": "a3f4ae6cd24d5ecdf49f213d77b3513dd509a06c",
+      "instance_id": "astropy__astropy-14508",
+      "repo": "astropy/astropy",
+      "row_sha256": "076469fcc7cf918702633642560b65941c75f94fa96e8558a8d52dadeaa1be43",
+      "version": "5.1"
+    },
+    {
+      "base_commit": "c0a24c1dc957a3b565294213f435fefb2ec99714",
+      "instance_id": "astropy__astropy-14539",
+      "repo": "astropy/astropy",
+      "row_sha256": "4b2d3ad56bbb49fd67ee8b2e3654b0ddd884d7929b6df61dabebab843ff77483",
+      "version": "5.1"
+    },
+    {
+      "base_commit": "80c3854a5f4f4a6ab86c03d9db7854767fcd83c1",
+      "instance_id": "astropy__astropy-14598",
+      "repo": "astropy/astropy",
+      "row_sha256": "a9408ee5b58a58ed9fc7465b6129e321c838a4b8810500ea8898a652c9c11170",
+      "version": "5.2"
+    },
+    {
+      "base_commit": "b16c7d12ccbc7b2d20364b89fb44285bcbfede54",
+      "instance_id": "astropy__astropy-14995",
+      "repo": "astropy/astropy",
+      "row_sha256": "184ff8976453939a480ce8724678f669fbd631212e5f1f6b93fc826c8784680c",
+      "version": "5.2"
+    },
+    {
+      "base_commit": "26d147868f8a891a6009a25cd6a8576d2e1bd747",
+      "instance_id": "astropy__astropy-7166",
+      "repo": "astropy/astropy",
+      "row_sha256": "ba1ba98c4ec623be61f8f5efbe700a6afac5390a057f6d6a6fdc4ef254433eb8",
+      "version": "1.3"
+    },
+    {
+      "base_commit": "732d89c2940156bdc0e200bb36dc38b5e424bcba",
+      "instance_id": "astropy__astropy-7336",
+      "repo": "astropy/astropy",
+      "row_sha256": "fe2a626dab9c0a4148452bc2d0ccfcee2bdd4bb52e2d3e8e635c4f09c16dcd04",
+      "version": "1.3"
+    },
+    {
+      "base_commit": "3cedd79e6c121910220f8e6df77c54a0b344ea94",
+      "instance_id": "astropy__astropy-7606",
+      "repo": "astropy/astropy",
+      "row_sha256": "971f35a265a0f3e5ed64b67776398e2a3b89151271cdb4a791e93b25e65a9a8f",
+      "version": "1.3"
+    },
+    {
+      "base_commit": "a7141cd90019b62688d507ae056298507678c058",
+      "instance_id": "astropy__astropy-7671",
+      "repo": "astropy/astropy",
+      "row_sha256": "997df4bfa3695a6d9cefbe46b37e0bbd03f4c54ac25cbdabbfe3ff34e9aa679e",
+      "version": "1.3"
+    },
+    {
+      "base_commit": "a85a0747c54bac75e9c3b2fe436b105ea029d6cf",
+      "instance_id": "astropy__astropy-8707",
+      "repo": "astropy/astropy",
+      "row_sha256": "b557e14bd30a8c3d88be401c8f31a8a97c813cf12ae291cb90a97712c97c6ab1",
+      "version": "3.1"
+    },
+    {
+      "base_commit": "b750a0e6ee76fb6b8a099a4d16ec51977be46bf6",
+      "instance_id": "astropy__astropy-8872",
+      "repo": "astropy/astropy",
+      "row_sha256": "7aa4a49daa2d8623f5a939a7d2e9425357918fc3ac5ea71aa1e9aadf566ba2bb",
+      "version": "3.1"
+    },
+    {
+      "base_commit": "b9cf764be62e77b4777b3a75ec256f6209a57671",
+      "instance_id": "django__django-10097",
+      "repo": "django/django",
+      "row_sha256": "70d53e3e16a583329df18e6f0182ffca620777a69025806b8d6ac2c08c804356",
+      "version": "2.2"
+    },
+    {
+      "base_commit": "14d026cccb144c6877294ba4cd4e03ebf0842498",
+      "instance_id": "django__django-10554",
+      "repo": "django/django",
+      "row_sha256": "e6e14913eed7432cfc1cc31a24d9e15aa8893dfe9399ae4abcab8245cade8b82",
+      "version": "3.0"
+    },
+    {
+      "base_commit": "838e432e3e5519c5383d12018e6c78f8ec7833c1",
+      "instance_id": "django__django-10880",
+      "repo": "django/django",
+      "row_sha256": "79db9a48f428e06360ee30e38f6044ac7003c132dac18f68a59799786c0f9206",
+      "version": "3.0"
+    },
+    {
+      "base_commit": "e7fd69d051eaa67cb17f172a39b57253e9cb831a",
+      "instance_id": "django__django-10914",
+      "repo": "django/django",
+      "row_sha256": "6303ec214716057d4a50e417b958faa99073839474c29c2c0a73962afff797dc",
+      "version": "3.0"
+    },
+    {
+      "base_commit": "ddb293685235fd09e932805771ae97f72e817181",
+      "instance_id": "django__django-10973",
+      "repo": "django/django",
+      "row_sha256": "76fc7c2c9900e51bf6187569d4f9f07c7764d20ef21ed8b0c72bc57d6f6378cd",
+      "version": "3.0"
+    },
+    {
+      "base_commit": "36300ef336e3f130a0dadc1143163ff3d23dc843",
+      "instance_id": "django__django-10999",
+      "repo": "django/django",
+      "row_sha256": "44713d6c8e56a1a0b56c90a5aab173e54f469df84550c10b161a0a654494252b",
+      "version": "3.0"
+    },
+    {
+      "base_commit": "4b45b6c8e4d7c9701a332e80d3b1c84209dc36e2",
+      "instance_id": "django__django-11066",
+      "repo": "django/django",
+      "row_sha256": "36a8bf11c87ecefec4a36c6aebe12f5588e215b9b6480071f8a1b1db1ed84489",
+      "version": "3.0"
+    },
+    {
+      "base_commit": "8180ffba21bf10f4be905cb0d4890dc2bcff2788",
+      "instance_id": "django__django-11087",
+      "repo": "django/django",
+      "row_sha256": "0469361e971f290aeafbd49942b2e8305400f8c337fe4f0c177ddc19a85204d8",
+      "version": "3.0"
+    },
+    {
+      "base_commit": "7d49ad76562e8c0597a0eb66046ab423b12888d8",
+      "instance_id": "django__django-11095",
+      "repo": "django/django",
+      "row_sha256": "a642d502d89075a70a9f77e294a6ca7eef7361e70c7895b36d914295f3a30bdd",
+      "version": "3.0"
+    },
+    {
+      "base_commit": "d26b2424437dabeeca94d7900b37d2df4410da0c",
+      "instance_id": "django__django-11099",
+      "repo": "django/django",
+      "row_sha256": "527c35befe18f07a2366bcf762176bff4fd082203a47e2617e345bd8be01040f",
+      "version": "3.0"
+    },
+    {
+      "base_commit": "d4df5e1b0b1c643fe0fc521add0236764ec8e92a",
+      "instance_id": "django__django-11119",
+      "repo": "django/django",
+      "row_sha256": "32d388fb677c1c582fd7a62d73c874f8cf949f704bcd3921b47e729816cd9491",
+      "version": "3.0"
+    },
+    {
+      "base_commit": "879cc3da6249e920b8d54518a0ae06de835d7373",
+      "instance_id": "django__django-11133",
+      "repo": "django/django",
+      "row_sha256": "2e9f56651dffd58745e29559da94230f49eb8fda1a2bf3600bb50afea86a6e4d",
+      "version": "3.0"
+    },
+    {
+      "base_commit": "c84b91b7603e488f7171fdff8f08368ef3d6b856",
+      "instance_id": "django__django-11138",
+      "repo": "django/django",
+      "row_sha256": "a1bd144ef3907d77a8a10053069e351e5d3722038e440ca29f7f87b2d82c8147",
+      "version": "3.0"
+    },
+    {
+      "base_commit": "5d9cf79baf07fc4aed7ad1b06990532a65378155",
+      "instance_id": "django__django-11141",
+      "repo": "django/django",
+      "row_sha256": "6270ed90ce87fd2bffbb6701889b5609d1c5e986f3483a0c34182baeb3e3419b",
+      "version": "3.1"
+    },
+    {
+      "base_commit": "e245046bb6e8b32360aa48b8a41fb7050f0fc730",
+      "instance_id": "django__django-11149",
+      "repo": "django/django",
+      "row_sha256": "d1e3d5fd21392e5dd2cfba6fe7cf683c84fde5d8c10f9ebd0f92984025b45f1b",
+      "version": "3.0"
+    },
+    {
+      "base_commit": "e6588aa4e793b7f56f4cadbfa155b581e0efc59a",
+      "instance_id": "django__django-11163",
+      "repo": "django/django",
+      "row_sha256": "e089f9f137129a8596184d279148c2d31942b65227bcf472bde700ece5c913cd",
+      "version": "3.0"
+    },
+    {
+      "base_commit": "19fc6376ce67d01ca37a91ef2f55ef769f50513a",
+      "instance_id": "django__django-11179",
+      "repo": "django/django",
+      "row_sha256": "0ff2738e8db9977e40b1deb2e3d1de609a88ce1ac724dc91fde173d0f578d71d",
+      "version": "3.0"
+    },
+    {
+      "base_commit": "571ab44e8a8936014c22e7eebe4948d9611fd7ce",
+      "instance_id": "django__django-11206",
+      "repo": "django/django",
+      "row_sha256": "5cf13ebd878efa2ea847dfee9f0d65bb05f451c42bd21a2be5e86941c36b11af",
+      "version": "3.0"
+    },
+    {
+      "base_commit": "ba726067604ce5a8ca3919edf653496722b433ab",
+      "instance_id": "django__django-11211",
+      "repo": "django/django",
+      "row_sha256": "0c7faa827e6f57ffac9489954d8e49e0abf5ea0950f247b04e9ee9ce1b338553",
+      "version": "3.0"
+    },
+    {
+      "base_commit": "d87bd29c4f8dfcdf3f4a4eb8340e6770a2416fe3",
+      "instance_id": "django__django-11239",
+      "repo": "django/django",
+      "row_sha256": "8b920e9bb1571118d823b86673d053dff083cf3c39a1e07ca0a836a9fa419873",
+      "version": "3.0"
+    },
+    {
+      "base_commit": "21aa2a5e785eef1f47beb1c3760fdd7d8915ae09",
+      "instance_id": "django__django-11265",
+      "repo": "django/django",
+      "row_sha256": "a643d8283f7c58c2f1a0f42bdc9c75751e1a7ee6614d928046c0b14786c372ab",
+      "version": "3.0"
+    },
+    {
+      "base_commit": "28d5262fa3315690395f04e3619ed554dbaf725b",
+      "instance_id": "django__django-11276",
+      "repo": "django/django",
+      "row_sha256": "8297e492fd6025337d1c1690e961d9f9c4ab6257bbba818f318f2e64744c7a7d",
+      "version": "3.0"
+    },
+    {
+      "base_commit": "eb16c7260e573ec513d84cb586d96bdf508f3173",
+      "instance_id": "django__django-11292",
+      "repo": "django/django",
+      "row_sha256": "ce7c42e7456f40f543c101777291fbde08128470fb58076865582b34db5a4bff",
+      "version": "3.0"
+    },
+    {
+      "base_commit": "6866c91b638de5368c18713fa851bfe56253ea55",
+      "instance_id": "django__django-11299",
+      "repo": "django/django",
+      "row_sha256": "413bf8c1c64d9be0aa66f24863654aa3c9c639bdb33e787ab1ebf57641e4cb83",
+      "version": "3.0"
+    },
+    {
+      "base_commit": "55b68de643b5c2d5f0a8ea7587ab3b2966021ccc",
+      "instance_id": "django__django-11333",
+      "repo": "django/django",
+      "row_sha256": "ee0b2f293b39d4790e2833900c4c466a563c54d8b282a99384a94fc5a4b7bb36",
+      "version": "3.0"
+    },
+    {
+      "base_commit": "1f8382d34d54061eddc41df6994e20ee38c60907",
+      "instance_id": "django__django-11400",
+      "repo": "django/django",
+      "row_sha256": "5b8595361b513da564e4f75a234620c576091d03c95b76911b8775fc8755bee2",
+      "version": "3.0"
+    },
+    {
+      "base_commit": "21b1d239125f1228e579b1ce8d94d4d5feadd2a6",
+      "instance_id": "django__django-11433",
+      "repo": "django/django",
+      "row_sha256": "3778a91e755f2cc755ed6318f501d40e43bba55d7b0d0cfece1a3c5a8674407c",
+      "version": "3.0"
+    },
+    {
+      "base_commit": "e065b293878b1e3ea56655aa9d33e87576cd77ff",
+      "instance_id": "django__django-11451",
+      "repo": "django/django",
+      "row_sha256": "5b4f7560fe4eef40815b75537423f520cac89e6eee43749faf17d78cfa54e88e",
+      "version": "3.0"
+    },
+    {
+      "base_commit": "e28671187903e6aca2428374fdd504fca3032aee",
+      "instance_id": "django__django-11477",
+      "repo": "django/django",
+      "row_sha256": "7d612fde9cc48f0223e4a81830405a708f11d8b4287394778821a8b8686a729d",
+      "version": "3.0"
+    },
+    {
+      "base_commit": "a7038adbd02c916315b16939b835f021c2ee8880",
+      "instance_id": "django__django-11490",
+      "repo": "django/django",
+      "row_sha256": "b18f163ce296f790c296ad13b5e459441157bda3d8ae2b5840a36c4157b60f86",
+      "version": "3.0"
+    },
+    {
+      "base_commit": "a5308514fb4bc5086c9a16a8a24a945eeebb073c",
+      "instance_id": "django__django-11532",
+      "repo": "django/django",
+      "row_sha256": "36cf5445cf9038e3ea97881e3c91da04e0914ed70fa68335b606539e8f2b550e",
+      "version": "3.0"
+    },
+    {
+      "base_commit": "7991111af12056ec9a856f35935d273526338c1f",
+      "instance_id": "django__django-11551",
+      "repo": "django/django",
+      "row_sha256": "e14ffb0715726ef0d4c8d0fe7760fd80a16043b7a0c2dc9aa931f2a232f63227",
+      "version": "3.0"
+    },
+    {
+      "base_commit": "8dd5877f58f84f2b11126afbd0813e24545919ed",
+      "instance_id": "django__django-11555",
+      "repo": "django/django",
+      "row_sha256": "d7ad960fb648c3333478b10babe4f7f90bfea306a2fc301be5af0d459b5fa709",
+      "version": "3.0"
+    },
+    {
+      "base_commit": "f618e033acd37d59b536d6e6126e6c5be18037f6",
+      "instance_id": "django__django-11603",
+      "repo": "django/django",
+      "row_sha256": "c9a746f2766c744e2bc2d298875c3afbfcab0dc82311f2b7bb13c4e646cfb7af",
+      "version": "3.0"
+    },
+    {
+      "base_commit": "05457817647368be4b019314fcc655445a5b4c0c",
+      "instance_id": "django__django-11728",
+      "repo": "django/django",
+      "row_sha256": "98339670bfcb0850cb3ff9e9e62c8290f0b9bb9ad0d0bdf7d089432cfe467b9b",
+      "version": "3.0"
+    },
+    {
+      "base_commit": "999891bd80b3d02dd916731a7a239e1036174885",
+      "instance_id": "django__django-11734",
+      "repo": "django/django",
+      "row_sha256": "e96fb7e7a183e8d982c2925f4fed5961c14ab3168127b900fa0aab5a38bd63e6",
+      "version": "3.0"
+    },
+    {
+      "base_commit": "003bb34b218adb23d1a7e67932a6ba9b3c4dcc81",
+      "instance_id": "django__django-11740",
+      "repo": "django/django",
+      "row_sha256": "e5eecfa5bd6c6b8a50c4f4b375761e5ac6277dc7268aeb09e1e5b4f2c6f66964",
+      "version": "3.0"
+    },
+    {
+      "base_commit": "350123f38c2b6217c38d70bfbd924a9ba3df1289",
+      "instance_id": "django__django-11749",
+      "repo": "django/django",
+      "row_sha256": "3010856b49291af01f4a78cdb91d9f70f2e8e5c88940c087723be8b2d81c6a66",
+      "version": "3.0"
+    },
+    {
+      "base_commit": "b1d6b35e146aea83b171c1b921178bbaae2795ed",
+      "instance_id": "django__django-11790",
+      "repo": "django/django",
+      "row_sha256": "38039cd37a51d82955583f4e5de8cd7ca22883e0c487ae01cce276d84c9ba3ac",
+      "version": "3.1"
+    },
+    {
+      "base_commit": "e02f67ef2d03d48128e7a118bf75f0418e24e8ac",
+      "instance_id": "django__django-11815",
+      "repo": "django/django",
+      "row_sha256": "991a05be69a16fb84ff9dc747970ea257760ad360f355fd367b1afb7e82e2a24",
+      "version": "3.1"
+    },
+    {
+      "base_commit": "c2678e49759e5c4c329bff0eeca2886267005d21",
+      "instance_id": "django__django-11820",
+      "repo": "django/django",
+      "row_sha256": "b1402c3647aae1413ddbae572665bb8d10c4bbf08434225041390fb6895d0165",
+      "version": "3.1"
+    },
+    {
+      "base_commit": "f0adf3b9b7a19cdee05368ff0c0c2d087f011180",
+      "instance_id": "django__django-11848",
+      "repo": "django/django",
+      "row_sha256": "82dfe624bd4ad1f828a013721cf0dbdf18484631938acbb5b06ecad83704d0d2",
+      "version": "3.1"
+    },
+    {
+      "base_commit": "06909fe084f87a65459a83bd69d7cdbe4fce9a7c",
+      "instance_id": "django__django-11880",
+      "repo": "django/django",
+      "row_sha256": "38b40c07f20d20a1908470de14736986a1a83673dea735dea44d947d1a323002",
+      "version": "3.1"
+    },
+    {
+      "base_commit": "04ac9b45a34440fa447feb6ae934687aacbfc5f4",
+      "instance_id": "django__django-11885",
+      "repo": "django/django",
+      "row_sha256": "71a4041dd2e6452c7b3c4aad1f78aa929720f18e8e3e135dd5c1341bb5c7deb1",
+      "version": "3.1"
+    },
+    {
+      "base_commit": "312049091288dbba2299de8d07ea3e3311ed7238",
+      "instance_id": "django__django-11951",
+      "repo": "django/django",
+      "row_sha256": "df4343b33839a813b4feb22b21e916793fa7c0b1dccff4b6922942bf74375aec",
+      "version": "3.1"
+    },
+    {
+      "base_commit": "fc2b1cc926e34041953738e58fa6ad3053059b22",
+      "instance_id": "django__django-11964",
+      "repo": "django/django",
+      "row_sha256": "9a1d30d5c3dcc5424cfbd034436bc36a804891f6890c3408208f4bc00ed6402a",
+      "version": "3.1"
+    },
+    {
+      "base_commit": "84633905273fc916e3d17883810d9969c03f73c2",
+      "instance_id": "django__django-11999",
+      "repo": "django/django",
+      "row_sha256": "109f5685688a2d2901df5cfa9167677ab28c796dc821466ba3f09eaa36ab4673",
+      "version": "3.1"
+    },
+    {
+      "base_commit": "58c1acb1d6054dfec29d0f30b1033bae6ef62aec",
+      "instance_id": "django__django-12039",
+      "repo": "django/django",
+      "row_sha256": "fe958712b4c9b6a9ece945780e8cdc28945b87df1cb7e9d2d1d030a99445231f",
+      "version": "3.1"
+    },
+    {
+      "base_commit": "b93a0e34d9b9b99d41103782b7e7aeabf47517e3",
+      "instance_id": "django__django-12050",
+      "repo": "django/django",
+      "row_sha256": "b89064861790504b6267d24be99ae568e66a27d2c5433c75a462a7e5cd4614f9",
+      "version": "3.1"
+    },
+    {
+      "base_commit": "89d41cba392b759732ba9f1db4ff29ed47da6a56",
+      "instance_id": "django__django-12125",
+      "repo": "django/django",
+      "row_sha256": "109ac25c511cdf24c5d7d3b2eec040d6de323357d97e8deae24c6dfa8f11b8ac",
+      "version": "3.1"
+    },
+    {
+      "base_commit": "5573a54d409bb98b5c5acdb308310bed02d392c2",
+      "instance_id": "django__django-12143",
+      "repo": "django/django",
+      "row_sha256": "a75c44d3a8027e8892d03693d11030a77b2b6c2e817b942abbec0b667593c079",
+      "version": "3.1"
+    },
+    {
+      "base_commit": "e8fcdaad5c428878d0a5d6ba820d957013f75595",
+      "instance_id": "django__django-12155",
+      "repo": "django/django",
+      "row_sha256": "38bac985fc59ba0438c3a4a6c6234851055c535a199c611fca26b5948f8797ad",
+      "version": "3.1"
+    },
+    {
+      "base_commit": "3fb7c12158a2402f0f80824f6778112071235803",
+      "instance_id": "django__django-12193",
+      "repo": "django/django",
+      "row_sha256": "01708b2344b47f173951363a819bc00e437c9441c220e34c1e270d907a6f765e",
+      "version": "3.1"
+    },
+    {
+      "base_commit": "5a68f024987e6d16c2626a31bf653a2edddea579",
+      "instance_id": "django__django-12209",
+      "repo": "django/django",
+      "row_sha256": "584d8c18b443f9ffce16b4f4d1f18fcc63c8be74c7eca19de34a5f905bf0dccd",
+      "version": "3.1"
+    },
+    {
+      "base_commit": "69331bb851c34f05bc77e9fc24020fe6908b9cd5",
+      "instance_id": "django__django-12262",
+      "repo": "django/django",
+      "row_sha256": "144160660b3e379ed645123e7ae4fff017e8cc3afee680eef9d58868b73c8fe5",
+      "version": "3.1"
+    },
+    {
+      "base_commit": "927c903f3cd25c817c21738328b53991c035b415",
+      "instance_id": "django__django-12273",
+      "repo": "django/django",
+      "row_sha256": "72cde6c29fdda71f589560f5d930d6f9cc7dabd1d4827743601971f957a07264",
+      "version": "3.1"
+    },
+    {
+      "base_commit": "53d8646f799de7f92ab9defe9dc56c6125448102",
+      "instance_id": "django__django-12276",
+      "repo": "django/django",
+      "row_sha256": "5669c5a794f840b3f27112175478cba3a69ca8bada391a902be30d9a0096860f",
+      "version": "3.1"
+    },
+    {
+      "base_commit": "4c1b401e8250f9f520b3c7dc369554477ce8b15a",
+      "instance_id": "django__django-12304",
+      "repo": "django/django",
+      "row_sha256": "93e35d2f6fcefe6c118a1c60f858b566fdccceb7a3de1e8d46b0a4063b11fc55",
+      "version": "3.1"
+    },
+    {
+      "base_commit": "2e0f04507b17362239ba49830d26fec504d46978",
+      "instance_id": "django__django-12308",
+      "repo": "django/django",
+      "row_sha256": "c1d073aee5deb896253ad4b78b6d876f31ab7ef28e2d2e96a3fa139e54823a60",
+      "version": "3.1"
+    },
+    {
+      "base_commit": "29c126bb349526b5f1cd78facbe9f25906f18563",
+      "instance_id": "django__django-12325",
+      "repo": "django/django",
+      "row_sha256": "776d4277deda0c873ea590813b16a40db4374ffe5090e60525e4e6868521ea89",
+      "version": "3.1"
+    },
+    {
+      "base_commit": "335c9c94acf263901fb023404408880245b0c4b4",
+      "instance_id": "django__django-12406",
+      "repo": "django/django",
+      "row_sha256": "aa2e4c4e1c03a052d380139f18d450d5a9017cbee8eb349240b7611e5e62bb9c",
+      "version": "3.1"
+    },
+    {
+      "base_commit": "7fa1a93c6c8109010a6ff3f604fda83b604e0e97",
+      "instance_id": "django__django-12419",
+      "repo": "django/django",
+      "row_sha256": "ad8afd0cb5cff7ab1944e426088dca3a730c35ab3201ba73d35e150312bf36c3",
+      "version": "3.1"
+    },
+    {
+      "base_commit": "fa5e7e46d875d4143510944f19d79df7b1739bab",
+      "instance_id": "django__django-12663",
+      "repo": "django/django",
+      "row_sha256": "eab6cd865cbdc9057f6c374d41876e7e03dffa177707908281e5700e3d966850",
+      "version": "3.1"
+    },
+    {
+      "base_commit": "447980e72ac01da1594dd3373a03ba40b7ee6f80",
+      "instance_id": "django__django-12708",
+      "repo": "django/django",
+      "row_sha256": "0e5ad4f389585335a08d833747b1c45e65515a1bded6e9f53155ba54d510d93b",
+      "version": "3.1"
+    },
+    {
+      "base_commit": "5b884d45ac5b76234eca614d90c83b347294c332",
+      "instance_id": "django__django-12713",
+      "repo": "django/django",
+      "row_sha256": "47b1a8e1610f47267b734e6083af372facfc45635392d6ab8cbcc234d2181fb1",
+      "version": "3.1"
+    },
+    {
+      "base_commit": "537d422942b53bc0a2b6a51968f379c0de07793c",
+      "instance_id": "django__django-12741",
+      "repo": "django/django",
+      "row_sha256": "340f5383dc902fd4414c0fb2f4f715ef859f3942d378b1a0fcb560f3bc85da55",
+      "version": "3.1"
+    },
+    {
+      "base_commit": "18759b2209ff556aed7f20d83cbf23e3d234e41c",
+      "instance_id": "django__django-12754",
+      "repo": "django/django",
+      "row_sha256": "b842a41596794abb809b0acfdf0506255be02b1841fdac09d915206c74011689",
+      "version": "3.2"
+    },
+    {
+      "base_commit": "67f9d076cfc1858b94f9ed6d1a5ce2327dcc8d0d",
+      "instance_id": "django__django-12774",
+      "repo": "django/django",
+      "row_sha256": "93813ee86cf47125fdad1ff383134b283256fbfd584190d060678dc153c359a3",
+      "version": "3.1"
+    },
+    {
+      "base_commit": "f2051eb8a7febdaaa43bd33bf5a6108c5f428e59",
+      "instance_id": "django__django-12858",
+      "repo": "django/django",
+      "row_sha256": "03b389ad92a9de9abf8094d37714c8049f7cf3ef861772407d60507e9c9eccbd",
+      "version": "3.1"
+    },
+    {
+      "base_commit": "437196da9a386bd4cc62b0ce3f2de4aba468613d",
+      "instance_id": "django__django-12965",
+      "repo": "django/django",
+      "row_sha256": "8f1057fdfefa17f1408785c92f97c53f7f0501e188dd21486c5b53a87428630e",
+      "version": "3.2"
+    },
+    {
+      "base_commit": "22a59c01c00cf9fbefaee0e8e67fab82bbaf1fd2",
+      "instance_id": "django__django-13012",
+      "repo": "django/django",
+      "row_sha256": "6c3e3807b06f4470434c24f0a3a5d611a18664910e7d7ab2667a906767aff967",
+      "version": "3.2"
+    },
+    {
+      "base_commit": "f83b44075dafa429d59e8755aa47e15577cc49f9",
+      "instance_id": "django__django-13023",
+      "repo": "django/django",
+      "row_sha256": "14961975dbc0a5f41ccfd39a816c92906ebf957835c7ada24bbf541b52c89f0f",
+      "version": "3.2"
+    },
+    {
+      "base_commit": "78ad4b4b0201003792bfdbf1a7781cbc9ee03539",
+      "instance_id": "django__django-13028",
+      "repo": "django/django",
+      "row_sha256": "63a94d65eee49289cd4f2cb99b3e74333a259e55e18b84d0d4dc3a82d68e3a9e",
+      "version": "3.2"
+    },
+    {
+      "base_commit": "a59de6e89e8dc1f3e71c9a5a5bbceb373ea5247e",
+      "instance_id": "django__django-13033",
+      "repo": "django/django",
+      "row_sha256": "067c1b1cfdf5d40510151aa10a53d2dff7fee066a31de621d97370684a735d1a",
+      "version": "3.2"
+    },
+    {
+      "base_commit": "27c09043da52ca1f02605bf28600bfd5ace95ae4",
+      "instance_id": "django__django-13089",
+      "repo": "django/django",
+      "row_sha256": "e6e7c9293a2ec81eccd62ee15c054f405c17212788f708497db4d0153b8c0bb9",
+      "version": "3.2"
+    },
+    {
+      "base_commit": "fbe82f82555bc25dccb476c749ca062f0b522be3",
+      "instance_id": "django__django-13109",
+      "repo": "django/django",
+      "row_sha256": "70d9be6ee779bb83d91b9060215e4f72743938a7cc8b368afc7da16c43705541",
+      "version": "3.2"
+    },
+    {
+      "base_commit": "09914ccf688974e068941f55412b930729bafa06",
+      "instance_id": "django__django-13112",
+      "repo": "django/django",
+      "row_sha256": "54c5f58ab7213dec3b6fb1fe06136bc9a491ac81e843bf199871b49e692bf1ac",
+      "version": "3.2"
+    },
+    {
+      "base_commit": "ec5aa2161d8015a3fe57dcbbfe14200cd18f0a16",
+      "instance_id": "django__django-13121",
+      "repo": "django/django",
+      "row_sha256": "299f73197c832086df45997384b818335214a55873a3848a39d9c7295d0d1e38",
+      "version": "3.2"
+    },
+    {
+      "base_commit": "2d67222472f80f251607ae1b720527afceba06ad",
+      "instance_id": "django__django-13128",
+      "repo": "django/django",
+      "row_sha256": "f6cf9d885437084dd2ed7dcac042bf30efbe05f9ca9fae09f8f8e3c3e6d172e5",
+      "version": "3.2"
+    },
+    {
+      "base_commit": "7af8f4127397279d19ef7c7899e93018274e2f9b",
+      "instance_id": "django__django-13158",
+      "repo": "django/django",
+      "row_sha256": "7a321b2f8dd10ef68c44ae13c85e15f299e2c289698de71dae88dc70f5739cf4",
+      "version": "3.2"
+    },
+    {
+      "base_commit": "156a2138db20abc89933121e4ff2ee2ce56a173a",
+      "instance_id": "django__django-13195",
+      "repo": "django/django",
+      "row_sha256": "e650bdcded3e5ad6b620e23a38d93c9b316cbad203cd2dc9b1a041484d79b98a",
+      "version": "3.2"
+    },
+    {
+      "base_commit": "f4e93919e4608cfc50849a1f764fd856e0917401",
+      "instance_id": "django__django-13212",
+      "repo": "django/django",
+      "row_sha256": "0c36360e517605c4e48b3265296379dd7f136a235d570dcfee8160b05a017cfc",
+      "version": "3.2"
+    },
+    {
+      "base_commit": "6e9c5ee88fc948e05b4a7d9f82a8861ed2b0343d",
+      "instance_id": "django__django-13279",
+      "repo": "django/django",
+      "row_sha256": "af54bf841c66218626234b2f1f83e9fce101f3cc795831b9ccdb5d04ea9277ac",
+      "version": "3.2"
+    },
+    {
+      "base_commit": "8954f255bbf5f4ee997fd6de62cb50fc9b5dd697",
+      "instance_id": "django__django-13297",
+      "repo": "django/django",
+      "row_sha256": "68ad510447d6a308fbeb9de4a693b8c5adb716b8e7e3df8139beb7944e56a7c3",
+      "version": "3.2"
+    },
+    {
+      "base_commit": "36bc47069ce071e80c8129500de3b8664d2058a7",
+      "instance_id": "django__django-13315",
+      "repo": "django/django",
+      "row_sha256": "f6f686ee14a3a2b65e97cf84638c6c9293faa09e6a3e832d2a707346871ccf9d",
+      "version": "3.2"
+    },
+    {
+      "base_commit": "ece18207cbb64dd89014e279ac636a6c9829828e",
+      "instance_id": "django__django-13343",
+      "repo": "django/django",
+      "row_sha256": "d32eddee52d4d0a21d05f757c2539f66582669b1e0d2cfce4e1cdcec50bfea36",
+      "version": "3.2"
+    },
+    {
+      "base_commit": "e39e727ded673e74016b5d3658d23cbe20234d11",
+      "instance_id": "django__django-13344",
+      "repo": "django/django",
+      "row_sha256": "a3f8913c740930fa9b5a6c439958d647cd203bad0e2b7d0457362c8d208efc7a",
+      "version": "3.2"
+    },
+    {
+      "base_commit": "9c92924cd5d164701e2514e1c2d6574126bd7cc2",
+      "instance_id": "django__django-13346",
+      "repo": "django/django",
+      "row_sha256": "5a4eb7be25eb6b51f4219f603a8a54c0cab40a11ae9aec818e4eeb926329a53e",
+      "version": "3.2"
+    },
+    {
+      "base_commit": "76e0151ea0e0f56dca66cee846a78b89346d2c4c",
+      "instance_id": "django__django-13363",
+      "repo": "django/django",
+      "row_sha256": "964b2891b2903913ee630c8236983bad9fc1e462f36ce59e25691f378a63a7e1",
+      "version": "3.2"
+    },
+    {
+      "base_commit": "453967477e3ddae704cd739eac2449c0e13d464c",
+      "instance_id": "django__django-13401",
+      "repo": "django/django",
+      "row_sha256": "284c453f55f3833c971b6648c23c815235dfd9002a3edf7a5597f956948e6fe8",
+      "version": "3.2"
+    },
+    {
+      "base_commit": "84609b3205905097d7d3038d32e6101f012c0619",
+      "instance_id": "django__django-13406",
+      "repo": "django/django",
+      "row_sha256": "2b9b97763ec29e45f1759e562051a4e2666da3bcc817750e53e22c8ed87b8658",
+      "version": "3.2"
+    },
+    {
+      "base_commit": "580a4341cb0b4cbfc215a70afc004875a7e815f4",
+      "instance_id": "django__django-13410",
+      "repo": "django/django",
+      "row_sha256": "a26ce485833df4af464e8a5a57e3d6677e0b1656768530ef7e655f36b9aa38ba",
+      "version": "3.2"
+    },
+    {
+      "base_commit": "71ae1ab0123582cc5bfe0f7d5f4cc19a9412f396",
+      "instance_id": "django__django-13417",
+      "repo": "django/django",
+      "row_sha256": "8cba91b8bbd6eb838df9fa249001d2752e7153f404a6006a688f30a419eb7dbe",
+      "version": "3.2"
+    },
+    {
+      "base_commit": "2a55431a5678af52f669ffe7dff3dd0bd21727f8",
+      "instance_id": "django__django-13449",
+      "repo": "django/django",
+      "row_sha256": "c783e6104d9e345d7c3b7e0209c3f221a88b9377729d6bb4e07eaac21638b08e",
+      "version": "3.2"
+    },
+    {
+      "base_commit": "b79088306513d5ed76d31ac40ab3c15f858946ea",
+      "instance_id": "django__django-13512",
+      "repo": "django/django",
+      "row_sha256": "f7442a13b63c44ee30fb844f7c606ba4ea4cc3ee917c78fc52e97d6bce8fc3b7",
+      "version": "3.2"
+    },
+    {
+      "base_commit": "6599608c4d0befdcb820ddccce55f183f247ae4f",
+      "instance_id": "django__django-13513",
+      "repo": "django/django",
+      "row_sha256": "f81d798754b6cfd0d4efbaadf188e2a4c499808b8d221a7e604fa5886080a2c4",
+      "version": "3.2"
+    },
+    {
+      "base_commit": "b7da588e883e12b8ac3bb8a486e654e30fc1c6c8",
+      "instance_id": "django__django-13516",
+      "repo": "django/django",
+      "row_sha256": "4cb1ab110617caf7b2295a32e1540d253e7bf6fbaaf384e9df57707eaadda7fd",
+      "version": "3.2"
+    },
+    {
+      "base_commit": "7f9e4524d6b23424cf44fbe1bf1f4e70f6bb066e",
+      "instance_id": "django__django-13551",
+      "repo": "django/django",
+      "row_sha256": "3176481faeb3dd0943df44d3727faf055247bfcf72abb2d99cb819ff04ddbef1",
+      "version": "3.2"
+    },
+    {
+      "base_commit": "ede9fac75807fe5810df66280a60e7068cc97e4a",
+      "instance_id": "django__django-13568",
+      "repo": "django/django",
+      "row_sha256": "c50df38e27688079d8d671b4c6900a42420dbd3330485cb502b32e85c0024f91",
+      "version": "3.2"
+    },
+    {
+      "base_commit": "257f8495d6c93e30ab0f52af4c488d7344bcf112",
+      "instance_id": "django__django-13569",
+      "repo": "django/django",
+      "row_sha256": "3acc35e2acb85199a31ed3d6a32d653f76b503982f7f1c9d96a59eb28869dd58",
+      "version": "3.2"
+    },
+    {
+      "base_commit": "755dbf39fcdc491fe9b588358303e259c7750be4",
+      "instance_id": "django__django-13590",
+      "repo": "django/django",
+      "row_sha256": "39900fb0d98f1f562925e43ddb0c644f583d0a201020fb487ba05549fc97df3f",
+      "version": "3.2"
+    },
+    {
+      "base_commit": "0773837e15bb632afffb6848a58c59a791008fa1",
+      "instance_id": "django__django-13658",
+      "repo": "django/django",
+      "row_sha256": "0a27fd4f450c7fbef2cef41279df356a6b1381c3b0295e5b3d437e8b72ab91a8",
+      "version": "3.2"
+    },
+    {
+      "base_commit": "c448e614c60cc97c6194c62052363f4f501e0953",
+      "instance_id": "django__django-13670",
+      "repo": "django/django",
+      "row_sha256": "b297e7b1009679d3b6dcdbafdd85db5e322223d9e68ba90f3360134a44bca378",
+      "version": "3.2"
+    },
+    {
+      "base_commit": "d746f28949c009251a8741ba03d156964050717f",
+      "instance_id": "django__django-13741",
+      "repo": "django/django",
+      "row_sha256": "9e983e414c2c86e534836c05e449f4d52fd7f8c2de30a8e1f6fa3413c34daf46",
+      "version": "3.2"
+    },
+    {
+      "base_commit": "bb64b99b78a579cb2f6178011a4cf9366e634438",
+      "instance_id": "django__django-13786",
+      "repo": "django/django",
+      "row_sha256": "52364ba322bd93b988ddd85167813d90d4be210168f6bb8b8464737d95dc8ed9",
+      "version": "3.2"
+    },
+    {
+      "base_commit": "fe886eee36be8022f34cfe59aa61ff1c21fe01d9",
+      "instance_id": "django__django-13794",
+      "repo": "django/django",
+      "row_sha256": "59a4b97070b5a91f3f8dd8a4680ef5c0532c19a5f774830f05ebe83726d7d495",
+      "version": "3.2"
+    },
+    {
+      "base_commit": "89fc144dedc737a79929231438f035b1d4a993c9",
+      "instance_id": "django__django-13807",
+      "repo": "django/django",
+      "row_sha256": "7d4d9c16770d693ac04aa15f1a063d80888aa7ba106ffa2441714326a2556758",
+      "version": "3.2"
+    },
+    {
+      "base_commit": "bef6f7584280f1cc80e5e2d80b7ad073a93d26ec",
+      "instance_id": "django__django-13809",
+      "repo": "django/django",
+      "row_sha256": "73e380efa5a17e35ce4e2c11f96289f69b63414aa97cc65167eb555cfccdc764",
+      "version": "4.0"
+    },
+    {
+      "base_commit": "429d089d0a8fbd400e0c010708df4f0d16218970",
+      "instance_id": "django__django-13810",
+      "repo": "django/django",
+      "row_sha256": "eefa99abfb88d45d3b1960b97bb4433ebd1bc7eef2cf0656824bda0e2c4ea126",
+      "version": "3.2"
+    },
+    {
+      "base_commit": "98ad327864aed8df245fd19ea9d2743279e11643",
+      "instance_id": "django__django-13820",
+      "repo": "django/django",
+      "row_sha256": "e7ce06c85bed71d28cb2c49167daf4b2babddbe396fb22f06a4c4a137efd9c9a",
+      "version": "3.2"
+    },
+    {
+      "base_commit": "e64c1d8055a3e476122633da141f16b50f0c4a2d",
+      "instance_id": "django__django-13821",
+      "repo": "django/django",
+      "row_sha256": "c8e5ec0424bae37a422515f68b37a10e3582ac2b826e5262ee952e1239b03a96",
+      "version": "3.2"
+    },
+    {
+      "base_commit": "415f50298f97fb17f841a9df38d995ccf347dfcc",
+      "instance_id": "django__django-13837",
+      "repo": "django/django",
+      "row_sha256": "fb6bd829b66e1a5d4132419ba2e8345929701d648a01f3096d22d49c38dcefa0",
+      "version": "3.2"
+    },
+    {
+      "base_commit": "0c42cdf0d2422f4c080e93594d5d15381d6e955e",
+      "instance_id": "django__django-13925",
+      "repo": "django/django",
+      "row_sha256": "b9f49f8b15d0a74d1dd1f1dfd4bebf9f34b7acf6848a4488a74c6bfb6c2f5614",
+      "version": "4.0"
+    },
+    {
+      "base_commit": "42e8cf47c7ee2db238bf91197ea398126c546741",
+      "instance_id": "django__django-13933",
+      "repo": "django/django",
+      "row_sha256": "8cb83336f9aa54d6ead21f75568f0b3ef25712cee64fcf994883aa33ce905cca",
+      "version": "4.0"
+    },
+    {
+      "base_commit": "f39634ff229887bf7790c069d0c411b38494ca38",
+      "instance_id": "django__django-13964",
+      "repo": "django/django",
+      "row_sha256": "5f53516b6bcfaf04458898d571aeb77ece4b1c6eb89c987ce1a411b0339d777e",
+      "version": "4.0"
+    },
+    {
+      "base_commit": "619f26d2895d121854b1bed1b535d42b722e2eba",
+      "instance_id": "django__django-14007",
+      "repo": "django/django",
+      "row_sha256": "754317c09a6094e7f4e2245a3ebe8b6d5e3ec34d59b3e65eacc89c1a159815ff",
+      "version": "4.0"
+    },
+    {
+      "base_commit": "e4430f22c8e3d29ce5d9d0263fba57121938d06d",
+      "instance_id": "django__django-14011",
+      "repo": "django/django",
+      "row_sha256": "a2fa7cbe450e11387fc6b9f2ff095e5d6a01f63bc02eeb677cd6a40ad77ff15b",
+      "version": "4.0"
+    },
+    {
+      "base_commit": "466920f6d726eee90d5566e0a9948e92b33a122e",
+      "instance_id": "django__django-14017",
+      "repo": "django/django",
+      "row_sha256": "4c603268617481d3ed374b1f5ff6129e69e74ae570e66faa4150a1073f8e14c2",
+      "version": "4.0"
+    },
+    {
+      "base_commit": "db1fc5cd3c5d36cdb5d0fe4404efd6623dd3e8fb",
+      "instance_id": "django__django-14034",
+      "repo": "django/django",
+      "row_sha256": "aece4b120df2ad0da6d4729a568582ce3c036dcf101e212803a0db54d1f5cac0",
+      "version": "4.0"
+    },
+    {
+      "base_commit": "179ee13eb37348cd87169a198aec18fedccc8668",
+      "instance_id": "django__django-14053",
+      "repo": "django/django",
+      "row_sha256": "611bff1772ef3ae1f8a72c6ea8539eb16b22bf7bc172e138e2072f0c764d5c78",
+      "version": "4.0"
+    },
+    {
+      "base_commit": "d01709aae21de9cd2565b9c52f32732ea28a2d98",
+      "instance_id": "django__django-14089",
+      "repo": "django/django",
+      "row_sha256": "5af90334d8849be8831975b60eab832310ff30c0b60843d89e066d274baac110",
+      "version": "4.0"
+    },
+    {
+      "base_commit": "bc04941bf811d1ea2c79fb7fc20457ed2c7e3410",
+      "instance_id": "django__django-14122",
+      "repo": "django/django",
+      "row_sha256": "cc3aab4ebbcd23636dea551de68f27b940c57fd036045b80648ea875194ae0c9",
+      "version": "4.0"
+    },
+    {
+      "base_commit": "45814af6197cfd8f4dc72ee43b90ecde305a1d5a",
+      "instance_id": "django__django-14140",
+      "repo": "django/django",
+      "row_sha256": "9ee838c56ec1c082612bad7e54e6df3c582f4b79ef6a00296d1d75e47b825c5a",
+      "version": "4.0"
+    },
+    {
+      "base_commit": "2f13c476abe4ba787b6cb71131818341911f43cc",
+      "instance_id": "django__django-14155",
+      "repo": "django/django",
+      "row_sha256": "c60cfc1b207aecc1a731ec1b67e2afd7450876761c5c6c137c757665891b236a",
+      "version": "4.0"
+    },
+    {
+      "base_commit": "6efc35b4fe3009666e56a60af0675d7d532bf4ff",
+      "instance_id": "django__django-14170",
+      "repo": "django/django",
+      "row_sha256": "b390898ef2896eb2d9a1d2d27001098eae7d80fc291b2bed8f9c90a83763b365",
+      "version": "4.0"
+    },
+    {
+      "base_commit": "30e123ed351317b7527f632b3b7dc4e81e850449",
+      "instance_id": "django__django-14238",
+      "repo": "django/django",
+      "row_sha256": "68a58c809ebe9fc1ce8c692e353029d25f4726e7b5ef63c8edfea5221bc25de4",
+      "version": "4.0"
+    },
+    {
+      "base_commit": "5a8e8f80bb82a867eab7e4d9d099f21d0a976d22",
+      "instance_id": "django__django-14311",
+      "repo": "django/django",
+      "row_sha256": "bcad1a2be6ee31d471a44e857fe8a743ef91560af9246a87a36b9c92d7ecabe2",
+      "version": "4.0"
+    },
+    {
+      "base_commit": "187118203197801c6cb72dc8b06b714b23b6dd3d",
+      "instance_id": "django__django-14315",
+      "repo": "django/django",
+      "row_sha256": "2f24c6505d4059d61cdddea82121ed94903c9158ea947819bb1295e142480167",
+      "version": "4.0"
+    },
+    {
+      "base_commit": "a708f39ce67af174df90c5b5e50ad1976cec7cb8",
+      "instance_id": "django__django-14349",
+      "repo": "django/django",
+      "row_sha256": "1d8b76362c4824e97c596444d8ea468997860e75849c5fddede37938ca970c5b",
+      "version": "4.0"
+    },
+    {
+      "base_commit": "06fd4df41afb5aa1d681b853c3c08d8c688ca3a5",
+      "instance_id": "django__django-14351",
+      "repo": "django/django",
+      "row_sha256": "35b172ec50ba04df20b9e6dcc01ef4d6c95203857f9ac464657abb431d939db9",
+      "version": "4.0"
+    },
+    {
+      "base_commit": "b1a4b1f0bdf05adbd3dc4dde14228e68da54c1a3",
+      "instance_id": "django__django-14373",
+      "repo": "django/django",
+      "row_sha256": "33146c50e4813f432537afbdb823cec100712ac842a8dc008669ffa8d7b6f232",
+      "version": "4.0"
+    },
+    {
+      "base_commit": "d06c5b358149c02a62da8a5469264d05f29ac659",
+      "instance_id": "django__django-14376",
+      "repo": "django/django",
+      "row_sha256": "13fd00282bd13e2616888fa833419248a0cdf5e5c2312c3a230e182e595f224e",
+      "version": "4.0"
+    },
+    {
+      "base_commit": "de32fe83a2e4a20887972c69a0693b94eb25a88b",
+      "instance_id": "django__django-14404",
+      "repo": "django/django",
+      "row_sha256": "b1f6cdcb009b342d7a8980a8a73360e6347e77a9dc3a90120cc688626ca006b3",
+      "version": "4.0"
+    },
+    {
+      "base_commit": "5e04e84d67da8163f365e9f5fcd169e2630e2873",
+      "instance_id": "django__django-14434",
+      "repo": "django/django",
+      "row_sha256": "442a219dc05cb540007f8fcbc1c17402819b5797e1371c5863d01d11970a4c87",
+      "version": "4.0"
+    },
+    {
+      "base_commit": "7272e1963ffdf39c1d4fe225d5425a45dd095d11",
+      "instance_id": "django__django-14493",
+      "repo": "django/django",
+      "row_sha256": "d973b5ece51912b61d89b97040ae4a8ef049ed2e9fa52eea582275c04c8a8fb0",
+      "version": "4.0"
+    },
+    {
+      "base_commit": "8c3bd0b708b488a1f6e8bd8cc6b96569904605be",
+      "instance_id": "django__django-14500",
+      "repo": "django/django",
+      "row_sha256": "e91a304a6ff21df0831f6f451b087bd4c001bbe87c3afdcf1ecebbb7898d78cf",
+      "version": "4.0"
+    },
+    {
+      "base_commit": "910ecd1b8df7678f45c3d507dde6bcb1faafa243",
+      "instance_id": "django__django-14534",
+      "repo": "django/django",
+      "row_sha256": "d740892444d1d7d2e4c3c98317d7ceb8992cb14e3eb08515b612d9402bb18c71",
+      "version": "4.0"
+    },
+    {
+      "base_commit": "6a5ef557f80a8eb6a758ebe99c8bb477ca47459e",
+      "instance_id": "django__django-14539",
+      "repo": "django/django",
+      "row_sha256": "b41d09ab53989925c79e58fd58520371759e446cc0c01f3beaaea593be1fed66",
+      "version": "4.0"
+    },
+    {
+      "base_commit": "d79be3ed39b76d3e34431873eec16f6dd354ab17",
+      "instance_id": "django__django-14559",
+      "repo": "django/django",
+      "row_sha256": "0513cc2550b39fc3873dfa59b46508f0b6b0dd6e7de817f0b1250c31a0946c92",
+      "version": "4.0"
+    },
+    {
+      "base_commit": "36fa071d6ebd18a61c4d7f1b5c9d17106134bd44",
+      "instance_id": "django__django-14580",
+      "repo": "django/django",
+      "row_sha256": "7b2ee8082f33ffeaa3a4a548596c7daa99081c4fbfad8a0479c54147624685fa",
+      "version": "4.0"
+    },
+    {
+      "base_commit": "7f33c1e22dbc34a7afae7967783725b10f1f13b1",
+      "instance_id": "django__django-14608",
+      "repo": "django/django",
+      "row_sha256": "49bf5ec7b2413f5640c316daabe6485af6c6e29501670bde3b07fa1fba3403c6",
+      "version": "4.0"
+    },
+    {
+      "base_commit": "84400d2e9db7c51fee4e9bb04c028f665b8e7624",
+      "instance_id": "django__django-14631",
+      "repo": "django/django",
+      "row_sha256": "492ac4e083b7fc6034c40afe22300866581751ffe279662c5468ee7bcdfee036",
+      "version": "4.0"
+    },
+    {
+      "base_commit": "00ea883ef56fb5e092cbe4a6f7ff2e7470886ac4",
+      "instance_id": "django__django-14672",
+      "repo": "django/django",
+      "row_sha256": "bab6cd53245f237cc6dab09a054574d8c72a48d7622e3bfede33598d2852ff04",
+      "version": "4.0"
+    },
+    {
+      "base_commit": "0af9a5fc7d765aa05ea784e2c3237675f3bb4b49",
+      "instance_id": "django__django-14725",
+      "repo": "django/django",
+      "row_sha256": "79243448465cf4f662501241b6bbdda09ae18dedeadaad2760e10a915be7bc6b",
+      "version": "4.1"
+    },
+    {
+      "base_commit": "b64db05b9cedd96905d637a2d824cbbf428e40e7",
+      "instance_id": "django__django-14752",
+      "repo": "django/django",
+      "row_sha256": "5c07eb1d4d53f75096b8231c644a2acc81278ac6061e6e5c7c1874ad0ad03367",
+      "version": "4.0"
+    },
+    {
+      "base_commit": "4e8121e8e42a24acc3565851c9ef50ca8322b15c",
+      "instance_id": "django__django-14765",
+      "repo": "django/django",
+      "row_sha256": "1d4ea4b2baa14e74d95b5c4b96bdf4a87edd4cffe19ccd0c64334989156b1451",
+      "version": "4.0"
+    },
+    {
+      "base_commit": "4884a87e022056eda10534c13d74e49b8cdda632",
+      "instance_id": "django__django-14771",
+      "repo": "django/django",
+      "row_sha256": "9dc5fb80f885d28227c9cb057fd2b0779c8a4bcbbd8aa6bc40ac953ae9c770bb",
+      "version": "4.1"
+    },
+    {
+      "base_commit": "004b4620f6f4ad87261e149898940f2dcd5757ef",
+      "instance_id": "django__django-14787",
+      "repo": "django/django",
+      "row_sha256": "0d31a95016a77e72f97bf95922603df4e4785df11424d0defae9c7624a523918",
+      "version": "4.1"
+    },
+    {
+      "base_commit": "d89f976bddb49fb168334960acc8979c3de991fa",
+      "instance_id": "django__django-14792",
+      "repo": "django/django",
+      "row_sha256": "cd109d83957ba6a4fd41868bf9dd3adfe5d00dfba496ce60cf88343dc8e81c22",
+      "version": "4.0"
+    },
+    {
+      "base_commit": "475cffd1d64c690cdad16ede4d5e81985738ceb4",
+      "instance_id": "django__django-14855",
+      "repo": "django/django",
+      "row_sha256": "5d14842ce1dd51a2b8e5fe28cc9c2bdb63fa5197f3bfe35f27ebbcfedc6a6d58",
+      "version": "4.0"
+    },
+    {
+      "base_commit": "903aaa35e5ceaa33bfc9b19b7f6da65ce5a91dd4",
+      "instance_id": "django__django-14915",
+      "repo": "django/django",
+      "row_sha256": "63910afdf42df979a440f1351b9f0d76fbcd8808362f8d7aa658745d9fdbaa34",
+      "version": "4.1"
+    },
+    {
+      "base_commit": "a754b82dac511475b6276039471ccd17cc64aeb8",
+      "instance_id": "django__django-14999",
+      "repo": "django/django",
+      "row_sha256": "51e3e05328b74cc51b692b463e6bbd2a5706256a06ff398bed1e80badef922d6",
+      "version": "4.1"
+    },
+    {
+      "base_commit": "e1d673c373a7d032060872b690a92fc95496612e",
+      "instance_id": "django__django-15022",
+      "repo": "django/django",
+      "row_sha256": "f33c3bb8495c585c053dec55f05805525112c6db0569b07ecd419400c08236a6",
+      "version": "4.1"
+    },
+    {
+      "base_commit": "dab48b7482295956973879d15bfd4d3bb0718772",
+      "instance_id": "django__django-15037",
+      "repo": "django/django",
+      "row_sha256": "7f3286363f9ffc7786fd9acbeb58b89a6153fc3b054214a2dd0b1bf587455b32",
+      "version": "4.1"
+    },
+    {
+      "base_commit": "2c7846d992ca512d36a73f518205015c88ed088c",
+      "instance_id": "django__django-15098",
+      "repo": "django/django",
+      "row_sha256": "b9afcec80d94e383bdfd07ee0974387ccffe0e80ca9b2a0393cc453ca10fea77",
+      "version": "4.1"
+    },
+    {
+      "base_commit": "dd528cb2cefc0db8b91a7ff0a2bc87305b976597",
+      "instance_id": "django__django-15103",
+      "repo": "django/django",
+      "row_sha256": "0c81252a5f27a299a3dfa6ce414731d8169595c0bac93c3c403558057593dba2",
+      "version": "4.1"
+    },
+    {
+      "base_commit": "a7e7043c8746933dafce652507d3b821801cdc7d",
+      "instance_id": "django__django-15104",
+      "repo": "django/django",
+      "row_sha256": "d0ac3c9c37061e6abf0f0e1c56ea758b6c99861969ed0af71afdf630da5a1fdf",
+      "version": "4.1"
+    },
+    {
+      "base_commit": "9a6e2df3a8f01ea761529bec48e5a8dc0ea9575b",
+      "instance_id": "django__django-15127",
+      "repo": "django/django",
+      "row_sha256": "1138dc9110e3954f4b80cc0e46866ed064878f3771169417be3a60471ac2fbba",
+      "version": "4.1"
+    },
+    {
+      "base_commit": "cb383753c0e0eb52306e1024d32a782549c27e61",
+      "instance_id": "django__django-15128",
+      "repo": "django/django",
+      "row_sha256": "533f65a6ef7c66323914584b5b2fb2cb7f613c4adca9f59989f660982ea95d73",
+      "version": "4.1"
+    },
+    {
+      "base_commit": "96e7ff5e9ff6362d9a886545869ce4496ca4b0fb",
+      "instance_id": "django__django-15161",
+      "repo": "django/django",
+      "row_sha256": "c51ff6c94e31722f4b77bf31ab5c63ae130fb54d83713dbf1aa4f97cd98a39ec",
+      "version": "4.1"
+    },
+    {
+      "base_commit": "361bb8f786f112ee275be136795c0b1ecefff928",
+      "instance_id": "django__django-15252",
+      "repo": "django/django",
+      "row_sha256": "4fba73d9f8f598224081c41747235404593b4bf2f148ba68b02c368ea6fb2da6",
+      "version": "4.1"
+    },
+    {
+      "base_commit": "0ab58c120939093fea90822f376e1866fc714d1f",
+      "instance_id": "django__django-15268",
+      "repo": "django/django",
+      "row_sha256": "ca8b6880f148bf519e8f9bcd62670529f026b75486d403aaf558ce4eb998cbb7",
+      "version": "4.1"
+    },
+    {
+      "base_commit": "30613d6a748fce18919ff8b0da166d9fda2ed9bc",
+      "instance_id": "django__django-15277",
+      "repo": "django/django",
+      "row_sha256": "235724f9916901a5175f684087055e17daad274b85620ae61124c2a1a01d5126",
+      "version": "4.1"
+    },
+    {
+      "base_commit": "0ab58c120939093fea90822f376e1866fc714d1f",
+      "instance_id": "django__django-15278",
+      "repo": "django/django",
+      "row_sha256": "90c92c93dcbbe14e15f1c217fbb77f5a3dd36dfb9f1cbf71b0abd6a2c5ff517b",
+      "version": "4.1"
+    },
+    {
+      "base_commit": "973fa566521037ac140dcece73fceae50ee522f1",
+      "instance_id": "django__django-15280",
+      "repo": "django/django",
+      "row_sha256": "b5a21b4e8a34dbc148831d24d6bef7c85490095ed03d1d2d48e26c39f702d76a",
+      "version": "4.1"
+    },
+    {
+      "base_commit": "652c68ffeebd510a6f59e1b56b3e007d07683ad8",
+      "instance_id": "django__django-15315",
+      "repo": "django/django",
+      "row_sha256": "5870209a115b96478c9a8de92f9966e1e8b0430419ef0299bc9821e732ff884a",
+      "version": "4.1"
+    },
+    {
+      "base_commit": "e972620ada4f9ed7bc57f28e133e85c85b0a7b20",
+      "instance_id": "django__django-15368",
+      "repo": "django/django",
+      "row_sha256": "d8de3713228b7d959c699acc6960ab4f5bfbaba37f6dd0baee3800ac10c0729a",
+      "version": "4.1"
+    },
+    {
+      "base_commit": "beb7ddbcee03270e833b2f74927ccfc8027aa693",
+      "instance_id": "django__django-15375",
+      "repo": "django/django",
+      "row_sha256": "9a26a5173c40c7265502c657de52c7a08db275a736469a1984275b44bdee32e4",
+      "version": "4.1"
+    },
+    {
+      "base_commit": "71e7c8e73712419626f1c2b6ec036e8559a2d667",
+      "instance_id": "django__django-15380",
+      "repo": "django/django",
+      "row_sha256": "46f1392e7ef6f92774d1dbcb13d8f4f56ceff5b16114808d1c49b05e20674c54",
+      "version": "4.1"
+    },
+    {
+      "base_commit": "770d3e6a4ce8e0a91a9e27156036c1985e74d4a3",
+      "instance_id": "django__django-15382",
+      "repo": "django/django",
+      "row_sha256": "bddb57d51fdc972e9c9b18e0451a4ea99c6f992fb4771eb1e448a67acd9ca1b7",
+      "version": "4.1"
+    },
+    {
+      "base_commit": "e0442a628eb480eac6a7888aed5a86f83499e299",
+      "instance_id": "django__django-15467",
+      "repo": "django/django",
+      "row_sha256": "7426fdafd5f04993f5bbedfc07062dac75bc16fc91747880d83ce915e2c3660d",
+      "version": "4.1"
+    },
+    {
+      "base_commit": "d90e34c61b27fba2527834806639eebbcfab9631",
+      "instance_id": "django__django-15499",
+      "repo": "django/django",
+      "row_sha256": "9401c8eb21643ebbe523b8cc4489a533f9b1b43ed9be7220dd2e9e63e64b2822",
+      "version": "4.1"
+    },
+    {
+      "base_commit": "859a87d873ce7152af73ab851653b4e1c3ffea4c",
+      "instance_id": "django__django-15503",
+      "repo": "django/django",
+      "row_sha256": "a363c5e670477b94670ee475f505124c26c2dbaa4b305b7329389e86a3bf9f6c",
+      "version": "4.1"
+    },
+    {
+      "base_commit": "fbacaa58ffc5a62456ee68b90efa13957f761ce4",
+      "instance_id": "django__django-15525",
+      "repo": "django/django",
+      "row_sha256": "c4e832342dcc1c90928dd7a1f45fe571748bfb205c58b997c3b4e83bff20a0a4",
+      "version": "4.1"
+    },
+    {
+      "base_commit": "59ab3fd0e9e606d7f0f7ca26609c06ee679ece97",
+      "instance_id": "django__django-15554",
+      "repo": "django/django",
+      "row_sha256": "8dfcebe6c7a959db247882ccae26c66f9918b60ba60dc5d79a17d3c67ab03b25",
+      "version": "4.1"
+    },
+    {
+      "base_commit": "6991880109e35c879b71b7d9d9c154baeec12b89",
+      "instance_id": "django__django-15561",
+      "repo": "django/django",
+      "row_sha256": "9a6154c064860dd52b316dbbbf8f87c9fe3c0d0dc9e18e7ac1985f7680c96881",
+      "version": "4.1"
+    },
+    {
+      "base_commit": "9ffd4eae2ce7a7100c98f681e2b6ab818df384a4",
+      "instance_id": "django__django-15563",
+      "repo": "django/django",
+      "row_sha256": "2bdb2ae70756a04b2587d477d0434453364d5f5fa11a3dc90eb7527ccce04349",
+      "version": "4.1"
+    },
+    {
+      "base_commit": "884b4c27f506b3c29d58509fc83a35c30ea10d94",
+      "instance_id": "django__django-15569",
+      "repo": "django/django",
+      "row_sha256": "dfc94264e1596ec1e9cdd2811261da08bd4cbe7b887e5f9867aaf9c8950a4744",
+      "version": "4.1"
+    },
+    {
+      "base_commit": "0b31e024873681e187b574fe1c4afe5e48aeeecf",
+      "instance_id": "django__django-15572",
+      "repo": "django/django",
+      "row_sha256": "02e770553c422d16e63566b881aadcc5cf56308fa938f370ac49b779f00b6791",
+      "version": "4.1"
+    },
+    {
+      "base_commit": "694cf458f16b8d340a3195244196980b2dec34fd",
+      "instance_id": "django__django-15629",
+      "repo": "django/django",
+      "row_sha256": "feb67ac0dadf8505b95050955c264b4f4d4c3ca9a49cf0cbcb2df8f09f50f438",
+      "version": "4.1"
+    },
+    {
+      "base_commit": "647480166bfe7532e8c471fef0146e3a17e6c0c9",
+      "instance_id": "django__django-15695",
+      "repo": "django/django",
+      "row_sha256": "c5646b32316347c21f4e72cc7ea9d2cc2cd308307cbd637faf782d3944d53787",
+      "version": "4.1"
+    },
+    {
+      "base_commit": "93cedc82f29076c824d476354527af1150888e4f",
+      "instance_id": "django__django-15731",
+      "repo": "django/django",
+      "row_sha256": "9ed4891031a3edb9d84c0e5049b4e60603d092de485a6490c5040a410943b5b9",
+      "version": "4.2"
+    },
+    {
+      "base_commit": "ce69e34bd646558bb44ea92cecfd98b345a0b3e0",
+      "instance_id": "django__django-15732",
+      "repo": "django/django",
+      "row_sha256": "f32eeb3e535fcc1c488feab61df72191472df4676f4d563c83dda347254f627a",
+      "version": "4.2"
+    },
+    {
+      "base_commit": "8c0886b068ba4e224dd78104b93c9638b860b398",
+      "instance_id": "django__django-15741",
+      "repo": "django/django",
+      "row_sha256": "41ab4318312ff51dd9a378d9b22d8b6bd636bfc88b410883dbb8102ea776a80a",
+      "version": "4.2"
+    },
+    {
+      "base_commit": "5eb6a2b33d70b9889e1cafa12594ad6f80773d3a",
+      "instance_id": "django__django-15814",
+      "repo": "django/django",
+      "row_sha256": "eddbd5da079d6a07185b341f59606cebf238c17c2b13909818e511c78eb785b8",
+      "version": "4.2"
+    },
+    {
+      "base_commit": "b4817d20b9e55df30be0b1b2ca8c8bb6d61aab07",
+      "instance_id": "django__django-15851",
+      "repo": "django/django",
+      "row_sha256": "da6209d27baf38bd48ff8c1eebfab4a76b5f60dec53991f55383a5b3348211c9",
+      "version": "4.2"
+    },
+    {
+      "base_commit": "37c5b8c07be104fd5288cd87f101e48cb7a40298",
+      "instance_id": "django__django-15863",
+      "repo": "django/django",
+      "row_sha256": "e95a6ead8f20a1f740e2d324a4f148b51575d886ff535a8c26adea490ed240c2",
+      "version": "4.2"
+    },
+    {
+      "base_commit": "88e67a54b7ed0210c11523a337b498aadb2f5187",
+      "instance_id": "django__django-15916",
+      "repo": "django/django",
+      "row_sha256": "782a0879bf5cddc15d9a75fb11544ff186cebc79a7e65ccec55b658e382e0084",
+      "version": "4.2"
+    },
+    {
+      "base_commit": "63884829acd207404f2a5c3cc1d6b4cd0a822b70",
+      "instance_id": "django__django-15930",
+      "repo": "django/django",
+      "row_sha256": "2b8aa0512ced6452f767b32daf9e8c700b7e3bbd659fa2faae0f3c46c0313ff3",
+      "version": "4.2"
+    },
+    {
+      "base_commit": "f387d024fc75569d2a4a338bfda76cc2f328f627",
+      "instance_id": "django__django-15957",
+      "repo": "django/django",
+      "row_sha256": "d3102608f9e034e0b97895b17a5ce6daae17be2675eb2a2af12fc806766c9d47",
+      "version": "4.2"
+    },
+    {
+      "base_commit": "2480554dc4ada4ecf3f6a08e318735a2e50783f3",
+      "instance_id": "django__django-15973",
+      "repo": "django/django",
+      "row_sha256": "f1dfb41c15eb4e9ce30f91136a20501abb031bf530c5d4f7a024170a4aa69770",
+      "version": "4.2"
+    },
+    {
+      "base_commit": "7e6b537f5b92be152779fc492bb908d27fe7c52a",
+      "instance_id": "django__django-15987",
+      "repo": "django/django",
+      "row_sha256": "d5c77bdd2a8d3c2ff5f45536f311fa82be2a323c9ee01901ef2e833b30986369",
+      "version": "4.2"
+    },
+    {
+      "base_commit": "0c3981eb5094419fe200eb46c71b5376a2266166",
+      "instance_id": "django__django-16032",
+      "repo": "django/django",
+      "row_sha256": "53989172c9f11ede64896a9b41e0ee5fc42abef5143c6f8856a02d6886308724",
+      "version": "4.2"
+    },
+    {
+      "base_commit": "bf47c719719d0e190a99fa2e7f959d5bbb7caf8a",
+      "instance_id": "django__django-16082",
+      "repo": "django/django",
+      "row_sha256": "1207fd22e6d2e30f20360e18c82e5f56bc56da0fa0e970cc2dfcbc10b0bcbe9d",
+      "version": "4.2"
+    },
+    {
+      "base_commit": "c6350d594c359151ee17b0c4f354bb44f28ff69e",
+      "instance_id": "django__django-16100",
+      "repo": "django/django",
+      "row_sha256": "b076ff5e3b5691d999d3ae1c656fc764630e1136d740c4de32c61349b339dceb",
+      "version": "4.2"
+    },
+    {
+      "base_commit": "5d36a8266c7d5d1994d7a7eeb4016f80d9cb0401",
+      "instance_id": "django__django-16116",
+      "repo": "django/django",
+      "row_sha256": "2275a757cbdd7072e4fef92f38c1654fbc0409cd3ef3a8a950fcf867f1baf761",
+      "version": "4.2"
+    },
+    {
+      "base_commit": "19e6efa50b603af325e7f62058364f278596758f",
+      "instance_id": "django__django-16136",
+      "repo": "django/django",
+      "row_sha256": "8d7a73d9a188c138eed82406b09d8835047f67f936ed16968a58814a813bf591",
+      "version": "4.2"
+    },
+    {
+      "base_commit": "d559cb02da30f74debbb1fc3a46de0df134d2d80",
+      "instance_id": "django__django-16139",
+      "repo": "django/django",
+      "row_sha256": "ad71df3badd7099f05db07d1a69925b72e9411fa18a662fbf36de7f5f7f7611e",
+      "version": "4.2"
+    },
+    {
+      "base_commit": "93d4c9ea1de24eb391cb2b3561b6703fd46374df",
+      "instance_id": "django__django-16145",
+      "repo": "django/django",
+      "row_sha256": "162a4606e6ecefff0eda0ad39872a15b20a7b6135db0f4ab3f3439c9213ab1c3",
+      "version": "4.2"
+    },
+    {
+      "base_commit": "444b6da7cc229a58a2c476a52e45233001dc7073",
+      "instance_id": "django__django-16255",
+      "repo": "django/django",
+      "row_sha256": "389ab24a2bbe7703ab16e94dcfbbd419444ecb97edb9786da607515c71d5d27a",
+      "version": "4.2"
+    },
+    {
+      "base_commit": "76e37513e22f4d9a01c7f15eee36fe44388e6670",
+      "instance_id": "django__django-16256",
+      "repo": "django/django",
+      "row_sha256": "ccf38e0f54a15a2be48de5afc3f8a1a248964c05a33c8e1e88822f57e537e191",
+      "version": "4.2"
+    },
+    {
+      "base_commit": "321ecb40f4da842926e1bc07e11df4aabe53ca4b",
+      "instance_id": "django__django-16263",
+      "repo": "django/django",
+      "row_sha256": "8c8d939fd5cf79421cdc14f7e959ea5f37a8ccdcfa0efdd6eb25a3a5d44ed99a",
+      "version": "4.2"
+    },
+    {
+      "base_commit": "7d5329852f19c6ae78c6f6f3d3e41835377bf295",
+      "instance_id": "django__django-16315",
+      "repo": "django/django",
+      "row_sha256": "516c4f80b3393b01b677042f5f0bc0465fc61f77d877c0ad8499c9bc7bd829fb",
+      "version": "4.2"
+    },
+    {
+      "base_commit": "60a7bd89860e504c0c33b02c78edcac87f6d1b5a",
+      "instance_id": "django__django-16333",
+      "repo": "django/django",
+      "row_sha256": "2b227c462d190df5a0c3c2bca854391f75b076487d41ebc8542978221d60fb91",
+      "version": "4.2"
+    },
+    {
+      "base_commit": "6c86495bcee22eac19d7fb040b2988b830707cbd",
+      "instance_id": "django__django-16429",
+      "repo": "django/django",
+      "row_sha256": "9908d619ea8a09c385d0cc4b635b2d7225d8ff489a137b4e6cbd2256bd081ec9",
+      "version": "4.2"
+    },
+    {
+      "base_commit": "1250483ebf73f7a82ff820b94092c63ce4238264",
+      "instance_id": "django__django-16454",
+      "repo": "django/django",
+      "row_sha256": "d77d8b924da83162e666821400f87b8e9858fd3d43f208b41beabe94a19f3b08",
+      "version": "5.0"
+    },
+    {
+      "base_commit": "39f83765e12b0e5d260b7939fc3fe281d879b279",
+      "instance_id": "django__django-16485",
+      "repo": "django/django",
+      "row_sha256": "b6c75209f64dfcb68da6f34fc1bcf5048fcde6c71a19050ef65ed79ff6d2789e",
+      "version": "5.0"
+    },
+    {
+      "base_commit": "e3a4cee081cf60650b8824f0646383b79cb110e7",
+      "instance_id": "django__django-16493",
+      "repo": "django/django",
+      "row_sha256": "19baa3aacf7305aa4b23202f963ee88f07c6ce2957e2540613a9f0771e29fa62",
+      "version": "5.0"
+    },
+    {
+      "base_commit": "246eb4836a6fb967880f838aa0d22ecfdca8b6f1",
+      "instance_id": "django__django-16502",
+      "repo": "django/django",
+      "row_sha256": "3a8115010818f36222639f509a28a241e57987c8ea8c5ec6a8feabc1eb4b8cbc",
+      "version": "5.0"
+    },
+    {
+      "base_commit": "bd366ca2aeffa869b7dbc0b0aa01caea75e6dc31",
+      "instance_id": "django__django-16527",
+      "repo": "django/django",
+      "row_sha256": "bddecf33b8a03e112cb110f92ef62a06acc3e2321ec82fa2067ae795e267065e",
+      "version": "5.0"
+    },
+    {
+      "base_commit": "51c9bb7cd16081133af4f0ab6d06572660309730",
+      "instance_id": "django__django-16560",
+      "repo": "django/django",
+      "row_sha256": "1cb4eeb1d7bf16850523cd641f70042122633547021635006b51106e5209081c",
+      "version": "5.0"
+    },
+    {
+      "base_commit": "278881e37619278789942513916acafaa88d26f3",
+      "instance_id": "django__django-16569",
+      "repo": "django/django",
+      "row_sha256": "40c05204b167ca94d824f5abdaffa551041da850fb4ade46908ec9e0d5cb5cd4",
+      "version": "5.0"
+    },
+    {
+      "base_commit": "f9fe062de5fc0896d6bbbf3f260b5c44473b3c77",
+      "instance_id": "django__django-16595",
+      "repo": "django/django",
+      "row_sha256": "a5b9f9bb336f5b36dde0ab2c19e4e91529e6f7fc8bfb9a69b2c44e22fb887e37",
+      "version": "5.0"
+    },
+    {
+      "base_commit": "55bcbd8d172b689811fae17cde2f09218dd74e9c",
+      "instance_id": "django__django-16612",
+      "repo": "django/django",
+      "row_sha256": "f01271ec6465e8e9558c284418b5fd77e2e6b00b56c81fb85fb19888ae8b3861",
+      "version": "5.0"
+    },
+    {
+      "base_commit": "9b224579875e30203d079cc2fee83b116d98eb78",
+      "instance_id": "django__django-16631",
+      "repo": "django/django",
+      "row_sha256": "017e9804d5acae41dadc7b27d089df1ab1733e21f2ca60faa4d76fe74d4a91f6",
+      "version": "5.0"
+    },
+    {
+      "base_commit": "fbe850106b2e4b85f838219cb9e1df95fba6c164",
+      "instance_id": "django__django-16642",
+      "repo": "django/django",
+      "row_sha256": "e8f5140abfa1c4044247df93fbcec714fe007c2ea94f1d3bddc14562db79bb0f",
+      "version": "5.0"
+    },
+    {
+      "base_commit": "d687febce5868545f99974d2499a91f81a32fef5",
+      "instance_id": "django__django-16661",
+      "repo": "django/django",
+      "row_sha256": "47b44eead856c6d958a5c51d9cc64e05c8a874f49276adfdd3c69ffd47d73319",
+      "version": "5.0"
+    },
+    {
+      "base_commit": "0eb3e9bd754e4c9fac8b616b705178727fc8031e",
+      "instance_id": "django__django-16662",
+      "repo": "django/django",
+      "row_sha256": "e92f8b9ecf605fedf9428dab6f9500f0bf1945e81c76ab40dcf86fc18d70bda4",
+      "version": "5.0"
+    },
+    {
+      "base_commit": "02c356f2f3945b8075735d485c3cf48cad991011",
+      "instance_id": "django__django-16667",
+      "repo": "django/django",
+      "row_sha256": "df4b8343508574a66a833900a04b2712e20744e27e3b257fabe97614698f92cf",
+      "version": "5.0"
+    },
+    {
+      "base_commit": "3b62d8c83e3e48d2ed61cfa32a61c56d9e030293",
+      "instance_id": "django__django-16801",
+      "repo": "django/django",
+      "row_sha256": "72bc7eccebe87e3ce77a2591c5b38faa9f8be18a0fe75b3232e766a02e5fdacb",
+      "version": "5.0"
+    },
+    {
+      "base_commit": "0b0998dc151feb77068e2387c34cc50ef6b356ae",
+      "instance_id": "django__django-16819",
+      "repo": "django/django",
+      "row_sha256": "9709a84f0491045d01793d134f84d389588243d325ad1e02770b20761d9f6a54",
+      "version": "5.0"
+    },
+    {
+      "base_commit": "98f6ada0e2058d67d91fb6c16482411ec2ca0967",
+      "instance_id": "django__django-16877",
+      "repo": "django/django",
+      "row_sha256": "bcd239c1c3a1171529829bcff548c1a522b4ac64a13d32a6936f36055df7890c",
+      "version": "5.0"
+    },
+    {
+      "base_commit": "d3d173425fc0a1107836da5b4567f1c88253191b",
+      "instance_id": "django__django-16899",
+      "repo": "django/django",
+      "row_sha256": "492ff69ca94e972aed7a2a48a093f757b13c835afe52ceb5f4ee5bf78dbdbe8c",
+      "version": "5.0"
+    },
+    {
+      "base_commit": "ee36e101e8f8c0acde4bb148b738ab7034e902a0",
+      "instance_id": "django__django-16901",
+      "repo": "django/django",
+      "row_sha256": "1509982eae002806697958a90ae287e242ede9bb0d7489ec4f21eb5651d36089",
+      "version": "5.0"
+    },
+    {
+      "base_commit": "1136aa5005f0ae70fea12796b7e37d6f027b9263",
+      "instance_id": "django__django-16938",
+      "repo": "django/django",
+      "row_sha256": "f58f56840421d35f0df517f66639ecd81d154273e088512de0e0c5c818c734f9",
+      "version": "5.0"
+    },
+    {
+      "base_commit": "f64fd47a7627ed6ffe2df2a32ded6ee528a784eb",
+      "instance_id": "django__django-16950",
+      "repo": "django/django",
+      "row_sha256": "0522c862f9d30d9706072621d3d1ce099070f8e0cac18df7be55b509e1a75a75",
+      "version": "5.0"
+    },
+    {
+      "base_commit": "953f29f700a60fc09b08b2c2270c12c447490c6a",
+      "instance_id": "django__django-17029",
+      "repo": "django/django",
+      "row_sha256": "38195bbd4e62245bad44db9054358bf47229ba79da1a610e5b7c42eb1a23f3f1",
+      "version": "5.0"
+    },
+    {
+      "base_commit": "f8c43aca467b7b0c4bb0a7fa41362f90b610b8df",
+      "instance_id": "django__django-17084",
+      "repo": "django/django",
+      "row_sha256": "126493568ab2dcda79b08eb365a10a0c906717b19da90974ab87da785361865d",
+      "version": "5.0"
+    },
+    {
+      "base_commit": "4a72da71001f154ea60906a2f74898d32b7322a7",
+      "instance_id": "django__django-17087",
+      "repo": "django/django",
+      "row_sha256": "2488335e40d1ec8857b768a4f68babef2bc24397abf8d6d8900d346d4c1a579d",
+      "version": "5.0"
+    },
+    {
+      "base_commit": "f8fab6f90233c7114d642dfe01a4e6d4cb14ee7d",
+      "instance_id": "django__django-7530",
+      "repo": "django/django",
+      "row_sha256": "e33a1c9a9aec9e97fb7c1454991822e3f972a6d094488d73e1a49b4339ca50ff",
+      "version": "1.11"
+    },
+    {
+      "base_commit": "84322a29ce9b0940335f8ab3d60e55192bef1e50",
+      "instance_id": "django__django-9296",
+      "repo": "django/django",
+      "row_sha256": "de94c3ea91f70714e1f40194fb2b9632dff195134efdab17415f27e5834e6f0e",
+      "version": "3.1"
+    },
+    {
+      "base_commit": "a3e2897bfaf9eaac1d6649da535c4e721c89fa69",
+      "instance_id": "matplotlib__matplotlib-13989",
+      "repo": "matplotlib/matplotlib",
+      "row_sha256": "2a7f44d50c66b098e20405536b17922a66b115ccc731941c300aec6d5e0da3e7",
+      "version": "3.0"
+    },
+    {
+      "base_commit": "d65c9ca20ddf81ef91199e6d819f9d3506ef477c",
+      "instance_id": "matplotlib__matplotlib-14623",
+      "repo": "matplotlib/matplotlib",
+      "row_sha256": "b128ee1f47acdd1e106b59ef707b4be9ceddde883df27c2debd272d0f555498e",
+      "version": "3.1"
+    },
+    {
+      "base_commit": "b7ce415c15eb39b026a097a2865da73fbcf15c9c",
+      "instance_id": "matplotlib__matplotlib-20488",
+      "repo": "matplotlib/matplotlib",
+      "row_sha256": "7e889c587a45f9977bda2a5b3f695f1660581b075ba18a46500f2b1b7e34abc7",
+      "version": "3.4"
+    },
+    {
+      "base_commit": "6786f437df54ca7780a047203cbcfaa1db8dc542",
+      "instance_id": "matplotlib__matplotlib-20676",
+      "repo": "matplotlib/matplotlib",
+      "row_sha256": "5cd6ca2a9b3f4cd1056da08095356d10d5073a93f26317615efd66d223b2aac7",
+      "version": "3.4"
+    },
+    {
+      "base_commit": "a0d2e399729d36499a1924e5ca5bc067c8396810",
+      "instance_id": "matplotlib__matplotlib-20826",
+      "repo": "matplotlib/matplotlib",
+      "row_sha256": "eacf5319d3f5804e926ff6f16e373cad8e4d1ffc8c105bde49c7dff629e517d3",
+      "version": "3.4"
+    },
+    {
+      "base_commit": "64619e53e9d0ed417daba287ac0d3a06943a54d5",
+      "instance_id": "matplotlib__matplotlib-20859",
+      "repo": "matplotlib/matplotlib",
+      "row_sha256": "fe514e39aa1253094046830401628b0d0c50796304933ca5c79d172678ff0cfe",
+      "version": "3.4"
+    },
+    {
+      "base_commit": "f0632c0fc7339f68e992ed63ae4cfac76cd41aad",
+      "instance_id": "matplotlib__matplotlib-21568",
+      "repo": "matplotlib/matplotlib",
+      "row_sha256": "cdc4979aa8e33951683d6d1a5a887525ad47553d1d6c87e7596bc5dd0f2293bf",
+      "version": "3.4"
+    },
+    {
+      "base_commit": "a2a1b0a11b993fe5f8fab64b6161e99243a6393c",
+      "instance_id": "matplotlib__matplotlib-22719",
+      "repo": "matplotlib/matplotlib",
+      "row_sha256": "66c24b7eb634ebd6f7b581b4a6765adf55c37404f4ec823d3eb2b03486d324a8",
+      "version": "3.5"
+    },
+    {
+      "base_commit": "c6c7ec1978c22ae2c704555a873d0ec6e1e2eaa8",
+      "instance_id": "matplotlib__matplotlib-22865",
+      "repo": "matplotlib/matplotlib",
+      "row_sha256": "e270b900b24ba9f2c488223a54c900d9e7f717c5579b84cfc8297ae1b96d8de7",
+      "version": "3.5"
+    },
+    {
+      "base_commit": "a7b7260bf06c20d408215d95ce20a1a01c12e5b1",
+      "instance_id": "matplotlib__matplotlib-22871",
+      "repo": "matplotlib/matplotlib",
+      "row_sha256": "44318841c839b333781d03df1e2020e443fa888464e65bfd3708e3093941776e",
+      "version": "3.5"
+    },
+    {
+      "base_commit": "3eadeacc06c9f2ddcdac6ae39819faa9fbee9e39",
+      "instance_id": "matplotlib__matplotlib-23299",
+      "repo": "matplotlib/matplotlib",
+      "row_sha256": "ef9663ef381ba6f6e0fc1464db1b7154a9ebfdb698303fbfe338eb2260c5b710",
+      "version": "3.5"
+    },
+    {
+      "base_commit": "97fc1154992f64cfb2f86321155a7404efeb2d8a",
+      "instance_id": "matplotlib__matplotlib-23314",
+      "repo": "matplotlib/matplotlib",
+      "row_sha256": "fc49e0bc200a5388c2090bfceebf125bf966b51087475b27e6eaa1b22515337b",
+      "version": "3.5"
+    },
+    {
+      "base_commit": "f06c2c3abdaf4b90285ce5ca7fedbb8ace715911",
+      "instance_id": "matplotlib__matplotlib-23412",
+      "repo": "matplotlib/matplotlib",
+      "row_sha256": "75497bcd4f575057cafa988628870023ad4cc7722ffb43b720cd6fa19ac74ddf",
+      "version": "3.5"
+    },
+    {
+      "base_commit": "33a0599711d26dc2b79f851c6daed4947df7c167",
+      "instance_id": "matplotlib__matplotlib-23476",
+      "repo": "matplotlib/matplotlib",
+      "row_sha256": "719fa99da80bbf314a19606599d5d7b36ee3ddd5da0770d67666fc067124e7e9",
+      "version": "3.5"
+    },
+    {
+      "base_commit": "14c96b510ebeba40f573e512299b1976f35b620e",
+      "instance_id": "matplotlib__matplotlib-24026",
+      "repo": "matplotlib/matplotlib",
+      "row_sha256": "908bf350d2a2909657810b4ab28f580d2bbd5fb5f81d59ffd5a5371eb60398ac",
+      "version": "3.6"
+    },
+    {
+      "base_commit": "af39f1edffcd828f05cfdd04f2e59506bb4a27bc",
+      "instance_id": "matplotlib__matplotlib-24149",
+      "repo": "matplotlib/matplotlib",
+      "row_sha256": "57a3af0560ae7f7254690716ca9d49a18657f0bd8f346ad78c06d62ec3f08772",
+      "version": "3.6"
+    },
+    {
+      "base_commit": "493d608e39d32a67173c23a7bbc47d6bfedcef61",
+      "instance_id": "matplotlib__matplotlib-24177",
+      "repo": "matplotlib/matplotlib",
+      "row_sha256": "ae5c1e3499969105d93a6d4d488eddd30463ea20836b2af087510f4f73d23b5b",
+      "version": "3.6"
+    },
+    {
+      "base_commit": "8f0003ae902952372824c9917975fb372c026a42",
+      "instance_id": "matplotlib__matplotlib-24570",
+      "repo": "matplotlib/matplotlib",
+      "row_sha256": "11f359f298a312629d78ba402a8b20abcb0080c252c2dd9fbac10f6fe9915ad4",
+      "version": "3.6"
+    },
+    {
+      "base_commit": "9d22ab09d52d279b125d8770967569de070913b2",
+      "instance_id": "matplotlib__matplotlib-24627",
+      "repo": "matplotlib/matplotlib",
+      "row_sha256": "ee4c951734a56b72de7d25b81318545162c4afc4c1f613f92e6e931b6caafb90",
+      "version": "3.6"
+    },
+    {
+      "base_commit": "a9ba9d5d3fe9d5ac15fbdb06127f97d381148dd0",
+      "instance_id": "matplotlib__matplotlib-24637",
+      "repo": "matplotlib/matplotlib",
+      "row_sha256": "720455e4e2f58773c2935f9fe88397a5ce36fe885cc2d6a83ec8694162c5f324",
+      "version": "3.6"
+    },
+    {
+      "base_commit": "6091437be9776139d3672cde28a19cbe6c09dcd5",
+      "instance_id": "matplotlib__matplotlib-24870",
+      "repo": "matplotlib/matplotlib",
+      "row_sha256": "b0f5622382c457670a9393f4473580745a2d601718cf2ceb34711748f2440dad",
+      "version": "3.6"
+    },
+    {
+      "base_commit": "a3011dfd1aaa2487cce8aa7369475533133ef777",
+      "instance_id": "matplotlib__matplotlib-24970",
+      "repo": "matplotlib/matplotlib",
+      "row_sha256": "6ee806dbe4923d09365dfea3f4cb6770da542e1309e8306e51709adc34e216fa",
+      "version": "3.6"
+    },
+    {
+      "base_commit": "5ec2bd279729ff534719b8bf238dbbca907b93c5",
+      "instance_id": "matplotlib__matplotlib-25122",
+      "repo": "matplotlib/matplotlib",
+      "row_sha256": "cd9f8fbf92192f198d158e70c09c0d0099bf5d6e819bef92359903feda35d049",
+      "version": "3.6"
+    },
+    {
+      "base_commit": "f8ffce6d44127d4ea7d6491262ab30046b03294b",
+      "instance_id": "matplotlib__matplotlib-25287",
+      "repo": "matplotlib/matplotlib",
+      "row_sha256": "b12837067251cb70ae564442328e30d10aa23ebf5d0ba30eaefae1b290106da9",
+      "version": "3.7"
+    },
+    {
+      "base_commit": "430fb1db88843300fb4baae3edc499bbfe073b0c",
+      "instance_id": "matplotlib__matplotlib-25311",
+      "repo": "matplotlib/matplotlib",
+      "row_sha256": "222e6bf29ddc2bd386a738f6b84f395cb84a80631a7a67ba5067a543ce5e78a1",
+      "version": "3.7"
+    },
+    {
+      "base_commit": "66ba515e671638971bd11a34cff12c107a437e0b",
+      "instance_id": "matplotlib__matplotlib-25332",
+      "repo": "matplotlib/matplotlib",
+      "row_sha256": "d737551e034e7bbbd9457ce944609acb17671be859c6df0ca454271d27eef755",
+      "version": "3.7"
+    },
+    {
+      "base_commit": "7fdf772201e4c9bafbc16dfac23b5472d6a53fa2",
+      "instance_id": "matplotlib__matplotlib-25479",
+      "repo": "matplotlib/matplotlib",
+      "row_sha256": "7d88fb971fdea3c241f3f18928f203b701b70284866900d1c8a0c0cecb9892c6",
+      "version": "3.7"
+    },
+    {
+      "base_commit": "26224d96066b5c60882296c551f54ca7732c0af0",
+      "instance_id": "matplotlib__matplotlib-25775",
+      "repo": "matplotlib/matplotlib",
+      "row_sha256": "5107e2f4f60f40b7bad1ea514a0ee7a911bda93742f6813a708e25a3734d78bf",
+      "version": "3.7"
+    },
+    {
+      "base_commit": "1d0d255b79e84dfc9f2123c5eb85a842d342f72b",
+      "instance_id": "matplotlib__matplotlib-25960",
+      "repo": "matplotlib/matplotlib",
+      "row_sha256": "fbcc431fa5acaf54c4b044d0882ab894d856d483ba3d0b2bd499038b68e2e767",
+      "version": "3.7"
+    },
+    {
+      "base_commit": "5ca694b38d861c0e24cd8743753427dda839b90b",
+      "instance_id": "matplotlib__matplotlib-26113",
+      "repo": "matplotlib/matplotlib",
+      "row_sha256": "9f504b90979b46c53fb1838bf2e74f50433892525d8ba1029ae92d5b7fe33e8b",
+      "version": "3.7"
+    },
+    {
+      "base_commit": "f0f133943d3e4f1e2e665291fe1c8f658a84cc09",
+      "instance_id": "matplotlib__matplotlib-26208",
+      "repo": "matplotlib/matplotlib",
+      "row_sha256": "979627b6b68cfd3d5c05dc62cd0a5d86ed9212cac3c76002991f11607a147805",
+      "version": "3.7"
+    },
+    {
+      "base_commit": "fa68f46289adf4a8a4bc7ba97ded8258ec9d079c",
+      "instance_id": "matplotlib__matplotlib-26291",
+      "repo": "matplotlib/matplotlib",
+      "row_sha256": "0033659aee56c9ca35e41654aadbf427d5740905cc6da4e8db845b4b1f2eb9a8",
+      "version": "3.7"
+    },
+    {
+      "base_commit": "2aee6ccd7c7e1f8d282c1e7579f4ee546b838542",
+      "instance_id": "matplotlib__matplotlib-26342",
+      "repo": "matplotlib/matplotlib",
+      "row_sha256": "74b46b2079aeb47b563accd1c561ffb3bbdc568583f0ea58b26712be8b0864ee",
+      "version": "3.7"
+    },
+    {
+      "base_commit": "3dd06a46750d174f821df5377996f493f1af4ebb",
+      "instance_id": "matplotlib__matplotlib-26466",
+      "repo": "matplotlib/matplotlib",
+      "row_sha256": "6e43f1552b2d9ee43a333f8f7c79754c6b243148d3e1ae8ce4fe05b09840abe7",
+      "version": "3.7"
+    },
+    {
+      "base_commit": "54cab15bdacfaa05a88fbc5502a5b322d99f148e",
+      "instance_id": "mwaskom__seaborn-3069",
+      "repo": "mwaskom/seaborn",
+      "row_sha256": "8437dbd612c23b18406d894ebf2b0412ee9087536161ecbda3a26e81be16aef2",
+      "version": "0.12"
+    },
+    {
+      "base_commit": "22cdfb0c93f8ec78492d87edb810f10cb7f57a31",
+      "instance_id": "mwaskom__seaborn-3187",
+      "repo": "mwaskom/seaborn",
+      "row_sha256": "80aa45876204fa0a13ba2c7916e5723b61713622784ca260ebd40f7786abd9d0",
+      "version": "0.12"
+    },
+    {
+      "base_commit": "7ee9ceb71e868944a46e1ff00b506772a53a4f1d",
+      "instance_id": "pallets__flask-5014",
+      "repo": "pallets/flask",
+      "row_sha256": "5cc7ccbd782cf546cdded80c0811a572ba428ecace70022e5982477ad6a47489",
+      "version": "2.3"
+    },
+    {
+      "base_commit": "22623bd8c265b78b161542663ee980738441c307",
+      "instance_id": "psf__requests-1142",
+      "repo": "psf/requests",
+      "row_sha256": "defedaa9742570b995d5d7b07ea85c7840f1c7b0b8d7d68f189a88faa2cfb7e8",
+      "version": "1.1"
+    },
+    {
+      "base_commit": "1ba83c47ce7b177efe90d5f51f7760680f72eda0",
+      "instance_id": "psf__requests-1724",
+      "repo": "psf/requests",
+      "row_sha256": "1b2d26a79bf35732245fb3298f1b0c29dca267c3bfb4ef47f2ac205feae3175b",
+      "version": "2.0"
+    },
+    {
+      "base_commit": "847735553aeda6e6633f2b32e14ba14ba86887a4",
+      "instance_id": "psf__requests-1766",
+      "repo": "psf/requests",
+      "row_sha256": "35c5b9191de9f49b68c229d1af037792a54c1cdd418b7003bfc5527541c6eec6",
+      "version": "2.0"
+    },
+    {
+      "base_commit": "3c88e520da24ae6f736929a750876e7654accc3d",
+      "instance_id": "psf__requests-1921",
+      "repo": "psf/requests",
+      "row_sha256": "91eb99750870b81be5372e68a65befb72599fb2c6cc3d5ffd9dd608f10fce7fa",
+      "version": "2.3"
+    },
+    {
+      "base_commit": "091991be0da19de9108dbe5e3752917fea3d7fdc",
+      "instance_id": "psf__requests-2317",
+      "repo": "psf/requests",
+      "row_sha256": "2ac3f3ab67a178834b4a2b7ada6fba28b1515dcf9b2edfe773330ca1e4ca6005",
+      "version": "2.4"
+    },
+    {
+      "base_commit": "5f7a3a74aab1625c2bb65f643197ee885e3da576",
+      "instance_id": "psf__requests-2931",
+      "repo": "psf/requests",
+      "row_sha256": "a08362dd831ec182ff69bf2eb953e337740772389efa5084eb77819bd87a4ea5",
+      "version": "2.9"
+    },
+    {
+      "base_commit": "39d0fdd9096f7dceccbc8f82e1eda7dd64717a8e",
+      "instance_id": "psf__requests-5414",
+      "repo": "psf/requests",
+      "row_sha256": "962cf86133b99a0881fa96365547b471b992b83a79804eacb65fc8f43e50e4f0",
+      "version": "2.26"
+    },
+    {
+      "base_commit": "0192aac24123735b3eaf9b08df46429bb770c283",
+      "instance_id": "psf__requests-6028",
+      "repo": "psf/requests",
+      "row_sha256": "8267e3578b7675c998ed590278c581ca644bd086a59b9fac41076be3d07b9eed",
+      "version": "2.27"
+    },
+    {
+      "base_commit": "7c4e2ac83f7b4306296ff9b7b51aaf016e5ad614",
+      "instance_id": "pydata__xarray-2905",
+      "repo": "pydata/xarray",
+      "row_sha256": "9df1b94e93753b3e09bdb5fc440f93014dcbdc3dee232eb57c76e3a25fd60879",
+      "version": "0.12"
+    },
+    {
+      "base_commit": "1757dffac2fa493d7b9a074b84cf8c830a706688",
+      "instance_id": "pydata__xarray-3095",
+      "repo": "pydata/xarray",
+      "row_sha256": "9b7fa4f7243bdc754656a5041253aeb0c24a8c72805ab913a32b78cd1fc6c252",
+      "version": "0.12"
+    },
+    {
+      "base_commit": "118f4d996e7711c9aced916e6049af9f28d5ec66",
+      "instance_id": "pydata__xarray-3151",
+      "repo": "pydata/xarray",
+      "row_sha256": "55ba525cd8a0705ae2acb48375a2fa577623a470bab7611ede8efcb7b524cfb2",
+      "version": "0.12"
+    },
+    {
+      "base_commit": "69c7e01e5167a3137c285cb50d1978252bb8bcbf",
+      "instance_id": "pydata__xarray-3305",
+      "repo": "pydata/xarray",
+      "row_sha256": "f9a4743b76ef9d8c4b329d709a407ac2173117876273929152bba1825982f24d",
+      "version": "0.12"
+    },
+    {
+      "base_commit": "ef6e6a7b86f8479b9a1fecf15ad5b88a2326b31e",
+      "instance_id": "pydata__xarray-3677",
+      "repo": "pydata/xarray",
+      "row_sha256": "ae4803cc14f8424474c67f3023718b50d5cd78242d94b1450cfe54464e8f360f",
+      "version": "0.12"
+    },
+    {
+      "base_commit": "8cc34cb412ba89ebca12fc84f76a9e452628f1bc",
+      "instance_id": "pydata__xarray-3993",
+      "repo": "pydata/xarray",
+      "row_sha256": "483076f3842f8c69d23b98ce30c9c8ede28567e711873203cdaa2270f5b5b4b2",
+      "version": "0.12"
+    },
+    {
+      "base_commit": "19b088636eb7d3f65ab7a1046ac672e0689371d8",
+      "instance_id": "pydata__xarray-4075",
+      "repo": "pydata/xarray",
+      "row_sha256": "8b74893d1cc8df31c7ec8c4bcaf6b05f7dff93c23800f8e497266bb536576e92",
+      "version": "0.12"
+    },
+    {
+      "base_commit": "a64cf2d5476e7bbda099b34c40b7be1880dbd39a",
+      "instance_id": "pydata__xarray-4094",
+      "repo": "pydata/xarray",
+      "row_sha256": "348d534a5d1ba2912273cccabe42df5fa51ccb6210bb83a97239f3f764936c3a",
+      "version": "0.12"
+    },
+    {
+      "base_commit": "e05fddea852d08fc0845f954b79deb9e9f9ff883",
+      "instance_id": "pydata__xarray-4356",
+      "repo": "pydata/xarray",
+      "row_sha256": "8210a4dc810c69e15207d2ab04546affa362252c2644a382bf92c519cb88d856",
+      "version": "0.12"
+    },
+    {
+      "base_commit": "a41edc7bf5302f2ea327943c0c48c532b12009bc",
+      "instance_id": "pydata__xarray-4629",
+      "repo": "pydata/xarray",
+      "row_sha256": "bce1c288163dadbe94c7c62517a8e723237874afdf172e59e3f8529192932478",
+      "version": "0.12"
+    },
+    {
+      "base_commit": "d3b6aa6d8b997df115a53c001d00222a0f92f63a",
+      "instance_id": "pydata__xarray-4687",
+      "repo": "pydata/xarray",
+      "row_sha256": "d70120cb26d2ca46b37e223b523fd29c6ba77bb1de4265b93e32786ecd550093",
+      "version": "0.12"
+    },
+    {
+      "base_commit": "51ef2a66c4e0896eab7d2b03e3dfb3963e338e3c",
+      "instance_id": "pydata__xarray-4695",
+      "repo": "pydata/xarray",
+      "row_sha256": "691b793131fdb0b47580aa4660bf950f1542017ac49f9fb1b9d72929eddf7a01",
+      "version": "0.12"
+    },
+    {
+      "base_commit": "37522e991a32ee3c0ad1a5ff8afe8e3eb1885550",
+      "instance_id": "pydata__xarray-4966",
+      "repo": "pydata/xarray",
+      "row_sha256": "995089e03803b8c1a9fe9dea69627aa5899312d81a19d208a8cd9a8ccb89b0eb",
+      "version": "0.12"
+    },
+    {
+      "base_commit": "851dadeb0338403e5021c3fbe80cbc9127ee672d",
+      "instance_id": "pydata__xarray-6461",
+      "repo": "pydata/xarray",
+      "row_sha256": "78e50bc3d848796f17c80d764139f51b7e50440e01a652103e55913b96e894d1",
+      "version": "2022.03"
+    },
+    {
+      "base_commit": "6bb2b855498b5c68d7cca8cceb710365d58e6048",
+      "instance_id": "pydata__xarray-6599",
+      "repo": "pydata/xarray",
+      "row_sha256": "c607d8b65f2ba4ebb7eb31eda58d32958d261a2f2dfd88bf274b5748474456c1",
+      "version": "2022.03"
+    },
+    {
+      "base_commit": "cc183652bf6e1273e985e1c4b3cba79c896c1193",
+      "instance_id": "pydata__xarray-6721",
+      "repo": "pydata/xarray",
+      "row_sha256": "0e5adf9a444800e51d5e625d533317c7be0a8cd62a68149fd5386ea8206749c4",
+      "version": "2022.06"
+    },
+    {
+      "base_commit": "7cc6cc991e586a6158bb656b8001234ccda25407",
+      "instance_id": "pydata__xarray-6744",
+      "repo": "pydata/xarray",
+      "row_sha256": "b2b5e0b1c4777055523743867a9cacbc681494a07b41713f7a9ca0694f087adc",
+      "version": "2022.06"
+    },
+    {
+      "base_commit": "c4e40d991c28be51de9ac560ce895ac7f9b14924",
+      "instance_id": "pydata__xarray-6938",
+      "repo": "pydata/xarray",
+      "row_sha256": "327992550838581971adcd673b596f519f0380b6c77160841299d97dbe1752d6",
+      "version": "2022.06"
+    },
+    {
+      "base_commit": "45c0a114e2b7b27b83c9618bc05b36afac82183c",
+      "instance_id": "pydata__xarray-6992",
+      "repo": "pydata/xarray",
+      "row_sha256": "b2929496bc01afda4604941fb957f49b6cf64e0a8184e78c2b1bf993f3a8a6ac",
+      "version": "2022.06"
+    },
+    {
+      "base_commit": "3aa75c8d00a4a2d4acf10d80f76b937cadb666b7",
+      "instance_id": "pydata__xarray-7229",
+      "repo": "pydata/xarray",
+      "row_sha256": "fb7d1386fee03837ed674a3db294ef0421f13c28c270949511daf43b2531657a",
+      "version": "2022.09"
+    },
+    {
+      "base_commit": "51d37d1be95547059251076b3fadaa317750aab3",
+      "instance_id": "pydata__xarray-7233",
+      "repo": "pydata/xarray",
+      "row_sha256": "7b03799ef8b60475df5f07c5e290230620a6d91946bb49d6c82c23ad4e7cbf1e",
+      "version": "2022.09"
+    },
+    {
+      "base_commit": "41fef6f1352be994cd90056d47440fe9aa4c068f",
+      "instance_id": "pydata__xarray-7393",
+      "repo": "pydata/xarray",
+      "row_sha256": "e50c6c52238dac1a6263b6ae71587a26123b286bad3ace08c1ee19a47fc0195f",
+      "version": "2022.09"
+    },
+    {
+      "base_commit": "99589b08de8c5a2c6cc61e13a37420a868c80599",
+      "instance_id": "pylint-dev__pylint-4551",
+      "repo": "pylint-dev/pylint",
+      "row_sha256": "27cfe762c4da44e202b32242dd9b6bfa438eeb050109faacb0b12aa62e0d988f",
+      "version": "2.9"
+    },
+    {
+      "base_commit": "1e55ae64624d28c5fe8b63ad7979880ee2e6ef3f",
+      "instance_id": "pylint-dev__pylint-4604",
+      "repo": "pylint-dev/pylint",
+      "row_sha256": "8c8cabd8cf5cfb861fff15731cd9cf784b32f35e730cf1226005822c46d6cb69",
+      "version": "2.9"
+    },
+    {
+      "base_commit": "1d1619ef913b99b06647d2030bddff4800abdf63",
+      "instance_id": "pylint-dev__pylint-4661",
+      "repo": "pylint-dev/pylint",
+      "row_sha256": "e8b223a8e349c1ea98f36add1e21d05922e895178ffc673d8fca973e3c96c7ff",
+      "version": "2.10"
+    },
+    {
+      "base_commit": "40cc2ffd7887959157aaf469e09585ec2be7f528",
+      "instance_id": "pylint-dev__pylint-4970",
+      "repo": "pylint-dev/pylint",
+      "row_sha256": "016de2a9f6cad601003dba2762edb0d39cf753d9da66164f1a51d1231d3004ab",
+      "version": "2.10"
+    },
+    {
+      "base_commit": "754b487f4d892e3d4872b6fc7468a71db4e31c13",
+      "instance_id": "pylint-dev__pylint-6386",
+      "repo": "pylint-dev/pylint",
+      "row_sha256": "7d818af60f679bc96ba24a82d8c6879e87808e5204e473e583d620f3a2aef784",
+      "version": "2.14"
+    },
+    {
+      "base_commit": "273a8b25620467c1e5686aa8d2a1dbb8c02c78d0",
+      "instance_id": "pylint-dev__pylint-6528",
+      "repo": "pylint-dev/pylint",
+      "row_sha256": "22bfa5d64566f5e9643b5ae93bf808a35e48326b57d65181533e794a5bc12116",
+      "version": "2.14"
+    },
+    {
+      "base_commit": "ca80f03a43bc39e4cc2c67dc99817b3c9f13b8a6",
+      "instance_id": "pylint-dev__pylint-6903",
+      "repo": "pylint-dev/pylint",
+      "row_sha256": "a43d0e68b751a2662247acd50d184e70c2cd54c159c2aaa7c9a38bee87e9de8d",
+      "version": "2.15"
+    },
+    {
+      "base_commit": "3c5eca2ded3dd2b59ebaf23eb289453b5d2930f0",
+      "instance_id": "pylint-dev__pylint-7080",
+      "repo": "pylint-dev/pylint",
+      "row_sha256": "25624f1c827f50c9cf055262a27ebb1a485ed0bd0305469a849d549d0926c26e",
+      "version": "2.15"
+    },
+    {
+      "base_commit": "684a1d6aa0a6791e20078bc524f97c8906332390",
+      "instance_id": "pylint-dev__pylint-7277",
+      "repo": "pylint-dev/pylint",
+      "row_sha256": "c3f7fbd4d6af6ed75979a5447f48e7848649bcd6e113a18b179f71fc5ee1e692",
+      "version": "2.15"
+    },
+    {
+      "base_commit": "1f8c4d9eb185c16a2c1d881c054f015e1c2eb334",
+      "instance_id": "pylint-dev__pylint-8898",
+      "repo": "pylint-dev/pylint",
+      "row_sha256": "e82dc2ecb965a8f3461ade593f8eb0529b999ff17dd11fc703e4a010ca8ff9d9",
+      "version": "3.0"
+    },
+    {
+      "base_commit": "aa55975c7d3f6c9f6d7f68accc41bb7cadf0eb9a",
+      "instance_id": "pytest-dev__pytest-10051",
+      "repo": "pytest-dev/pytest",
+      "row_sha256": "846fada4df002172cf57a28f635b89eba5ee2c215c40c0a8252e81fc3e55bd8e",
+      "version": "7.2"
+    },
+    {
+      "base_commit": "da9a2b584eb7a6c7e924b2621ed0ddaeca0a7bea",
+      "instance_id": "pytest-dev__pytest-10081",
+      "repo": "pytest-dev/pytest",
+      "row_sha256": "36bcc37cf3fba51537bf3c2b5dedfcb3255cdffdca9cd797fe5fff4d14d41d8a",
+      "version": "7.2"
+    },
+    {
+      "base_commit": "3c1534944cbd34e8a41bc9e76818018fadefc9a1",
+      "instance_id": "pytest-dev__pytest-10356",
+      "repo": "pytest-dev/pytest",
+      "row_sha256": "bbe434d89fd88df3f2bd98ac279d8a1d4e75a700208643776b1058f41cf71483",
+      "version": "7.2"
+    },
+    {
+      "base_commit": "58e6a09db49f34886ff13f3b7520dd0bcd7063cd",
+      "instance_id": "pytest-dev__pytest-5262",
+      "repo": "pytest-dev/pytest",
+      "row_sha256": "f717d13a54c0c36dd26f94b6fa441c3c26727d94b8fa59153559a1ce820f421a",
+      "version": "4.5"
+    },
+    {
+      "base_commit": "cb828ebe70b4fa35cd5f9a7ee024272237eab351",
+      "instance_id": "pytest-dev__pytest-5631",
+      "repo": "pytest-dev/pytest",
+      "row_sha256": "535818d7f9a87003e56517780702c3f3809f637a42279129055f4dd228cc0d02",
+      "version": "5.0"
+    },
+    {
+      "base_commit": "955e54221008aba577ecbaefa15679f6777d3bf8",
+      "instance_id": "pytest-dev__pytest-5787",
+      "repo": "pytest-dev/pytest",
+      "row_sha256": "839066d5e19c5332152f7b2cb680019b0fa3a0c0a41f5164631b7fe758d240ec",
+      "version": "5.1"
+    },
+    {
+      "base_commit": "8aba863a634f40560e25055d179220f0eefabe9a",
+      "instance_id": "pytest-dev__pytest-5809",
+      "repo": "pytest-dev/pytest",
+      "row_sha256": "3660745791b341e224b3199c9e4bf96a77174a078884de27bea538b8eb62f09e",
+      "version": "4.6"
+    },
+    {
+      "base_commit": "73c5b7f4b11a81e971f7d1bb18072e06a87060f4",
+      "instance_id": "pytest-dev__pytest-5840",
+      "repo": "pytest-dev/pytest",
+      "row_sha256": "4d53b9c5b965c2752703931a17c1975264a218c96946086aebaf757dea91845b",
+      "version": "5.1"
+    },
+    {
+      "base_commit": "e856638ba086fcf5bebf1bebea32d5cf78de87b4",
+      "instance_id": "pytest-dev__pytest-6197",
+      "repo": "pytest-dev/pytest",
+      "row_sha256": "ab2c123f5b89f15b928f5761ad62a5bd1eb83c65084284fa588df40d83a26e7c",
+      "version": "5.2"
+    },
+    {
+      "base_commit": "3a668ea6ff24b0c8f00498c3144c63bac561d925",
+      "instance_id": "pytest-dev__pytest-6202",
+      "repo": "pytest-dev/pytest",
+      "row_sha256": "26e95ca06752df8a8da2d0c88a6ba4319040832de04fbc10e68c324e86a40495",
+      "version": "5.2"
+    },
+    {
+      "base_commit": "5e7f1ab4bf58e473e5d7f878eb2b499d7deabd29",
+      "instance_id": "pytest-dev__pytest-7205",
+      "repo": "pytest-dev/pytest",
+      "row_sha256": "cd2ed87c230672720cfc2431b4fcd279356bd8a847b3e9e4713c8343d3cb5cd3",
+      "version": "5.4"
+    },
+    {
+      "base_commit": "c98bc4cd3d687fe9b392d8eecd905627191d4f06",
+      "instance_id": "pytest-dev__pytest-7236",
+      "repo": "pytest-dev/pytest",
+      "row_sha256": "cea271e2fd00775e0fbae0ef9b7f488618437a3a7de965a612267c60f1439bab",
+      "version": "5.4"
+    },
+    {
+      "base_commit": "19ad5889353c7f5f2b65cc2acd346b7a9e95dfcd",
+      "instance_id": "pytest-dev__pytest-7324",
+      "repo": "pytest-dev/pytest",
+      "row_sha256": "e23262ab13b0ee392a012bdada71d7c13db971f4db144271f97de5e56b3de571",
+      "version": "5.4"
+    },
+    {
+      "base_commit": "e6e300e729dd33956e5448d8be9a0b1540b4e53a",
+      "instance_id": "pytest-dev__pytest-7432",
+      "repo": "pytest-dev/pytest",
+      "row_sha256": "a9595ca531f635f2e516f46280cff348a6eca60927854b8db4bede611c7e7b1b",
+      "version": "5.4"
+    },
+    {
+      "base_commit": "7f7a36478abe7dd1fa993b115d22606aa0e35e88",
+      "instance_id": "pytest-dev__pytest-7490",
+      "repo": "pytest-dev/pytest",
+      "row_sha256": "0cda868e19eb39388dde21e14ca951ef9d0deea5a32a8cbeab9149945e4e2408",
+      "version": "6.0"
+    },
+    {
+      "base_commit": "41d211c24a6781843b174379d6d6538f5c17adb9",
+      "instance_id": "pytest-dev__pytest-7521",
+      "repo": "pytest-dev/pytest",
+      "row_sha256": "3fc86672e886cb8326e6729b9438d775a377d75f2e41d481e7d1934fb19f0a44",
+      "version": "6.0"
+    },
+    {
+      "base_commit": "422685d0bdc110547535036c1ff398b5e1c44145",
+      "instance_id": "pytest-dev__pytest-7571",
+      "repo": "pytest-dev/pytest",
+      "row_sha256": "4b90fe9ca804f0acff889fe0bd28e828c692afbd1d9249cc3deabc6c69b6d17b",
+      "version": "6.0"
+    },
+    {
+      "base_commit": "a7e38c5c61928033a2dc1915cbee8caa8544a4d0",
+      "instance_id": "pytest-dev__pytest-7982",
+      "repo": "pytest-dev/pytest",
+      "row_sha256": "f9ce244d5d9c636091799772324ac490ca5a38317a64b001313a9587c9642b25",
+      "version": "6.2"
+    },
+    {
+      "base_commit": "6e7dc8bac831cd8cf7a53b08efa366bd84f0c0fe",
+      "instance_id": "pytest-dev__pytest-8399",
+      "repo": "pytest-dev/pytest",
+      "row_sha256": "dce037012f267dce6b35ae06f82601f6df42cfa8d5a2873c3bc9a36ef872cea6",
+      "version": "6.3"
+    },
+    {
+      "base_commit": "b90661d6a46aa3619d3eec94d5281f5888add501",
+      "instance_id": "scikit-learn__scikit-learn-10297",
+      "repo": "scikit-learn/scikit-learn",
+      "row_sha256": "4e6f6cf08ac3328f8136dc43322e20c44413dfde6ffd4e9dbb7e8c0a0d5a92d3",
+      "version": "0.20"
+    },
+    {
+      "base_commit": "97523985b39ecde369d83352d7c3baf403b60a22",
+      "instance_id": "scikit-learn__scikit-learn-10844",
+      "repo": "scikit-learn/scikit-learn",
+      "row_sha256": "8ad4ae5d6217b818d88376e12940fc23d9f2af754dc4177ea62b4668f9954deb",
+      "version": "0.20"
+    },
+    {
+      "base_commit": "67d06b18c68ee4452768f8a1e868565dd4354abf",
+      "instance_id": "scikit-learn__scikit-learn-10908",
+      "repo": "scikit-learn/scikit-learn",
+      "row_sha256": "03eb98221811b7c08c580866811cde34551f1d262e9cfa6efee7b7e137028b3c",
+      "version": "0.20"
+    },
+    {
+      "base_commit": "553b5fb8f84ba05c8397f26dd079deece2b05029",
+      "instance_id": "scikit-learn__scikit-learn-11310",
+      "repo": "scikit-learn/scikit-learn",
+      "row_sha256": "d646180c6e9fa3c5938cd7ef14958aa40c92ee86c156d57ea5e02462fe3b90dc",
+      "version": "0.20"
+    },
+    {
+      "base_commit": "dd69361a0d9c6ccde0d2353b00b86e0e7541a3e3",
+      "instance_id": "scikit-learn__scikit-learn-11578",
+      "repo": "scikit-learn/scikit-learn",
+      "row_sha256": "6266809bcc6feb4c9c5da97b56209851255a8a326a65b7306776009f0f067fd1",
+      "version": "0.20"
+    },
+    {
+      "base_commit": "bfc4a566423e036fbdc9fb02765fd893e4860c85",
+      "instance_id": "scikit-learn__scikit-learn-12585",
+      "repo": "scikit-learn/scikit-learn",
+      "row_sha256": "d8626093e540c0d3a3294c40dac5c0967ab58877f0f1d9056923392c1ccdb29e",
+      "version": "0.21"
+    },
+    {
+      "base_commit": "d360ffa7c5896a91ae498b3fb9cf464464ce8f34",
+      "instance_id": "scikit-learn__scikit-learn-12682",
+      "repo": "scikit-learn/scikit-learn",
+      "row_sha256": "282aa394ce085091ec8f56acdc5cb7ebe22d902f7507aa4cd6bd965e7d9190c5",
+      "version": "0.22"
+    },
+    {
+      "base_commit": "a7b8b9e9e16d4e15fabda5ae615086c2e1c47d8a",
+      "instance_id": "scikit-learn__scikit-learn-12973",
+      "repo": "scikit-learn/scikit-learn",
+      "row_sha256": "18dbca8ab1db9148194eef4a198264c0ff4e225f34f70ca68b828ef5a7bb803e",
+      "version": "0.21"
+    },
+    {
+      "base_commit": "9f0b959a8c9195d1b6e203f08b698e052b426ca9",
+      "instance_id": "scikit-learn__scikit-learn-13124",
+      "repo": "scikit-learn/scikit-learn",
+      "row_sha256": "978348bed95e08bd2b2714be3294e21157bd53eb5bf685fa0a3aea84e143de1c",
+      "version": "0.21"
+    },
+    {
+      "base_commit": "a061ada48efccf0845acae17009553e01764452b",
+      "instance_id": "scikit-learn__scikit-learn-13135",
+      "repo": "scikit-learn/scikit-learn",
+      "row_sha256": "a5bd87d89b080d68eff7abc25e8435fb318aaf8a8e04dd55e3055bd9427d06c2",
+      "version": "0.21"
+    },
+    {
+      "base_commit": "1c8668b0a021832386470ddf740d834e02c66f69",
+      "instance_id": "scikit-learn__scikit-learn-13142",
+      "repo": "scikit-learn/scikit-learn",
+      "row_sha256": "baa29a22b92e9960d3f21c85762f7059a4c2f2eb15848e83acba2524464513f8",
+      "version": "0.21"
+    },
+    {
+      "base_commit": "37b0e66c871e8fb032a9c7086b2a1d5419838154",
+      "instance_id": "scikit-learn__scikit-learn-13328",
+      "repo": "scikit-learn/scikit-learn",
+      "row_sha256": "45193a88acbcb5541d39a26b6b17d7592c6e7a25fbd6b26ce2c3f2be888c68f0",
+      "version": "0.21"
+    },
+    {
+      "base_commit": "a62775e99f2a5ea3d51db7160fad783f6cd8a4c5",
+      "instance_id": "scikit-learn__scikit-learn-13439",
+      "repo": "scikit-learn/scikit-learn",
+      "row_sha256": "99217182bfdaa669485a27404698e2fc5e3de069334fbd6fe5140cc56ddd548f",
+      "version": "0.21"
+    },
+    {
+      "base_commit": "3aefc834dce72e850bff48689bea3c7dff5f3fad",
+      "instance_id": "scikit-learn__scikit-learn-13496",
+      "repo": "scikit-learn/scikit-learn",
+      "row_sha256": "8bfd52dec880d54a492fd4fcea36e2d9d39b183173aaec739dbd03ca399fb7d7",
+      "version": "0.21"
+    },
+    {
+      "base_commit": "b34751b7ed02b2cfcc36037fb729d4360480a299",
+      "instance_id": "scikit-learn__scikit-learn-13779",
+      "repo": "scikit-learn/scikit-learn",
+      "row_sha256": "b75c49d788db78afa25500c392c597a2107aed49c439549972836873e6a8ceee",
+      "version": "0.22"
+    },
+    {
+      "base_commit": "6ab8c86c383dd847a1be7103ad115f174fe23ffd",
+      "instance_id": "scikit-learn__scikit-learn-14053",
+      "repo": "scikit-learn/scikit-learn",
+      "row_sha256": "e720efbb30dbedd54c006f8b9eb57b050fca89c0bea178d249ead8d6f9b74d00",
+      "version": "0.22"
+    },
+    {
+      "base_commit": "a5743ed36fbd3fbc8e351bdab16561fbfca7dfa1",
+      "instance_id": "scikit-learn__scikit-learn-14087",
+      "repo": "scikit-learn/scikit-learn",
+      "row_sha256": "6bee7e94dc24dc758d5ae58e10ff6b53d4f30e8e7abf1275e9b36bf66dda29d6",
+      "version": "0.22"
+    },
+    {
+      "base_commit": "3d997697fdd166eff428ea9fd35734b6a8ba113e",
+      "instance_id": "scikit-learn__scikit-learn-14141",
+      "repo": "scikit-learn/scikit-learn",
+      "row_sha256": "baec406bf46b73738e8179a84dbd79994fa800b9d8c63d95036a3f1177d13cc9",
+      "version": "0.22"
+    },
+    {
+      "base_commit": "d49a6f13af2f22228d430ac64ac2b518937800d0",
+      "instance_id": "scikit-learn__scikit-learn-14496",
+      "repo": "scikit-learn/scikit-learn",
+      "row_sha256": "8f4615aae668d879679359f06220df42cd8d198653cfed4241724326075ac77b",
+      "version": "0.22"
+    },
+    {
+      "base_commit": "4aded39b5663d943f6a4809abacfa9cae3d7fb6a",
+      "instance_id": "scikit-learn__scikit-learn-14629",
+      "repo": "scikit-learn/scikit-learn",
+      "row_sha256": "f74afdfca6779b940d678a02bfd996f5a8ddd69816b6e7bc3a0ed3812fdbad6c",
+      "version": "0.22"
+    },
+    {
+      "base_commit": "4b6273b87442a4437d8b3873ea3022ae163f4fdf",
+      "instance_id": "scikit-learn__scikit-learn-14710",
+      "repo": "scikit-learn/scikit-learn",
+      "row_sha256": "51fcd67332df9e1406a0156f1eb91cc1c759cbb431f182bad7bc98071119be42",
+      "version": "0.22"
+    },
+    {
+      "base_commit": "fdbaa58acbead5a254f2e6d597dc1ab3b947f4c6",
+      "instance_id": "scikit-learn__scikit-learn-14894",
+      "repo": "scikit-learn/scikit-learn",
+      "row_sha256": "06b34292608bac79d3e67139a6993588cea58b357ad217088181f5f91a2b58e1",
+      "version": "0.22"
+    },
+    {
+      "base_commit": "06632c0d185128a53c57ccc73b25b6408e90bb89",
+      "instance_id": "scikit-learn__scikit-learn-14983",
+      "repo": "scikit-learn/scikit-learn",
+      "row_sha256": "c677a68d553c080675813112190f1706bd98af99cfd26a1bda531d056e596538",
+      "version": "0.22"
+    },
+    {
+      "base_commit": "af8a6e592a1a15d92d77011856d5aa0ec4db4c6c",
+      "instance_id": "scikit-learn__scikit-learn-15100",
+      "repo": "scikit-learn/scikit-learn",
+      "row_sha256": "06a492a9a53bc5be0d151291d4777f88e2656b60fb0879870f307b42240e618e",
+      "version": "0.22"
+    },
+    {
+      "base_commit": "f9a1cf072da9d7375d6c2163f68a6038b13b310f",
+      "instance_id": "scikit-learn__scikit-learn-25102",
+      "repo": "scikit-learn/scikit-learn",
+      "row_sha256": "acd7f40a1d955998a227d05bb8e9bc8e9649b17b7b4b5425ad492dddb50b8d08",
+      "version": "1.3"
+    },
+    {
+      "base_commit": "f7eea978097085a6781a0e92fc14ba7712a52d75",
+      "instance_id": "scikit-learn__scikit-learn-25232",
+      "repo": "scikit-learn/scikit-learn",
+      "row_sha256": "727a19baf6bcba4d9669db5f9bccb7f8d7f55229843e2b63bedd8f5d6a581abf",
+      "version": "1.3"
+    },
+    {
+      "base_commit": "2c867b8f822eb7a684f0d5c4359e4426e1c9cfe0",
+      "instance_id": "scikit-learn__scikit-learn-25747",
+      "repo": "scikit-learn/scikit-learn",
+      "row_sha256": "c39d2ddd80a947f3b6be9ac56d8f7aefb6113292a5f7348c2d52b215f3535942",
+      "version": "1.3"
+    },
+    {
+      "base_commit": "e3d1f9ac39e4bf0f31430e779acc50fb05fe1b64",
+      "instance_id": "scikit-learn__scikit-learn-25931",
+      "repo": "scikit-learn/scikit-learn",
+      "row_sha256": "cb73651cc9bd6f6094e5676aeb74f27bdbf774e897c6b93b054b5f4c8bb1c1e4",
+      "version": "1.3"
+    },
+    {
+      "base_commit": "10dbc142bd17ccf7bd38eec2ac04b52ce0d1009e",
+      "instance_id": "scikit-learn__scikit-learn-25973",
+      "repo": "scikit-learn/scikit-learn",
+      "row_sha256": "89e85b1af967dd95050e89839db5987002d63db9a8570fe3d1910a4a2cbbb0e0",
+      "version": "1.3"
+    },
+    {
+      "base_commit": "e886ce4e1444c61b865e7839c9cff5464ee20ace",
+      "instance_id": "scikit-learn__scikit-learn-26194",
+      "repo": "scikit-learn/scikit-learn",
+      "row_sha256": "4283a11c2c37ed2515dcfb25a4c64885092fb545ecb4775ea794c0584bfeebd0",
+      "version": "1.3"
+    },
+    {
+      "base_commit": "586f4318ffcdfbd9a1093f35ad43e81983740b66",
+      "instance_id": "scikit-learn__scikit-learn-26323",
+      "repo": "scikit-learn/scikit-learn",
+      "row_sha256": "930c71cbaa2f371cf0008ed71e58ec62c15125107a30defbc42abb3c3401cbad",
+      "version": "1.3"
+    },
+    {
+      "base_commit": "3eacf948e0f95ef957862568d87ce082f378e186",
+      "instance_id": "scikit-learn__scikit-learn-9288",
+      "repo": "scikit-learn/scikit-learn",
+      "row_sha256": "de61710a6b1b2df4c9fa7cb977af87b3c5ea46c3ba869f4e8f0cfed5e847cc52",
+      "version": "0.22"
+    },
+    {
+      "base_commit": "31eba1a76dd485dc633cae48227b46879eda5df4",
+      "instance_id": "sphinx-doc__sphinx-10323",
+      "repo": "sphinx-doc/sphinx",
+      "row_sha256": "5c224a906daede2fcfd686fc9cb12e6cf223152e1d8dbf79991a26f8abbc611e",
+      "version": "5.0"
+    },
+    {
+      "base_commit": "f1061c012e214f16fd8790dec3c283d787e3daa8",
+      "instance_id": "sphinx-doc__sphinx-10435",
+      "repo": "sphinx-doc/sphinx",
+      "row_sha256": "a102569aca10443858076a15d00b544a8b68308d8dca2ca64b7888f97ba85d34",
+      "version": "5.0"
+    },
+    {
+      "base_commit": "36367765fe780f962bba861bf368a765380bbc68",
+      "instance_id": "sphinx-doc__sphinx-10449",
+      "repo": "sphinx-doc/sphinx",
+      "row_sha256": "230a06aa29326765bd80681c2cf057528a17ccf4c8826ba9223cf006b32b308a",
+      "version": "5.1"
+    },
+    {
+      "base_commit": "cab2d93076d0cca7c53fac885f927dde3e2a5fec",
+      "instance_id": "sphinx-doc__sphinx-10466",
+      "repo": "sphinx-doc/sphinx",
+      "row_sha256": "9bb19b6809486f8f40ed5e9664ce7bde23a5689758791601e36c28ce66720d5d",
+      "version": "5.0"
+    },
+    {
+      "base_commit": "ac2b7599d212af7d04649959ce6926c63c3133fa",
+      "instance_id": "sphinx-doc__sphinx-10614",
+      "repo": "sphinx-doc/sphinx",
+      "row_sha256": "73a384ec6ac3d1cba1f1c70bdfa53894d1311fe04907fcd8429d89355d4c81e7",
+      "version": "7.2"
+    },
+    {
+      "base_commit": "f35d2a6cc726f97d0e859ca7a0e1729f7da8a6c8",
+      "instance_id": "sphinx-doc__sphinx-10673",
+      "repo": "sphinx-doc/sphinx",
+      "row_sha256": "e78b2025f20b122e83d26234721f4b67b8813d456a3e25629501f59581631d6e",
+      "version": "5.2"
+    },
+    {
+      "base_commit": "71db08c05197545944949d5aa76cd340e7143627",
+      "instance_id": "sphinx-doc__sphinx-11445",
+      "repo": "sphinx-doc/sphinx",
+      "row_sha256": "b1a7cded572a71ff2a5dde3c0c567ab5bca8b7f8fa84f4cb294ce8af4962bac6",
+      "version": "7.1"
+    },
+    {
+      "base_commit": "6cb783c0024a873722952a67ebb9f41771c8eb6d",
+      "instance_id": "sphinx-doc__sphinx-11510",
+      "repo": "sphinx-doc/sphinx",
+      "row_sha256": "07c00df8f251c8337b4fc01d22760171cb5895d8d94ecd5b8e7452710e3c7ed8",
+      "version": "7.2"
+    },
+    {
+      "base_commit": "9bb204dcabe6ba0fc422bf4a45ad0c79c680d90b",
+      "instance_id": "sphinx-doc__sphinx-7440",
+      "repo": "sphinx-doc/sphinx",
+      "row_sha256": "937866d0c96064a1d92bd0bd18ca5e2d3de111facbc6eb944ff81b07dbf9c560",
+      "version": "3.0"
+    },
+    {
+      "base_commit": "aca3f825f2e4a8817190f3c885a242a285aa0dba",
+      "instance_id": "sphinx-doc__sphinx-7454",
+      "repo": "sphinx-doc/sphinx",
+      "row_sha256": "ba42e04c56f1a32ee2c33b57333ff791b05ec83099562509a79609c4a9d325e1",
+      "version": "3.0"
+    },
+    {
+      "base_commit": "b3e26a6c851133b82b50f4b68b53692076574d13",
+      "instance_id": "sphinx-doc__sphinx-7462",
+      "repo": "sphinx-doc/sphinx",
+      "row_sha256": "3cada1b77435c007ac8953f0cf3ed97d1307983b4bf618c43a22ab60669323ea",
+      "version": "3.1"
+    },
+    {
+      "base_commit": "2e506c5ab457cba743bb47eb5b8c8eb9dd51d23d",
+      "instance_id": "sphinx-doc__sphinx-7590",
+      "repo": "sphinx-doc/sphinx",
+      "row_sha256": "67e484d727432d1521dca8bb836da84b9bdc25c19e56c151d963c67237853556",
+      "version": "3.1"
+    },
+    {
+      "base_commit": "9988d5ce267bf0df4791770b469431b1fb00dcdd",
+      "instance_id": "sphinx-doc__sphinx-7748",
+      "repo": "sphinx-doc/sphinx",
+      "row_sha256": "73f41e9a49feff7cebc01e26c3e42fcf610660582cc4a297c808a345bccd9f9b",
+      "version": "3.1"
+    },
+    {
+      "base_commit": "212fd67b9f0b4fae6a7c3501fdf1a9a5b2801329",
+      "instance_id": "sphinx-doc__sphinx-7757",
+      "repo": "sphinx-doc/sphinx",
+      "row_sha256": "bb2e43db5d5e58812bd9e36d4999cda5dbcc8034498f2210f39a66278beae4fa",
+      "version": "3.1"
+    },
+    {
+      "base_commit": "ec9af606c6cfa515f946d74da9b51574f2f9b16f",
+      "instance_id": "sphinx-doc__sphinx-7889",
+      "repo": "sphinx-doc/sphinx",
+      "row_sha256": "c764012be72e1b86bc62be8798246086a25c876881a3859ec319a0853aa351b7",
+      "version": "3.2"
+    },
+    {
+      "base_commit": "27ac10de04697e2372d31db5548e56a7c6d9265d",
+      "instance_id": "sphinx-doc__sphinx-7910",
+      "repo": "sphinx-doc/sphinx",
+      "row_sha256": "92910f4a6ceef275c90c16798f4459f859397c4a17e69255be78a9202d9b9133",
+      "version": "3.2"
+    },
+    {
+      "base_commit": "f30284ef926ebaf04b176f21b421e2dffc679792",
+      "instance_id": "sphinx-doc__sphinx-7985",
+      "repo": "sphinx-doc/sphinx",
+      "row_sha256": "bd6f54dcb52d059c10d369d99da77415bb7f3cbeec3b894f8cc7e2a4d462f388",
+      "version": "3.2"
+    },
+    {
+      "base_commit": "5e6da19f0e44a0ae83944fb6ce18f18f781e1a6e",
+      "instance_id": "sphinx-doc__sphinx-8035",
+      "repo": "sphinx-doc/sphinx",
+      "row_sha256": "0a3404e28abf1bb52eaa854184acc945ba7e99ae516a8d8ea4879af8f1ed761d",
+      "version": "3.2"
+    },
+    {
+      "base_commit": "e188d56ed1248dead58f3f8018c0e9a3f99193f7",
+      "instance_id": "sphinx-doc__sphinx-8056",
+      "repo": "sphinx-doc/sphinx",
+      "row_sha256": "2f068a2eea071343d56568b7a7b6ef2f0b35ef00718d3f38855ce48913d376f9",
+      "version": "3.2"
+    },
+    {
+      "base_commit": "795747bdb6b8fb7d717d5bbfc2c3316869e66a73",
+      "instance_id": "sphinx-doc__sphinx-8120",
+      "repo": "sphinx-doc/sphinx",
+      "row_sha256": "b75860fe933918ba381157d08f98c43887829f927814e131a6100a065a4f621a",
+      "version": "3.3"
+    },
+    {
+      "base_commit": "b428cd2404675475a5c3dc2a2b0790ba57676202",
+      "instance_id": "sphinx-doc__sphinx-8265",
+      "repo": "sphinx-doc/sphinx",
+      "row_sha256": "e90dbe4acecf5feedc2a1d76935a5c62c82cf9ff6193ff4fbcaab36b6d476834",
+      "version": "3.3"
+    },
+    {
+      "base_commit": "1e2ccd8f0eca0870cf6f8fce6934e2da8eba9b72",
+      "instance_id": "sphinx-doc__sphinx-8269",
+      "repo": "sphinx-doc/sphinx",
+      "row_sha256": "f7b9d62d331474eff1ca6e4298dd6946889cf20944984df5d4f03f7fd9427938",
+      "version": "3.3"
+    },
+    {
+      "base_commit": "68aa4fb29e7dfe521749e1e14f750d7afabb3481",
+      "instance_id": "sphinx-doc__sphinx-8459",
+      "repo": "sphinx-doc/sphinx",
+      "row_sha256": "076da25d826502bcd19d69bcd9eb3a109f8b3e2dd4224482541f36dfc5ad64cc",
+      "version": "3.4"
+    },
+    {
+      "base_commit": "3ea1ec84cc610f7a9f4f6b354e264565254923ff",
+      "instance_id": "sphinx-doc__sphinx-8475",
+      "repo": "sphinx-doc/sphinx",
+      "row_sha256": "ef2433e6fe3ae26641615610f6dfa3ae389267771456c67f013f4b4f5268986b",
+      "version": "3.4"
+    },
+    {
+      "base_commit": "dd1615c59dc6fff633e27dbb3861f2d27e1fb976",
+      "instance_id": "sphinx-doc__sphinx-8548",
+      "repo": "sphinx-doc/sphinx",
+      "row_sha256": "187829b433187f4ee660175b9d7eae3c572d4bae1cabac806a6adebc18249d02",
+      "version": "3.4"
+    },
+    {
+      "base_commit": "57ed10c68057c96491acbd3e62254ccfaf9e3861",
+      "instance_id": "sphinx-doc__sphinx-8551",
+      "repo": "sphinx-doc/sphinx",
+      "row_sha256": "17680b0dcaa151dbd9f5d9dbc4f4f5d7f8d4f7ae8f88fc537953094ae17b7578",
+      "version": "3.4"
+    },
+    {
+      "base_commit": "07983a5a8704ad91ae855218ecbda1c8598200ca",
+      "instance_id": "sphinx-doc__sphinx-8593",
+      "repo": "sphinx-doc/sphinx",
+      "row_sha256": "3ddb69211dfde4ad3a6969267fe2bd45040d74b727af98da32dee7fc65da2469",
+      "version": "3.5"
+    },
+    {
+      "base_commit": "b19bce971e82f2497d67fdacdeca8db08ae0ba56",
+      "instance_id": "sphinx-doc__sphinx-8595",
+      "repo": "sphinx-doc/sphinx",
+      "row_sha256": "cd28b10c5935b14ab5bdee3ec3eeb07eba54c28e738d40a47bdfe14a517a2a83",
+      "version": "3.5"
+    },
+    {
+      "base_commit": "21698c14461d27933864d73e6fba568a154e83b3",
+      "instance_id": "sphinx-doc__sphinx-8621",
+      "repo": "sphinx-doc/sphinx",
+      "row_sha256": "2f50ab54fe69206652f62d776674085f2056fd81b652b83e3c9c6f52369dd096",
+      "version": "3.5"
+    },
+    {
+      "base_commit": "4b452338f914d4f6b54704222d70ae8a746e3db5",
+      "instance_id": "sphinx-doc__sphinx-8638",
+      "repo": "sphinx-doc/sphinx",
+      "row_sha256": "304a30622c8378bc8eafe67013e2831eba35d1b94c65ebd60a52a8b064e541c3",
+      "version": "4.0"
+    },
+    {
+      "base_commit": "82ef497a8c88f0f6e50d84520e7276bfbf65025d",
+      "instance_id": "sphinx-doc__sphinx-8721",
+      "repo": "sphinx-doc/sphinx",
+      "row_sha256": "98cf4016073daf52de0b6f91a5f9a6c682328b0dbb6739abea03efcbefa442ca",
+      "version": "3.5"
+    },
+    {
+      "base_commit": "876fa81e0a038cda466925b85ccf6c5452e0f685",
+      "instance_id": "sphinx-doc__sphinx-9229",
+      "repo": "sphinx-doc/sphinx",
+      "row_sha256": "48e681bc1b8665f837ea6b21d7204d1e378015b155f4f0451b14f2819e7df9e8",
+      "version": "4.1"
+    },
+    {
+      "base_commit": "567ff22716ac258b9edd2c1711d766b440ac0b11",
+      "instance_id": "sphinx-doc__sphinx-9230",
+      "repo": "sphinx-doc/sphinx",
+      "row_sha256": "3b12d82c5290396b3a7972957b15d302baf7686662eb0bf65b46c79a4e5c64d6",
+      "version": "4.1"
+    },
+    {
+      "base_commit": "06107f838c28ab6ca6bfc2cc208e15997fcb2146",
+      "instance_id": "sphinx-doc__sphinx-9258",
+      "repo": "sphinx-doc/sphinx",
+      "row_sha256": "d874690b0fa69d249545a639ce172653eda3b0105fd35b128aaf32573a6bf0a7",
+      "version": "4.1"
+    },
+    {
+      "base_commit": "8ec06e9a1bd862cd713b9db748e039ccc7b3e15b",
+      "instance_id": "sphinx-doc__sphinx-9281",
+      "repo": "sphinx-doc/sphinx",
+      "row_sha256": "b0ad8025bc5c1c1f036c5312f5434676b684d9fe1ab36f7ccaec2087bf1ce9bf",
+      "version": "4.1"
+    },
+    {
+      "base_commit": "e05cef574b8f23ab1b57f57e7da6dee509a4e230",
+      "instance_id": "sphinx-doc__sphinx-9320",
+      "repo": "sphinx-doc/sphinx",
+      "row_sha256": "0e81d4dbd67e1773c032550a1f7d722c8129e59ca83bfc48dd1a1318c41134d4",
+      "version": "4.1"
+    },
+    {
+      "base_commit": "6918e69600810a4664e53653d6ff0290c3c4a788",
+      "instance_id": "sphinx-doc__sphinx-9367",
+      "repo": "sphinx-doc/sphinx",
+      "row_sha256": "95f9eaf1387b5df8ce2d435c4b10b4802b761532265669995f17c1111b090028",
+      "version": "4.1"
+    },
+    {
+      "base_commit": "939c7bb7ff7c53a4d27df067cea637540f0e1dad",
+      "instance_id": "sphinx-doc__sphinx-9461",
+      "repo": "sphinx-doc/sphinx",
+      "row_sha256": "f034f0886e586c039f6062cb8106c80aa5456106c4d8abdc6f645c4b00951517",
+      "version": "4.2"
+    },
+    {
+      "base_commit": "9ed054279aeffd5b1d0642e2d24a8800389de29f",
+      "instance_id": "sphinx-doc__sphinx-9591",
+      "repo": "sphinx-doc/sphinx",
+      "row_sha256": "97763ee247907bedec599d377102d0a204ddd250203537608b0360d5350c0964",
+      "version": "4.2"
+    },
+    {
+      "base_commit": "6c38f68dae221e8cfc70c137974b8b88bd3baaab",
+      "instance_id": "sphinx-doc__sphinx-9602",
+      "repo": "sphinx-doc/sphinx",
+      "row_sha256": "6089a9e53ec3af6deab5f9ad990873a62b274d26339b6a185e25f2d12336fba7",
+      "version": "4.2"
+    },
+    {
+      "base_commit": "232dbe41c5250eb7d559d40438c4743483e95f15",
+      "instance_id": "sphinx-doc__sphinx-9658",
+      "repo": "sphinx-doc/sphinx",
+      "row_sha256": "dda7a948e884237e278cf05f536b8dcae9839a01708987a5a9c81c7eda434c4d",
+      "version": "4.3"
+    },
+    {
+      "base_commit": "5fb51fb1467dc5eea7505402c3c5d9b378d3b441",
+      "instance_id": "sphinx-doc__sphinx-9673",
+      "repo": "sphinx-doc/sphinx",
+      "row_sha256": "e16222d594467ac2b5da9ddc6f27615bcebbc4ba46b4512ff9838e4e5ba439e7",
+      "version": "4.3"
+    },
+    {
+      "base_commit": "f050a7775dfc9000f55d023d36d925a8d02ccfa8",
+      "instance_id": "sphinx-doc__sphinx-9698",
+      "repo": "sphinx-doc/sphinx",
+      "row_sha256": "429101f37d7034068488f1ef87331de22ebbe46209b4ec9b13b73e5249dd4e86",
+      "version": "4.3"
+    },
+    {
+      "base_commit": "81a4fd973d4cfcb25d01a7b0be62cdb28f82406d",
+      "instance_id": "sphinx-doc__sphinx-9711",
+      "repo": "sphinx-doc/sphinx",
+      "row_sha256": "8d6d83ed9bd0910687d1d8118bf72f3d4c1edc4c29bcd02f656af926e5823706",
+      "version": "4.3"
+    },
+    {
+      "base_commit": "360290c4c401e386db60723ddb0109ed499c9f6e",
+      "instance_id": "sympy__sympy-11618",
+      "repo": "sympy/sympy",
+      "row_sha256": "167c5d0164beeaf09b6774c9cb51a03ef0a5c6be23031fd6c3761e6a1e44c01f",
+      "version": "1.0"
+    },
+    {
+      "base_commit": "d7c3045115693e887bcd03599b7ca4650ac5f2cb",
+      "instance_id": "sympy__sympy-12096",
+      "repo": "sympy/sympy",
+      "row_sha256": "2235b112aebf4fb42129a3b870d44c054ead6e4be72361ca02606e713e063f98",
+      "version": "1.0"
+    },
+    {
+      "base_commit": "479939f8c65c8c2908bbedc959549a257a7c0b0b",
+      "instance_id": "sympy__sympy-12419",
+      "repo": "sympy/sympy",
+      "row_sha256": "cd161eac4c43f86ee7892058d5f272f857123e13039380bb51b1e31e514e97de",
+      "version": "1.0"
+    },
+    {
+      "base_commit": "c807dfe7569692cad24f02a08477b70c1679a4dd",
+      "instance_id": "sympy__sympy-12481",
+      "repo": "sympy/sympy",
+      "row_sha256": "45e9c9bb3d0bdafb8857d22ba7485de4d29dd13a7532b28eadaadcac905388ec",
+      "version": "1.0"
+    },
+    {
+      "base_commit": "aa9780761ad8c3c0f68beeef3a0ce5caac9e100b",
+      "instance_id": "sympy__sympy-12489",
+      "repo": "sympy/sympy",
+      "row_sha256": "bd681e264b7f32e2b7d08182537eca725061b103b4bca37000cd938a34c18e8e",
+      "version": "1.0"
+    },
+    {
+      "base_commit": "2dfa7457f20ee187fbb09b5b6a1631da4458388c",
+      "instance_id": "sympy__sympy-13031",
+      "repo": "sympy/sympy",
+      "row_sha256": "a1eb62b19e13cb25e33c476d7e10c0e53a54a364f54c5b3843b7d1b08f27e9d3",
+      "version": "1.1"
+    },
+    {
+      "base_commit": "d1320814eda6549996190618a21eaf212cfd4d1e",
+      "instance_id": "sympy__sympy-13091",
+      "repo": "sympy/sympy",
+      "row_sha256": "6caa716b9f98c7c2a228fbd6916e8d5c5310946ba6c07f2597e7111eae32f710",
+      "version": "1.1"
+    },
+    {
+      "base_commit": "30379ea6e225e37833a764ac2da7b7fadf5fe374",
+      "instance_id": "sympy__sympy-13372",
+      "repo": "sympy/sympy",
+      "row_sha256": "1da156de3dfa63221798e98191dad1813cb4f362bda3df815e4eb5766608c7ab",
+      "version": "1.1"
+    },
+    {
+      "base_commit": "f57fe3f4b3f2cab225749e1b3b38ae1bf80b62f0",
+      "instance_id": "sympy__sympy-13480",
+      "repo": "sympy/sympy",
+      "row_sha256": "6127382daf4a3dfaa2704a50cf1ac738396d209887b83c428a53b6cc38279810",
+      "version": "1.1"
+    },
+    {
+      "base_commit": "9476425b9e34363c2d9ac38e9f04aa75ae54a775",
+      "instance_id": "sympy__sympy-13551",
+      "repo": "sympy/sympy",
+      "row_sha256": "f6fa56e7e1af0fad76014bf8919f20113eafc2564817482f2c547e1f1a6126f7",
+      "version": "1.1"
+    },
+    {
+      "base_commit": "50d8a102f0735da8e165a0369bbb994c7d0592a6",
+      "instance_id": "sympy__sympy-13615",
+      "repo": "sympy/sympy",
+      "row_sha256": "6672b33dae546b2507568d8749846ac54f2ae14a025cb2c7e438c25ac023ef75",
+      "version": "1.1"
+    },
+    {
+      "base_commit": "67e3c956083d0128a621f65ee86a7dacd4f9f19f",
+      "instance_id": "sympy__sympy-13647",
+      "repo": "sympy/sympy",
+      "row_sha256": "df23fcac1ea774308ff9d8fad0d67b8f9958d343a6072eb6dc134f49ca117c50",
+      "version": "1.1"
+    },
+    {
+      "base_commit": "a5e6a101869e027e7930e694f8b1cfb082603453",
+      "instance_id": "sympy__sympy-13757",
+      "repo": "sympy/sympy",
+      "row_sha256": "c40d4d94bc23273a02503bda12ac92aa1c0ff56ed3551a4f6e3c5c5d912d21bf",
+      "version": "1.1"
+    },
+    {
+      "base_commit": "7121bdf1facdd90d05b6994b4c2e5b2865a4638a",
+      "instance_id": "sympy__sympy-13798",
+      "repo": "sympy/sympy",
+      "row_sha256": "8f541e64f734b885a71d224bdaad9113760bb8b3a99ef49d113973ea75145b8a",
+      "version": "1.1"
+    },
+    {
+      "base_commit": "c935e1d106743efd5bf0705fbeedbd18fadff4dc",
+      "instance_id": "sympy__sympy-13852",
+      "repo": "sympy/sympy",
+      "row_sha256": "0934aa02e31b3ac3d245ef0d817dfb4c3b223fa0ba1a1de1887b316e99855002",
+      "version": "1.1"
+    },
+    {
+      "base_commit": "1659712001810f5fc563a443949f8e3bb38af4bd",
+      "instance_id": "sympy__sympy-13877",
+      "repo": "sympy/sympy",
+      "row_sha256": "57af07b722c5bd81b082265e80f022587676b49bc100cac9a43da2fe93b7583b",
+      "version": "1.1"
+    },
+    {
+      "base_commit": "7b127bdf71a36d85216315f80c1b54d22b060818",
+      "instance_id": "sympy__sympy-13878",
+      "repo": "sympy/sympy",
+      "row_sha256": "5e601c8f65c57a58a5dc6e1fac80536e66a5c619aa5bd67138052f7facfddae4",
+      "version": "1.1"
+    },
+    {
+      "base_commit": "84c125972ad535b2dfb245f8d311d347b45e5b8a",
+      "instance_id": "sympy__sympy-13974",
+      "repo": "sympy/sympy",
+      "row_sha256": "7fd12ef037ec3d44efb913c59ef5f92546a2bd555c0c18e04b95d77de28a8de9",
+      "version": "1.1"
+    },
+    {
+      "base_commit": "9986b38181cdd556a3f3411e553864f11912244e",
+      "instance_id": "sympy__sympy-14248",
+      "repo": "sympy/sympy",
+      "row_sha256": "f1ac9e0702bb763adc88ad4b91b87b7e5ea69d07a7ef1681be5a491cd7145e37",
+      "version": "1.1"
+    },
+    {
+      "base_commit": "205da797006360fc629110937e39a19c9561313e",
+      "instance_id": "sympy__sympy-14531",
+      "repo": "sympy/sympy",
+      "row_sha256": "5fe6734dea65c0e421f22af3292ba32c96d5c4c8fb46e8474edb9ef17b851f7f",
+      "version": "1.1"
+    },
+    {
+      "base_commit": "c6753448b5c34f95e250105d76709fe4d349ca1f",
+      "instance_id": "sympy__sympy-14711",
+      "repo": "sympy/sympy",
+      "row_sha256": "efe0f7a10276ea279918bcf6ed4e21b3918c70c3668a816338f66f8b5ea9c4c8",
+      "version": "1.1"
+    },
+    {
+      "base_commit": "9cbea134220b0b951587e11b63e2c832c7246cbc",
+      "instance_id": "sympy__sympy-14976",
+      "repo": "sympy/sympy",
+      "row_sha256": "d08365c033369a9971cd3f252a9aa8ea08c5ce6ba8300a87d6ca670938a3db75",
+      "version": "1.2"
+    },
+    {
+      "base_commit": "6810dee426943c1a2fe85b5002dd0d4cf2246a05",
+      "instance_id": "sympy__sympy-15017",
+      "repo": "sympy/sympy",
+      "row_sha256": "b4bff50712f064b4e659c28ddc4fe4c59e1ff43f9295e81ed762ac23c66059ee",
+      "version": "1.2"
+    },
+    {
+      "base_commit": "9ef28fba5b4d6d0168237c9c005a550e6dc27d81",
+      "instance_id": "sympy__sympy-15345",
+      "repo": "sympy/sympy",
+      "row_sha256": "c6cf41664ba28608de8a4b4bcaf94011eb444468e7a32053d8a360acab8d1305",
+      "version": "1.4"
+    },
+    {
+      "base_commit": "768da1c6f6ec907524b8ebbf6bf818c92b56101b",
+      "instance_id": "sympy__sympy-15349",
+      "repo": "sympy/sympy",
+      "row_sha256": "a0f0ef2b5c9f131bd1a2dd6fc3ec0e50d7cde6e0dd9d641de064c32b449524d1",
+      "version": "1.4"
+    },
+    {
+      "base_commit": "5e17a90c19f7eecfa10c1ab872648ae7e2131323",
+      "instance_id": "sympy__sympy-15599",
+      "repo": "sympy/sympy",
+      "row_sha256": "51b8cfeb028b2e59c57be0ed289cb6afa461d4d0b8229cd7199d2d799c010371",
+      "version": "1.4"
+    },
+    {
+      "base_commit": "28d913d3cead6c5646307ffa6540b21d65059dfd",
+      "instance_id": "sympy__sympy-15809",
+      "repo": "sympy/sympy",
+      "row_sha256": "c18469499282441afade20daa99cd820733651fb937fae032d095263974673d2",
+      "version": "1.4"
+    },
+    {
+      "base_commit": "b506169ad727ee39cb3d60c8b3ff5e315d443d8e",
+      "instance_id": "sympy__sympy-15875",
+      "repo": "sympy/sympy",
+      "row_sha256": "f2941fd5df24dcb7421b8657dbadd782abb460007209d60a45b344f3beb6ad08",
+      "version": "1.4"
+    },
+    {
+      "base_commit": "701441853569d370506514083b995d11f9a130bd",
+      "instance_id": "sympy__sympy-15976",
+      "repo": "sympy/sympy",
+      "row_sha256": "080f2dad36f0177744524af22b615564da264c05e660d6fc0a87f5b41f9dfebf",
+      "version": "1.4"
+    },
+    {
+      "base_commit": "aefdd023dc4f73c441953ed51f5f05a076f0862f",
+      "instance_id": "sympy__sympy-16450",
+      "repo": "sympy/sympy",
+      "row_sha256": "363f7ef544bf5fcee8a3e9b19c089d03a4c331dba03b83095d4a69f2d93af58b",
+      "version": "1.5"
+    },
+    {
+      "base_commit": "6fd65310fa3167b9626c38a5487e171ca407d988",
+      "instance_id": "sympy__sympy-16597",
+      "repo": "sympy/sympy",
+      "row_sha256": "d60f67575e0c75892153280f68b02e46cfaab6ea4e327a093839cc1668ee7d26",
+      "version": "1.5"
+    },
+    {
+      "base_commit": "b8fe457a02cc24b3470ff678d0099c350b7fef43",
+      "instance_id": "sympy__sympy-16766",
+      "repo": "sympy/sympy",
+      "row_sha256": "2234bc160af8dbb1ebde44506baebc1eb45a6e2d53109a21ecbade7cc49f5808",
+      "version": "1.5"
+    },
+    {
+      "base_commit": "09786a173e7a0a488f46dd6000177c23e5d24eed",
+      "instance_id": "sympy__sympy-16792",
+      "repo": "sympy/sympy",
+      "row_sha256": "1a9aac40ce6f9dbdea292f3043e18e7e36bc2f30575d34555a0525eced5af8db",
+      "version": "1.5"
+    },
+    {
+      "base_commit": "c50643a49811e9fe2f4851adff4313ad46f7325e",
+      "instance_id": "sympy__sympy-16886",
+      "repo": "sympy/sympy",
+      "row_sha256": "56f02562c716fdecf8e399f077b1a70878dcbdbe47fa2bcdb648ed2efdec2196",
+      "version": "1.5"
+    },
+    {
+      "base_commit": "1d3327b8e90a186df6972991963a5ae87053259d",
+      "instance_id": "sympy__sympy-17139",
+      "repo": "sympy/sympy",
+      "row_sha256": "e5ba12b6d48d6322e6b4e699496f9092648571024a4db905c443645a73fd2b8a",
+      "version": "1.5"
+    },
+    {
+      "base_commit": "d4e0231b08147337745dcf601e62de7eefe2fb2d",
+      "instance_id": "sympy__sympy-17318",
+      "repo": "sympy/sympy",
+      "row_sha256": "da60236dc6083d56774e944061747eed3584331d369da516dcc77565d644cdeb",
+      "version": "1.5"
+    },
+    {
+      "base_commit": "58e78209c8577b9890e957b624466e5beed7eb08",
+      "instance_id": "sympy__sympy-17630",
+      "repo": "sympy/sympy",
+      "row_sha256": "c761c1cfcaa6a128f4c7ca53de9a132e731fc1248a9157fd08856ed36f2cbe8a",
+      "version": "1.5"
+    },
+    {
+      "base_commit": "f5e965947af2410ded92cfad987aaf45262ea434",
+      "instance_id": "sympy__sympy-17655",
+      "repo": "sympy/sympy",
+      "row_sha256": "c26a5dbebd19b8e86e0ff31594463ba1d3b40e8a4927f8983cdf8857b6722413",
+      "version": "1.5"
+    },
+    {
+      "base_commit": "1923822ddf8265199dbd9ef9ce09641d3fd042b9",
+      "instance_id": "sympy__sympy-18189",
+      "repo": "sympy/sympy",
+      "row_sha256": "2d38bffb046c82d3067c5a4c65b98a32eeafc3a4ce3c66264d2c3fe1e77eee2e",
+      "version": "1.6"
+    },
+    {
+      "base_commit": "ba80d1e493f21431b4bf729b3e0452cd47eb9566",
+      "instance_id": "sympy__sympy-18199",
+      "repo": "sympy/sympy",
+      "row_sha256": "478388d1c11a775dfb00d14e4ee14c3165e0cbb8d09f7a68f02c8ab821cd4d7e",
+      "version": "1.6"
+    },
+    {
+      "base_commit": "b4f1aa3540fe68d078d76e78ba59d022dd6df39f",
+      "instance_id": "sympy__sympy-18211",
+      "repo": "sympy/sympy",
+      "row_sha256": "4b709039bb8b9ad8531903b24b2e386c7d85818a0d4aeccc78ddbba94f9b7da6",
+      "version": "1.6"
+    },
+    {
+      "base_commit": "3dff1b98a78f28c953ae2140b69356b8391e399c",
+      "instance_id": "sympy__sympy-18698",
+      "repo": "sympy/sympy",
+      "row_sha256": "db79410e40eb5f5de5dc7237cf6a1ab45fead68015d7e4020c7b2f8e68cd7ec0",
+      "version": "1.6"
+    },
+    {
+      "base_commit": "70381f282f2d9d039da860e391fe51649df2779d",
+      "instance_id": "sympy__sympy-18763",
+      "repo": "sympy/sympy",
+      "row_sha256": "ec8db1f865c3ee66bdbcf2cb0a370a71f358aefd7992c866f457486051aaade7",
+      "version": "1.5"
+    },
+    {
+      "base_commit": "b9179e80d2daa1bb6cba1ffe35ca9e6612e115c9",
+      "instance_id": "sympy__sympy-19040",
+      "repo": "sympy/sympy",
+      "row_sha256": "605d7124a81089f8909e9754011f79ed7022fcfa54c0b29c5ed690d982c5b2e9",
+      "version": "1.6"
+    },
+    {
+      "base_commit": "94fb720696f5f5d12bad8bc813699fd696afd2fb",
+      "instance_id": "sympy__sympy-19346",
+      "repo": "sympy/sympy",
+      "row_sha256": "5d30a80e5b119e06d4a559c6737601524e13b29fc9be34ca0fae0fd2954b0375",
+      "version": "1.7"
+    },
+    {
+      "base_commit": "25fbcce5b1a4c7e3956e6062930f4a44ce95a632",
+      "instance_id": "sympy__sympy-19495",
+      "repo": "sympy/sympy",
+      "row_sha256": "caff3f5f64077125adbc762e37f64535dc0800619c0efaef9f97ba0f558c8ce8",
+      "version": "1.7"
+    },
+    {
+      "base_commit": "63f8f465d48559fecb4e4bf3c48b75bf15a3e0ef",
+      "instance_id": "sympy__sympy-19637",
+      "repo": "sympy/sympy",
+      "row_sha256": "f6f0633e3f78bc53c858ccb3bde33bbade8ab9b1e94f30d897b6faeb3edaf8ca",
+      "version": "1.7"
+    },
+    {
+      "base_commit": "586a43201d0357e92e8c93548d69a9f42bf548f4",
+      "instance_id": "sympy__sympy-19783",
+      "repo": "sympy/sympy",
+      "row_sha256": "f2b6374bce0009c4e4fefae7910f6063139e27e2f5d2e8dc58e576e8697279ab",
+      "version": "1.7"
+    },
+    {
+      "base_commit": "6f54459aa0248bf1467ad12ee6333d8bc924a642",
+      "instance_id": "sympy__sympy-19954",
+      "repo": "sympy/sympy",
+      "row_sha256": "b46105227414477fb5c3be74a62a18ec222a32353cf585f6919a687663638d26",
+      "version": "1.7"
+    },
+    {
+      "base_commit": "bdb49c4abfb35554a3c8ce761696ffff3bb837fe",
+      "instance_id": "sympy__sympy-20154",
+      "repo": "sympy/sympy",
+      "row_sha256": "903298935655afd83b4daa3146e21d3f9ab3f7159649c795e6cc1fe79bc39811",
+      "version": "1.7"
+    },
+    {
+      "base_commit": "c0e85160406f9bf2bcaa2992138587668a1cd0bc",
+      "instance_id": "sympy__sympy-20428",
+      "repo": "sympy/sympy",
+      "row_sha256": "40e132cdaab1ea2545dcf08c4c2aa257ace6fa12724fd75d06921e8a1b60a968",
+      "version": "1.8"
+    },
+    {
+      "base_commit": "33b47e4bd60e2302e42616141e76285038b724d6",
+      "instance_id": "sympy__sympy-20438",
+      "repo": "sympy/sympy",
+      "row_sha256": "1fa1a8ccb809daa055929f65f7468c13f4bd7050a13fc07c14627164c1e4aa76",
+      "version": "1.8"
+    },
+    {
+      "base_commit": "cffd4e0f86fefd4802349a9f9b19ed70934ea354",
+      "instance_id": "sympy__sympy-20590",
+      "repo": "sympy/sympy",
+      "row_sha256": "70cf87771f1205a02c6b276d0ed1467fa28386c97263b572b86ead34f63b0dca",
+      "version": "1.7"
+    },
+    {
+      "base_commit": "e11d3fed782146eebbffdc9ced0364b223b84b6c",
+      "instance_id": "sympy__sympy-20801",
+      "repo": "sympy/sympy",
+      "row_sha256": "754b459bdbb9a9f094572df632e40c980c09f7e08a25c8957d9f876f5c9f1db0",
+      "version": "1.8"
+    },
+    {
+      "base_commit": "82298df6a51491bfaad0c6d1980e7e3ca808ae93",
+      "instance_id": "sympy__sympy-20916",
+      "repo": "sympy/sympy",
+      "row_sha256": "7129c88ba884f0ac45c2cfaafe7416eee2b07e2a58d50ba3e58e95ca234ea029",
+      "version": "1.8"
+    },
+    {
+      "base_commit": "624217179aaf8d094e6ff75b7493ad1ee47599b0",
+      "instance_id": "sympy__sympy-21379",
+      "repo": "sympy/sympy",
+      "row_sha256": "da7e0c09c512678329982d145e11a49c0d34198684e82a1e13a1ced1f3693fdc",
+      "version": "1.9"
+    },
+    {
+      "base_commit": "110997fe18b9f7d5ba7d22f624d156a29bf40759",
+      "instance_id": "sympy__sympy-21596",
+      "repo": "sympy/sympy",
+      "row_sha256": "34205e044f8322378d8416837b70f777cce343b2327bae97cf3064e6bc728f5f",
+      "version": "1.9"
+    },
+    {
+      "base_commit": "b4777fdcef467b7132c055f8ac2c9a5059e6a145",
+      "instance_id": "sympy__sympy-21612",
+      "repo": "sympy/sympy",
+      "row_sha256": "8a45d630025652ef97b71f933739e60ea6b5ee7768804f9062e20856f4cbb967",
+      "version": "1.9"
+    },
+    {
+      "base_commit": "d9b18c518d64d0ebe8e35a98c2fb519938b9b151",
+      "instance_id": "sympy__sympy-21847",
+      "repo": "sympy/sympy",
+      "row_sha256": "bea9330806107c17a772430cbcea925bd6063708bb874b80b001b9d88514c021",
+      "version": "1.9"
+    },
+    {
+      "base_commit": "de446c6d85f633271dfec1452f6f28ea783e293f",
+      "instance_id": "sympy__sympy-21930",
+      "repo": "sympy/sympy",
+      "row_sha256": "8477f7db7fbfcf01cd4e6ede628d2d210f4ff8edaf8840996dc5add26a6be90b",
+      "version": "1.9"
+    },
+    {
+      "base_commit": "3f8c8c2377cb8e0daaf8073e8d03ac7d87580813",
+      "instance_id": "sympy__sympy-22080",
+      "repo": "sympy/sympy",
+      "row_sha256": "7bd2be69f3d2ff4eca70c3028a1a7f41d4b3a0cdc67438b7a412626a302f43cb",
+      "version": "1.10"
+    },
+    {
+      "base_commit": "a3475b3f9ac662cd425157dd3bdb93ad7111c090",
+      "instance_id": "sympy__sympy-22456",
+      "repo": "sympy/sympy",
+      "row_sha256": "c1bdcabc478fd5d287a1cbd512eb1ab87befb90fdc6f8e81ddbcfe2a8d624bee",
+      "version": "1.10"
+    },
+    {
+      "base_commit": "3ff4717b6aef6086e78f01cdfa06f64ae23aed7e",
+      "instance_id": "sympy__sympy-22714",
+      "repo": "sympy/sympy",
+      "row_sha256": "bee2fb119058ff95cf7c99ac73ded33b899919a5f5858e4b0901a004aeb6053b",
+      "version": "1.10"
+    },
+    {
+      "base_commit": "c4e836cdf73fc6aa7bab6a86719a0f08861ffb1d",
+      "instance_id": "sympy__sympy-22914",
+      "repo": "sympy/sympy",
+      "row_sha256": "886a2916f095d529f08208691371605b0f1847f33460fa477dcecbcb4c03bee7",
+      "version": "1.10"
+    },
+    {
+      "base_commit": "fdc707f73a65a429935c01532cd3970d3355eab6",
+      "instance_id": "sympy__sympy-23262",
+      "repo": "sympy/sympy",
+      "row_sha256": "689458852b175647f3276ab6631e9f7b3dd16a5d617fd439baf72fe417376124",
+      "version": "1.11"
+    },
+    {
+      "base_commit": "10de1a18a0efac0b19b611e40c928250dda688bf",
+      "instance_id": "sympy__sympy-23413",
+      "repo": "sympy/sympy",
+      "row_sha256": "7cfaa8ca38adc705ae516e53cc3f49ffe3ebef3c62f176cd3b43c25013d96eb6",
+      "version": "1.11"
+    },
+    {
+      "base_commit": "832c24fec1046eaa544a4cab4c69e3af3e651759",
+      "instance_id": "sympy__sympy-23534",
+      "repo": "sympy/sympy",
+      "row_sha256": "342c7880411bccdc74e216614004e8bcee0bf6e2128adcff1e83b94b62b725ad",
+      "version": "1.11"
+    },
+    {
+      "base_commit": "39de9a2698ad4bb90681c0fdb70b30a78233145f",
+      "instance_id": "sympy__sympy-23824",
+      "repo": "sympy/sympy",
+      "row_sha256": "1e65b92e6e5a556d2cd0a2017e822147bb069a6694d6fb73268a1e44bf3eb62c",
+      "version": "1.12"
+    },
+    {
+      "base_commit": "88664e6e0b781d0a8b5347896af74b555e92891e",
+      "instance_id": "sympy__sympy-23950",
+      "repo": "sympy/sympy",
+      "row_sha256": "e8911817c44808c5ea1e2f29986a44df2a729e8379e5543520a9b881b23c655c",
+      "version": "1.12"
+    },
+    {
+      "base_commit": "514579c655bf22e2af14f0743376ae1d7befe345",
+      "instance_id": "sympy__sympy-24066",
+      "repo": "sympy/sympy",
+      "row_sha256": "cd7f2db45a96ae1e64c5344452275449d6cdcbb357dd60ad741d4ca7630a61bf",
+      "version": "1.12"
+    },
+    {
+      "base_commit": "e8c22f6eac7314be8d92590bfff92ced79ee03e2",
+      "instance_id": "sympy__sympy-24213",
+      "repo": "sympy/sympy",
+      "row_sha256": "d592f2b7e54165d2295c3205cd86ba2626f3d2fb79bf8ed4b1f3075624a4eb5d",
+      "version": "1.12"
+    },
+    {
+      "base_commit": "809c53c077485ca48a206cee78340389cb83b7f1",
+      "instance_id": "sympy__sympy-24443",
+      "repo": "sympy/sympy",
+      "row_sha256": "ac1a249b9fd7719599b4df72a244816c9941a22978914aadca492cab0fc342ac",
+      "version": "1.12"
+    },
+    {
+      "base_commit": "193e3825645d93c73e31cdceb6d742cc6919624d",
+      "instance_id": "sympy__sympy-24539",
+      "repo": "sympy/sympy",
+      "row_sha256": "56fa608dafc24e6c3a6cd6081961ad986db614c6ad8786c6634f49c1350da960",
+      "version": "1.12"
+    },
+    {
+      "base_commit": "b1cb676cf92dd1a48365b731979833375b188bf2",
+      "instance_id": "sympy__sympy-24562",
+      "repo": "sympy/sympy",
+      "row_sha256": "5a7fe9bce9a87f8c36d5c90cde895a2c47fed2fa4c26f6f84ad8a1cffb7cd599",
+      "version": "1.12"
+    },
+    {
+      "base_commit": "a36caf5c74fe654cedc488e8a8a05fad388f8406",
+      "instance_id": "sympy__sympy-24661",
+      "repo": "sympy/sympy",
+      "row_sha256": "40d08558d55ddbc6fdfc2b8469f876f0410ad8d8b8fdb886a375f6a2eba69e75",
+      "version": "1.12"
+    }
+  ]
+}
