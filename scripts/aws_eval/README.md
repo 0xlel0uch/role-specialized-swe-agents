@@ -276,7 +276,9 @@ Proposed; these need a human to confirm and log them:
 The resumable paired B0/B1 runner is documented in
 [final-evaluation-runner.md](../../docs/replication/final-evaluation-runner.md).
 Its public task manifest is pinned to all 500 Verified issues. The selected
-`configs/evaluation/verified500.repo-settings.json` protocol keeps this repo's
-existing B0/B1 settings and evaluates all 500 issues per arm. Historical
+`configs/evaluation/verified500.prebuilt-30turns.json` protocol keeps this repo's
+existing B0/B1 model settings, limits agent episodes to 30 turns, and evaluates all 500 issues per arm. It
+reuses prebuilt repository images for grading after per-issue controls, avoiding
+the separate grading-image build. OpenHands runtime preparation remains. Historical
 paper-replication questions do not block this selected configuration. Use
 `06_run_one.sh` for pilots, not as the full batch runner.

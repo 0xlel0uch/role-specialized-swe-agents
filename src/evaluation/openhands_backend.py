@@ -12,9 +12,10 @@ import tomllib
 import urllib.request
 import uuid
 
-from src.evaluation.experiment import atomic_json
+from src.evaluation.experiment import atomic_json, selected_tasks
 from src.evaluation.image_cache import inspect_image
 from src.evaluation.process import Commands
+from src.evaluation.prebuilt import grading_mode, validate_controls
 
 
 def verify_server_argv(argv: list[str], model: dict, serving: dict) -> dict:
@@ -58,7 +59,7 @@ class OpenHandsBackend:
 
     def command(self, entry: str, args: list[str]) -> list[str]:
         return ["poetry", "run", "python", str(self.scripts / "run_pinned_entry.py"),
-                "--experiment", str(self.root), "--entry", entry, "--", *args]
+                "--experiment", str(self.root), "--entry", entry, "--argv-json", json.dumps(args)]
 
     def check_resources(self):
         minimum = self.protocol["storage"]["min_free_gib"] * 1024 ** 3
@@ -152,26 +153,32 @@ class OpenHandsBackend:
         session = self.root / "preflights" / uuid.uuid4().hex
         session.mkdir(parents=True)
         commands = Commands(session, timeout)
-        tasks = {task["instance_id"]: task for task in self.plan["tasks"]}
+        tasks = {task["instance_id"]: task for task in selected_tasks(self.plan)}
         for iid in dict.fromkeys([*self.protocol["controls"], *extra_controls]):
             if iid not in tasks:
                 raise ValueError("Control task outside frozen manifest")
             directory = session / iid
             directory.mkdir()
-            self.ensure_prepared(tasks[iid], commands)
-            commands.run(self.command(str(self.scripts / "07_check_harness.py"), [
-                iid, "--output-root", str(directory), "--experiment", str(self.root),
-            ]), self.checkout, self.env)
-            summaries = list(directory.glob("*/summary.json"))
-            if len(summaries) != 1:
-                raise ValueError("Expected one fresh control summary")
-            summary = json.loads(summaries[0].read_text())
+            prepared = self.ensure_prepared(tasks[iid], commands)
+            if grading_mode(self.protocol) == "prebuilt":
+                summary = validate_controls(prepared, tasks[iid], self.plan["experiment_id"])
+                evidence = Path(prepared["prebuilt_controls"]["path"])
+                image_id, image_tag = summary["image_id"], prepared["test_image"]
+            else:
+                commands.run(self.command(str(self.scripts / "07_check_harness.py"), [
+                    iid, "--output-root", str(directory), "--experiment", str(self.root),
+                ]), self.checkout, self.env)
+                summaries = list(directory.glob("*/summary.json"))
+                if len(summaries) != 1:
+                    raise ValueError("Expected one fresh control summary")
+                evidence = summaries[0]
+                summary = json.loads(evidence.read_text())
+                image_id, image_tag = summary["test_image"]["id"], f"sweb.eval.x86_64.{iid}:latest"
             if summary.get("status") != "PASS" or [r["resolved"] for r in summary["controls"]] != [True, False]:
                 raise ValueError("Reference/negative controls did not pass")
-            controls.append({"instance_id": iid, "evidence": str(summaries[0]),
-                             "sha256": hashlib.sha256(summaries[0].read_bytes()).hexdigest(),
-                             "image_id": summary["test_image"]["id"],
-                             "image_tag": f"sweb.eval.x86_64.{iid}:latest"})
+            controls.append({"instance_id": iid, "evidence": str(evidence),
+                             "sha256": hashlib.sha256(evidence.read_bytes()).hexdigest(),
+                             "image_id": image_id, "image_tag": image_tag})
         receipt = {"experiment_id": self.plan["experiment_id"], "host": host, "controls": controls}
         atomic_json(session / "receipt.json", receipt)
         atomic_json(self.root / "preflight.json", receipt)
@@ -181,6 +188,10 @@ class OpenHandsBackend:
         receipt = json.loads((self.root / "prepared" / task["instance_id"] / "receipt.json").read_text())
         if receipt["row_sha256"] != task["row_sha256"]:
             raise ValueError("Prepared receipt differs from frozen task")
+        if receipt.get("grading_mode", "build") != grading_mode(self.protocol):
+            raise ValueError("Prepared receipt uses a different grading mode")
+        if grading_mode(self.protocol) == "prebuilt":
+            validate_controls(receipt, task, self.plan["experiment_id"])
         for image in receipt["images"]:
             actual = inspect_image(image["tag"])
             if actual is None or actual["id"] != image["id"]:
@@ -257,7 +268,12 @@ class OpenHandsBackend:
         elif detail["tests_status"].get("PASS_TO_PASS", {}).get("failure"):
             controls_path = self.root / "preflight.json"
             controls = json.loads(controls_path.read_text())["controls"] if controls_path.exists() else []
-            if not any(item["instance_id"] == task["instance_id"] and item["image_id"] == settings["test_image_id"] for item in controls):
+            matched_prebuilt = False
+            if settings.get("grading_mode") == "prebuilt":
+                receipt = json.loads((self.root / "prepared" / task["instance_id"] / "receipt.json").read_text())
+                summary = validate_controls(receipt, task, self.plan["experiment_id"])
+                matched_prebuilt = summary["image_id"] == settings["test_image_id"]
+            if not matched_prebuilt and not any(item["instance_id"] == task["instance_id"] and item["image_id"] == settings["test_image_id"] for item in controls):
                 status = "grading-review-required"
         # Preserve grading logs/tests separately before any cache eviction.
         shutil.copytree(report.parent, directory / "evidence", dirs_exist_ok=True,
@@ -341,15 +357,25 @@ class OpenHandsBackend:
         converted["model_name_or_path"] = model_name
         predictions.write_text(json.dumps(converted) + "\n")
         settings = {"run_id": "batch-" + uuid.uuid4().hex, "model_name": model_name,
+                    "grading_mode": grading_mode(self.protocol),
                     "patch_sha256": inference["patch_sha256"], "agent_stop_reason": row.get("error"),
                     "test_image_id": next(image["id"] for image in receipt["images"] if image["tag"] == receipt["test_image"])}
         atomic_json(directory / "launch.json", settings)
-        commands.run(self.command("module:swebench.harness.run_evaluation", [
-            "--dataset_name", self.plan["dataset"]["name"], "--split", "test",
-            "--predictions_path", str(predictions), "--instance_ids", iid,
-            "--max_workers", "1", "--timeout", str(self.protocol["timeouts"]["test"]),
-            "--cache_level", "instance", "--run_id", settings["run_id"],
-        ]), self.checkout, self.env)
+        if grading_mode(self.protocol) == "prebuilt":
+            command = self.command(str(self.scripts / "prebuilt_harness.py"), [
+                "grade", "--experiment", str(self.root), "--instance-id", iid,
+                "--receipt", str(self.root / "prepared" / iid / "receipt.json"),
+                "--predictions-path", str(predictions), "--run-id", settings["run_id"],
+                "--timeout", str(self.protocol["timeouts"]["test"]),
+            ])
+        else:
+            command = self.command("module:swebench.harness.run_evaluation", [
+                "--dataset_name", self.plan["dataset"]["name"], "--split", "test",
+                "--predictions_path", str(predictions), "--instance_ids", iid,
+                "--max_workers", "1", "--timeout", str(self.protocol["timeouts"]["test"]),
+                "--cache_level", "instance", "--run_id", settings["run_id"],
+            ])
+        commands.run(command, self.checkout, self.env)
         result = self.collect_grade(task, directory)
         if result is None:
             raise RuntimeError("Harness produced no per-issue grading report; not a model failure")

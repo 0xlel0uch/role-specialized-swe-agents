@@ -18,6 +18,7 @@ def main():
     sys.path.insert(0, str(Path.cwd()))
     from src.evaluation.experiment import load_plan, verify_rows, atomic_json
     from src.evaluation.image_cache import inspect_image
+    from src.evaluation.prebuilt import grading_mode, run_controls, validate_controls
     from datasets import load_dataset
     import docker
     from swebench.harness.test_spec import make_test_spec
@@ -36,12 +37,44 @@ def main():
     client = docker.from_env()
     before_base = inspect_image(base)
     if before_base is None:
-        client.images.pull(base)
+        client.images.pull(base, platform="linux/amd64")
+    mode = grading_mode(plan["protocol"])
+    control = None
+    if mode == "prebuilt":
+        if plan["protocol"].get("test_repairs"):
+            raise ValueError("Prebuilt grading does not apply legacy image repairs")
+        source_image = inspect_image(base)
+        control_cache = args.output.parent / "prebuilt-controls.json"
+        if control_cache.exists():
+            control = json.loads(control_cache.read_text())
+            task = next(task for task in plan["tasks"] if task["instance_id"] == args.instance_id)
+            validate_controls({"prebuilt_controls": control, "images": [source_image], "test_image": base},
+                              task, plan["experiment_id"])
+        else:
+            control = run_controls(row, client, base, args.output.parent / "compatibility",
+                                   plan["protocol"]["timeouts"]["test"], plan["experiment_id"])
+            atomic_json(control_cache, control)
     expected_runtime = (f"{IMAGE_REPO}:oh_v{runtime_build.oh_version}_"
                         f"{runtime_build.get_hash_for_lock_files(base)}_"
                         f"{runtime_build.get_hash_for_source_files()}")
     before_runtime = inspect_image(expected_runtime)
     runtime_image = prepare(base)
+    if mode == "prebuilt":
+        images = []
+        for tag, created in ((base, before_base is None), (runtime_image, before_runtime is None)):
+            image = inspect_image(tag)
+            if image is None:
+                raise RuntimeError(f"Prepared image missing: {tag}")
+            images.append({**image, "created_by_runner": created})
+        atomic_json(args.output, {"instance_id": args.instance_id, "images": images,
+                                 "grading_mode": mode, "prebuilt_controls": control,
+                                 "runtime_image": runtime_image, "test_image": base,
+                                 "runtime_repo": IMAGE_REPO, "row_sha256": next(
+                                     task["row_sha256"] for task in plan["tasks"] if task["instance_id"] == args.instance_id)})
+        client.close()
+        return
+    if mode != "build":
+        raise ValueError("Unsupported grading mode")
     spec = make_test_spec(row)
     before_test = inspect_image(spec.instance_image_key)
     before_env = inspect_image(spec.env_image_key)

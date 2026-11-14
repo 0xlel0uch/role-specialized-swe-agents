@@ -13,7 +13,7 @@ import tempfile
 import time
 import math
 
-from src.evaluation.experiment import ARMS, atomic_json, readiness
+from src.evaluation.experiment import ARMS, atomic_json, readiness, selected_tasks
 
 
 STAGES = ("prepare", "infer", "grade")
@@ -79,7 +79,7 @@ def run_batch(plan: dict, root: Path, backend, arm: str, task_ids: list[str], *,
         raise ValueError("Protocol is not executable: " + "; ".join(problems))
     if arm not in ARMS:
         raise ValueError("Arm must be B0 or B1")
-    tasks = {task["instance_id"]: task for task in plan["tasks"]}
+    tasks = {task["instance_id"]: task for task in selected_tasks(plan)}
     if len(set(task_ids)) != len(task_ids) or set(task_ids) - tasks.keys():
         raise ValueError("Task selection is duplicated or outside the manifest")
     if not all(math.isfinite(value) and value > 0 for value in (max_seconds, rate, max_dollars)):
@@ -180,7 +180,7 @@ def run_batch(plan: dict, root: Path, backend, arm: str, task_ids: list[str], *,
 def report(plan: dict, root: Path) -> dict:
     rows = []
     for arm in ARMS:
-        for task in plan["tasks"]:
+        for task in selected_tasks(plan):
             iid = task["instance_id"]
             state = read_state(state_path(root, arm, iid), plan["experiment_id"])
             grade = state["stages"].get("grade", {})
@@ -196,8 +196,9 @@ def report(plan: dict, root: Path) -> dict:
             elif state["stages"]:
                 row.update(status="blocked", stages=state["stages"])
             rows.append(row)
-    return {"experiment_id": plan["experiment_id"], "expected_episodes": 1000,
+    count = len(selected_tasks(plan))
+    return {"experiment_id": plan["experiment_id"], "expected_episodes": count * len(ARMS),
             "episodes": rows,
             "coverage": {arm: {"resolved": sum(r["arm"] == arm and r["status"] == "resolved" for r in rows),
                                "graded": sum(r["arm"] == arm and r["status"] in ("resolved", "unresolved", "empty-patch") for r in rows),
-                               "denominator": 500} for arm in ARMS}}
+                               "denominator": count} for arm in ARMS}}

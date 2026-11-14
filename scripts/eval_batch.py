@@ -12,17 +12,18 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from src.evaluation.batch import execution_lock, read_state, report, run_batch, state_path
-from src.evaluation.experiment import atomic_json, freeze, load_dataset_lock, load_plan, readiness, verify_rows
+from src.evaluation.experiment import atomic_json, freeze, load_dataset_lock, load_plan, readiness, verify_rows, selected_tasks
 from src.evaluation.image_cache import eviction_candidates, evict
 from src.evaluation.openhands_backend import OpenHandsBackend
 
 
 def chunk(plan, index):
+    tasks = selected_tasks(plan)
     size = plan["protocol"]["storage"]["chunk_size"]
-    count = (len(plan["tasks"]) + size - 1) // size
+    count = (len(tasks) + size - 1) // size
     if not 0 <= index < count:
         raise ValueError(f"Chunk index must be in 0..{count - 1}")
-    return [task["instance_id"] for task in plan["tasks"][index * size:(index + 1) * size]]
+    return [task["instance_id"] for task in tasks[index * size:(index + 1) * size]]
 
 
 def previous_chunks_complete(plan, root, index):
@@ -91,7 +92,7 @@ def main(argv=None):
         if locked:
             verify_rows(rows, locked)
         plan = freeze(rows, protocol, args.revision, args.out.resolve(), ROOT)
-        print(json.dumps({"experiment_id": plan["experiment_id"], "issues": 500,
+        print(json.dumps({"experiment_id": plan["experiment_id"], "issues": len(selected_tasks(plan)),
                           "readiness_blockers": readiness(protocol)}, indent=2))
         return 0
     root = args.experiment.resolve()
@@ -101,11 +102,14 @@ def main(argv=None):
         value = report(plan, root)
         atomic_json(root / "report.json", value)
         print(json.dumps(value["coverage"], indent=2))
-        print(f"Full 1,000-row coverage report: {root / 'report.json'}")
+        print(f"Full {len(value['episodes'])}-row coverage report: {root / 'report.json'}")
         return 0
     if args.action == "plan":
-        print(json.dumps({"experiment_id": plan["experiment_id"], "issues_per_arm": 500,
-                          "episodes": 1000, "readiness_blockers": readiness(plan["protocol"]),
+        count = len(selected_tasks(plan))
+        print(json.dumps({"experiment_id": plan["experiment_id"], "issues_per_arm": count,
+                          "episodes": count * 2, "readiness_blockers": readiness(plan["protocol"]),
+                          "selected_ids": plan["protocol"].get("selection", {}).get("instance_ids"),
+                          "max_turns": plan["protocol"]["max_turns"],
                           "chunk_size": plan["protocol"]["storage"]["chunk_size"]}, indent=2))
         return 0
     ids = chunk(plan, args.chunk) if args.action in ("run", "cache") else None
@@ -141,7 +145,7 @@ def main(argv=None):
             print(json.dumps(result, indent=2))
         else:
             iid = args.instance_id
-            if iid not in {task["instance_id"] for task in plan["tasks"]}:
+            if iid not in {task["instance_id"] for task in selected_tasks(plan)}:
                 raise ValueError("Issue outside manifest")
             path = state_path(root, args.arm, iid)
             state = read_state(path, plan["experiment_id"])

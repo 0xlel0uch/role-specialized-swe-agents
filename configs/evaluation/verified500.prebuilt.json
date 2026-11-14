@@ -1,0 +1,80 @@
+{
+  "status": "ready",
+  "unresolved": [],
+  "adapter": "openhands-fork-v3",
+  "scaffold": {
+    "repo": "https://github.com/SWE-Gym/OpenHands",
+    "commit": "e644a2ca45c3623b27a7e6c169e3d479f0a87fbc",
+    "agent_version": "2.2"
+  },
+  "harness": {
+    "repo": "https://github.com/SWE-Gym/SWE-Bench-Fork",
+    "commit": "e440817248cf29bee71ca9ab3c3a762177ab8f7c"
+  },
+  "models": {
+    "B0": {
+      "repo": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "revision": "c03e6d358207e414f1eca0bb1891e29f1db0e242",
+      "tokenizer_repo": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "tokenizer_revision": "c03e6d358207e414f1eca0bb1891e29f1db0e242",
+      "served_name": "qwen25-coder-7b-b0",
+      "llm_config": "llm.b0"
+    },
+    "B1": {
+      "repo": "SWE-Gym/OpenHands-7B-Agent",
+      "revision": "97054e70501d79c27499518af5ce613be6278bcb",
+      "tokenizer_repo": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "tokenizer_revision": "c03e6d358207e414f1eca0bb1891e29f1db0e242",
+      "served_name": "swe-gym-7b-b1",
+      "llm_config": "llm.b1"
+    }
+  },
+  "serving": {
+    "engine": "vllm",
+    "version": "0.8.5",
+    "dtype": "bfloat16",
+    "generation_config": "vllm",
+    "prefix_caching": true,
+    "gpu_memory_utilization": 0.9,
+    "temperature": 0,
+    "top_p": 1,
+    "context_tokens": 32768,
+    "max_output_tokens": null,
+    "stop": [
+      "</function"
+    ],
+    "repetition_penalty": 1,
+    "max_output_tokens_source": "scaffold-default"
+  },
+  "max_turns": 100,
+  "runtime": {
+    "image_repo": "role-specialized/openhands-runtime-litellm1531-v3"
+  },
+  "test_repairs": {},
+  "controls": [
+    "sphinx-doc__sphinx-11445",
+    "matplotlib__matplotlib-24026"
+  ],
+  "timeouts": {
+    "prepare": 2700,
+    "infer": 3600,
+    "grade": 2700,
+    "test": 1800
+  },
+  "storage": {
+    "chunk_size": 5,
+    "min_free_gib": 60
+  },
+  "protocol_basis": "existing-repository-settings",
+  "runtime_mode": "local-docker",
+  "description": "All 500 Verified issues per arm with the selected repo model/agent settings; reuse each validated prebuilt repository image for grading.",
+  "replication_notes": [
+    "Uses the existing CodeAct 2.2 author fork and vLLM 0.8.5, rather than claiming exact historical paper settings.",
+    "Retains local Docker and runtime v3 compatibility fixes. Grading uses unmodified prebuilt repository images after per-issue reference/negative controls; the rebuilt-image pandas repair is not applied.",
+    "Keeps max_output_tokens unset in the LLM config, retaining the pinned scaffold default resolution."
+  ],
+  "grading": {
+    "mode": "prebuilt",
+    "controls": "per-issue-reference-and-unrelated"
+  }
+}

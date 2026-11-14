@@ -8,11 +8,24 @@ import sys
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--experiment", type=Path, required=True)
     parser.add_argument("--entry", required=True, help="Python file or module:qualified.name")
-    parser.add_argument("args", nargs=argparse.REMAINDER)
-    args = parser.parse_args()
+    parser.add_argument("--argv-json", help="Target argv encoded as JSON; safe across Poetry and colliding flag names")
+    # Poetry consumes the first '--' separator. Preserve target flags even when
+    # its first argument is an option, rather than a positional filename.
+    args, forwarded = parser.parse_known_args()
+    if args.argv_json is not None:
+        if forwarded:
+            parser.error("Do not mix --argv-json with unencoded target arguments")
+        try:
+            forwarded = json.loads(args.argv_json)
+        except json.JSONDecodeError:
+            parser.error("--argv-json must be a JSON array of strings")
+        if not isinstance(forwarded, list) or not all(isinstance(value, str) for value in forwarded):
+            parser.error("--argv-json must be a JSON array of strings")
+    elif forwarded[:1] == ["--"]:
+        forwarded = forwarded[1:]
     root = Path(__file__).resolve().parents[2]
     sys.path.insert(0, str(root))
     from src.evaluation.experiment import load_plan, verify_rows
@@ -37,7 +50,7 @@ def main():
 
     datasets.load_dataset = pinned
     sys.path.insert(0, str(Path.cwd()))
-    sys.argv = [args.entry] + (args.args[1:] if args.args[:1] == ["--"] else args.args)
+    sys.argv = [args.entry] + forwarded
     if args.entry.startswith("module:"):
         runpy.run_module(args.entry.removeprefix("module:"), run_name="__main__")
     else:

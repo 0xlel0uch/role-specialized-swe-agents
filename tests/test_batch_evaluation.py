@@ -12,7 +12,7 @@ import sys
 import pytest
 
 from src.evaluation.batch import execution_lock, read_state, report, run_batch, state_path
-from src.evaluation.experiment import atomic_json, digest, freeze, load_dataset_lock, load_plan, readiness, verify_rows
+from src.evaluation.experiment import atomic_json, digest, freeze, load_dataset_lock, load_plan, readiness, verify_rows, selected_tasks
 from src.evaluation import image_cache
 
 
@@ -289,7 +289,8 @@ def test_public_dataset_lock_is_complete_and_tamper_evident(tmp_path):
 
 
 @pytest.mark.parametrize("bad_revision", [False, True])
-def test_real_entry_wrapper_enforces_revision_in_subprocess(experiment, rows, tmp_path, bad_revision):
+@pytest.mark.parametrize("separator", [False, True])
+def test_real_entry_wrapper_enforces_revision_in_subprocess(experiment, rows, tmp_path, bad_revision, separator):
     _, root = experiment
     fake = tmp_path / "fake"
     fake.mkdir()
@@ -300,11 +301,18 @@ def test_real_entry_wrapper_enforces_revision_in_subprocess(experiment, rows, tm
         "    assert kw['revision'] == '" + "c" * 40 + "'\n"
         "    return json.loads(Path(__file__).with_name('rows.json').read_text())\n")
     entry = fake / "entry.py"
-    entry.write_text("from datasets import load_dataset\n"
+    entry.write_text("import argparse\n"
+                     "parser = argparse.ArgumentParser()\n"
+                     "parser.add_argument('--agent-cls')\n"
+                     "parser.add_argument('--max-iterations', type=int)\n"
+                     "args = parser.parse_args()\n"
+                     "assert args.agent_cls == 'CodeActAgent' and args.max_iterations == 30\n"
+                     "from datasets import load_dataset\n"
                      "rows = load_dataset('princeton-nlp/SWE-bench_Verified', split='test'" +
                      (", revision='main'" if bad_revision else "") + ")\nprint(len(rows))\n")
     result = subprocess.run([sys.executable, str(ROOT / "scripts/aws_eval/run_pinned_entry.py"),
-                             "--experiment", str(root), "--entry", str(entry)],
+                             "--experiment", str(root), "--entry", str(entry)] +
+                            (["--"] if separator else []) + ["--agent-cls", "CodeActAgent", "--max-iterations", "30"],
                             cwd=fake, env={**os.environ, "PYTHONPATH": str(fake)},
                             capture_output=True, text=True)
     if bad_revision:
@@ -436,3 +444,70 @@ def test_unspecified_output_limit_still_requires_explicit_default_policy(protoco
     assert readiness(protocol)
     protocol["serving"]["max_output_tokens_source"] = "scaffold-default"
     assert not readiness(protocol)
+
+
+def test_pilot_runs_and_reports_only_declared_issues(tmp_path, protocol, rows):
+    ids = [row["instance_id"] for row in rows[:3]]
+    protocol["selection"] = {"instance_ids": ids}
+    protocol["controls"] = ids
+    root = tmp_path / "pilot"
+    plan = freeze(rows, protocol, "c" * 40, root, ROOT)
+    assert len(plan["tasks"]) == 500 and len(selected_tasks(plan)) == 3
+    verify_rows(rows, plan)
+    backend = FakeBackend()
+    run(plan, root, backend, ids)
+    value = report(plan, root)
+    assert value["expected_episodes"] == 6 and len(value["episodes"]) == 6
+    assert value["coverage"]["B0"] == {"resolved": 0, "graded": 3, "denominator": 3}
+    with pytest.raises(ValueError, match="outside"):
+        run(plan, root, backend, [rows[3]["instance_id"]])
+
+
+@pytest.mark.parametrize("problem", ["unknown", "duplicate", "empty", "controls_outside"])
+def test_invalid_pilot_selection_is_rejected_before_freeze(tmp_path, protocol, rows, problem):
+    ids = [row["instance_id"] for row in rows[:3]]
+    protocol["controls"] = ids[:1]
+    if problem == "unknown":
+        ids[-1] = "not__in-manifest-1"
+    elif problem == "duplicate":
+        ids[-1] = ids[0]
+    elif problem == "empty":
+        ids = []
+    else:
+        protocol["controls"] = [rows[4]["instance_id"]]
+    protocol["selection"] = {"instance_ids": ids}
+    with pytest.raises(ValueError):
+        freeze(rows, protocol, "c" * 40, tmp_path / "bad-pilot", ROOT)
+    assert not (tmp_path / "bad-pilot").exists()
+
+
+def test_pilot_has_only_one_three_issue_chunk(tmp_path, protocol, rows):
+    ids = [row["instance_id"] for row in rows[:3]]
+    protocol.update(selection={"instance_ids": ids}, controls=ids)
+    protocol["storage"]["chunk_size"] = 3
+    plan = freeze(rows, protocol, "c" * 40, tmp_path / "pilot", ROOT)
+    spec = importlib.util.spec_from_file_location("pilot_batch_cli", ROOT / "scripts/eval_batch.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    assert module.chunk(plan, 0) == ids
+    with pytest.raises(ValueError, match="0..0"):
+        module.chunk(plan, 1)
+
+
+def test_wrapper_json_transport_preserves_target_experiment_flag(experiment, tmp_path):
+    _, root = experiment
+    fake = tmp_path / "fake-helper"
+    fake.mkdir()
+    (fake / "datasets.py").write_text("def load_dataset(*args, **kwargs): raise AssertionError('not used')\n")
+    entry = fake / "target.py"
+    entry.write_text("import argparse\np=argparse.ArgumentParser()\n"
+                     "p.add_argument('mode')\np.add_argument('--experiment', required=True)\n"
+                     "p.add_argument('--instance-id', required=True)\na=p.parse_args()\n"
+                     "assert a.mode == 'grade' and a.experiment == 'target-value'\n"
+                     "assert a.instance_id == 'org__repo-1'\nprint('PASS')\n")
+    result = subprocess.run([sys.executable, str(ROOT / "scripts/aws_eval/run_pinned_entry.py"),
+                "--experiment", str(root), "--entry", str(entry), "--argv-json",
+                json.dumps(["grade", "--experiment", "target-value", "--instance-id", "org__repo-1"])],
+                cwd=fake, env={**os.environ, "PYTHONPATH": str(fake)}, text=True, capture_output=True)
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.strip() == "PASS"

@@ -12,6 +12,23 @@ import math
 ARMS = ("B0", "B1")
 
 
+def selected_tasks(plan: dict) -> list[dict]:
+    """Keep the full dataset lock while bounding a pilot to its declared issues."""
+    selection = plan["protocol"].get("selection")
+    if selection is None:
+        return plan["tasks"]
+    ids = selection.get("instance_ids") if isinstance(selection, dict) else None
+    if (not isinstance(ids, list) or not ids or not all(isinstance(iid, str) for iid in ids)
+            or len(set(ids)) != len(ids)):
+        raise ValueError("Selection must contain unique, nonempty instance_ids")
+    tasks = {task["instance_id"]: task for task in plan["tasks"]}
+    if set(ids) - tasks.keys():
+        raise ValueError("Selected issues are outside the frozen dataset")
+    if set(plan["protocol"].get("controls", [])) - set(ids):
+        raise ValueError("Pilot control tasks must belong to the selected issues")
+    return [tasks[iid] for iid in ids]
+
+
 def digest(value) -> str:
     return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":"),
                                      ensure_ascii=False).encode()).hexdigest()
@@ -79,10 +96,15 @@ def readiness(protocol: dict) -> list[str]:
         errors.append("declare positive/negative control tasks")
     if serving.get("temperature") != 0 or serving.get("context_tokens") != 32768:
         errors.append("expected greedy decoding and 32768-token context")
-    if protocol.get("max_turns") != 100:
-        errors.append("expected 100-turn bound")
+    if type(protocol.get("max_turns")) is not int or protocol["max_turns"] <= 0:
+        errors.append("max_turns must be a positive integer")
     if protocol.get("adapter") != "openhands-fork-v3":
         errors.append("unsupported execution adapter")
+    mode = protocol.get("grading", {}).get("mode", "build")
+    if mode not in ("build", "prebuilt"):
+        errors.append("unsupported grading mode")
+    if mode == "prebuilt" and protocol.get("test_repairs"):
+        errors.append("prebuilt mode requires unmodified source images; remove legacy test_repairs")
     # The implemented adapter has been source-audited only for this revision.
     if protocol.get("scaffold", {}).get("commit") != "e644a2ca45c3623b27a7e6c169e3d479f0a87fbc":
         errors.append("a different scaffold needs its own validated execution adapter")
@@ -130,6 +152,7 @@ def freeze(rows: list[dict], protocol: dict, dataset_revision: str,
             "dataset": {"name": "princeton-nlp/SWE-bench_Verified", "split": "test",
                         "revision": dataset_revision, "count": 500},
             "tasks": tasks, "source_files": sources}
+    selected_tasks(plan)
     plan["experiment_id"] = digest(plan)
     # Never replace an existing experiment, even if its contents match.
     destination.mkdir(parents=True, exist_ok=False)
