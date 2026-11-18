@@ -1,0 +1,57 @@
+2026-11-17 03:41:52,243 - INFO - Reuse verified immutable prebuilt image; image building disabled
+2026-11-17 03:41:52,243 - INFO - Creating container for django__django-14559...
+2026-11-17 03:41:52,314 - INFO - Container for django__django-14559 created: 042dd3e96f4dedf686126301d812350f93444f278f17dfd5d1ded74543f82628
+2026-11-17 03:41:52,443 - INFO - Container for django__django-14559 started: 042dd3e96f4dedf686126301d812350f93444f278f17dfd5d1ded74543f82628
+2026-11-17 03:41:52,443 - INFO - Intermediate patch for django__django-14559 written to logs/run_evaluation/batch-af857fefdaa5411b98a35af215b56c10/batch-80ee337e90f8-B1-django__django-14559/django__django-14559/patch.diff, now applying to container...
+2026-11-17 03:41:52,606 - INFO - Failed to apply patch to container, trying again...
+2026-11-17 03:41:52,648 - INFO - >>>>> Applied Patch:
+patching file django/db/models/query.py
+patching file test_bulk_update.py
+
+2026-11-17 03:41:57,097 - INFO - Git diff before:
+diff --git a/django/db/models/query.py b/django/db/models/query.py
+index 387deca527..25ccf06b27 100644
+--- a/django/db/models/query.py
++++ b/django/db/models/query.py
+@@ -563,9 +563,12 @@ class QuerySet:
+                     case_statement = Cast(case_statement, output_field=field)
+                 update_kwargs[field.attname] = case_statement
+             updates.append(([obj.pk for obj in batch_objs], update_kwargs))
++        updated_count = 0
+         with transaction.atomic(using=self.db, savepoint=False):
+             for pks, update_kwargs in updates:
+-                self.filter(pk__in=pks).update(**update_kwargs)
++                count = self.filter(pk__in=pks).update(**update_kwargs)
++                updated_count += count
++        return updated_count
+     bulk_update.alters_data = True
+ 
+     def get_or_create(self, defaults=None, **kwargs):
+2026-11-17 03:41:57,097 - INFO - Eval script for django__django-14559 written to logs/run_evaluation/batch-af857fefdaa5411b98a35af215b56c10/batch-80ee337e90f8-B1-django__django-14559/django__django-14559/eval.sh; copying to container...
+2026-11-17 03:42:04,833 - INFO - Test runtime: 7.61 seconds
+2026-11-17 03:42:04,833 - INFO - Test output for django__django-14559 written to logs/run_evaluation/batch-af857fefdaa5411b98a35af215b56c10/batch-80ee337e90f8-B1-django__django-14559/django__django-14559/test_output.txt
+2026-11-17 03:42:04,887 - INFO - Git diff after:
+diff --git a/django/db/models/query.py b/django/db/models/query.py
+index 387deca527..25ccf06b27 100644
+--- a/django/db/models/query.py
++++ b/django/db/models/query.py
+@@ -563,9 +563,12 @@ class QuerySet:
+                     case_statement = Cast(case_statement, output_field=field)
+                 update_kwargs[field.attname] = case_statement
+             updates.append(([obj.pk for obj in batch_objs], update_kwargs))
++        updated_count = 0
+         with transaction.atomic(using=self.db, savepoint=False):
+             for pks, update_kwargs in updates:
+-                self.filter(pk__in=pks).update(**update_kwargs)
++                count = self.filter(pk__in=pks).update(**update_kwargs)
++                updated_count += count
++        return updated_count
+     bulk_update.alters_data = True
+ 
+     def get_or_create(self, defaults=None, **kwargs):
+2026-11-17 03:42:04,887 - INFO - Grading answer for django__django-14559...
+2026-11-17 03:42:04,890 - INFO - report: {'django__django-14559': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': False, 'tests_status': {'FAIL_TO_PASS': {'success': ['test_large_batch (queries.test_bulk_update.BulkUpdateTests)', 'test_updated_rows_when_passing_duplicates (queries.test_bulk_update.BulkUpdateTests)'], 'failure': ['test_empty_objects (queries.test_bulk_update.BulkUpdateTests)']}, 'PASS_TO_PASS': {'success': ['test_batch_size (queries.test_bulk_update.BulkUpdateNoteTests)', 'test_foreign_keys_do_not_lookup (queries.test_bulk_update.BulkUpdateNoteTests)', 'test_functions (queries.test_bulk_update.BulkUpdateNoteTests)', 'test_multiple_fields (queries.test_bulk_update.BulkUpdateNoteTests)', 'test_set_field_to_null (queries.test_bulk_update.BulkUpdateNoteTests)', 'test_set_mixed_fields_to_null (queries.test_bulk_update.BulkUpdateNoteTests)', 'test_simple (queries.test_bulk_update.BulkUpdateNoteTests)', 'test_unsaved_models (queries.test_bulk_update.BulkUpdateNoteTests)', 'test_booleanfield (queries.test_bulk_update.BulkUpdateTests)', 'test_custom_db_columns (queries.test_bulk_update.BulkUpdateTests)', 'test_custom_pk (queries.test_bulk_update.BulkUpdateTests)', 'test_datetime_field (queries.test_bulk_update.BulkUpdateTests)', 'test_falsey_pk_value (queries.test_bulk_update.BulkUpdateTests)', 'test_field_references (queries.test_bulk_update.BulkUpdateTests)', 'test_inherited_fields (queries.test_bulk_update.BulkUpdateTests)', 'test_invalid_batch_size (queries.test_bulk_update.BulkUpdateTests)', 'test_ipaddressfield (queries.test_bulk_update.BulkUpdateTests)', 'test_json_field (queries.test_bulk_update.BulkUpdateTests)', 'test_no_fields (queries.test_bulk_update.BulkUpdateTests)', 'test_nonexistent_field (queries.test_bulk_update.BulkUpdateTests)', 'test_only_concrete_fields_allowed (queries.test_bulk_update.BulkUpdateTests)', 'test_update_custom_primary_key (queries.test_bulk_update.BulkUpdateTests)', 'test_update_primary_key (queries.test_bulk_update.BulkUpdateTests)'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for django__django-14559: resolved: False
+2026-11-17 03:42:04,891 - INFO - Attempting to stop container sweb.eval.django__django-14559.batch-af857fefdaa5411b98a35af215b56c10...
+2026-11-17 03:42:20,026 - INFO - Attempting to remove container sweb.eval.django__django-14559.batch-af857fefdaa5411b98a35af215b56c10...
+2026-11-17 03:42:20,072 - INFO - Container sweb.eval.django__django-14559.batch-af857fefdaa5411b98a35af215b56c10 removed.

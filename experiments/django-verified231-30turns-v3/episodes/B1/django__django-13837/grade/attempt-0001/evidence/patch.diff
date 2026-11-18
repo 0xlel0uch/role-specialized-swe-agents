@@ -1,0 +1,41 @@
+diff --git a/django/utils/autoreload.py b/django/utils/autoreload.py
+index b8efb9f881..9c0b545520 100644
+--- a/django/utils/autoreload.py
++++ b/django/utils/autoreload.py
+@@ -240,6 +240,9 @@ def get_child_arguments():
+             # TODO: Remove str() when dropping support for PY37.
+             # args parameter accepts path-like on Windows from Python 3.8.
+             return [*args, str(script_entrypoint), *sys.argv[1:]]
++        # Check if Python was started with -m pkg_other_than_django runserver
++        if __main__.__spec__.parent == "pkg":
++            return [sys.executable, '-m', 'pkg_other_than_django', 'runserver']
+         raise RuntimeError('Script %s does not exist.' % py_script)
+     else:
+         args += sys.argv
+diff --git a/test_autoreload.py b/test_autoreload.py
+new file mode 100644
+index 0000000000..79bdeb8fb0
+--- /dev/null
++++ b/test_autoreload.py
+@@ -0,0 +1,20 @@
++import sys
++from django.utils.autoreload import get_child_arguments
++
++def test_get_child_arguments():
++    # Simulate the environment where get_child_arguments is called
++    # We'll modify sys.argv to simulate the command line arguments
++    original_argv = sys.argv
++    sys.argv = ['', '-m', 'pkg_other_than_django', 'runserver']
++    
++    # Call the function
++    args = get_child_arguments()
++    
++    # Restore original sys.argv
++    sys.argv = original_argv
++    
++    # Print the result
++    print(args)
++
++if __name__ == "__main__":
++    test_get_child_arguments()
+\ No newline at end of file

@@ -1,0 +1,27 @@
+diff --git a/django/utils/html.py b/django/utils/html.py
+index 3bc02b8dd3..42d5d72df1 100644
+--- a/django/utils/html.py
++++ b/django/utils/html.py
+@@ -280,7 +280,10 @@ def urlize(text, trim_url_limit=None, nofollow=False, autoescape=False):
+             # Trim trailing punctuation (after trimming wrapping punctuation,
+             # as encoded entities contain ';'). Unescape entities to avoid
+             # breaking them by removing ';'.
+-            middle_unescaped = html.unescape(middle)
++            # Handle HTML-escaped strings by unescaping the entire middle section
++                # This ensures that any HTML entities within the middle are properly unescaped
++                middle_unescaped = html.unescape(middle)
++                # Keep the lead and trail as they are
+             stripped = middle_unescaped.rstrip(TRAILING_PUNCTUATION_CHARS)
+             if middle_unescaped != stripped:
+                 trail = middle[len(stripped):] + trail
+@@ -335,7 +338,9 @@ def urlize(text, trim_url_limit=None, nofollow=False, autoescape=False):
+                 if autoescape and not safe_input:
+                     lead, trail = escape(lead), escape(trail)
+                     trimmed = escape(trimmed)
+-                middle = '<a href="%s"%s>%s</a>' % (escape(url), nofollow_attr, trimmed)
++                # Handle HTML-escaped strings by escaping the URL before creating the link
++                escaped_url = escape(url)
++                middle = '<a href="%s"%s>%s</a>' % (escaped_url, nofollow_attr, trimmed)
+                 words[i] = mark_safe('%s%s%s' % (lead, middle, trail))
+             else:
+                 if safe_input:

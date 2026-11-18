@@ -1,0 +1,47 @@
+diff --git a/reproduce_error.py b/reproduce_error.py
+new file mode 100644
+index 0000000000..84d42d5df1
+--- /dev/null
++++ b/reproduce_error.py
+@@ -0,0 +1,30 @@
++from django.http import HttpResponsePermanentRedirect
++from django.urls import path
++
++def catch_all_view(request):
++    query_string = request.META['QUERY_STRING']
++if query_string:
++    query_string = '&' + query_string
++query_string = request.META['QUERY_STRING']
++if query_string:
++    query_string = '&' + query_string
++query_string = request.META['QUERY_STRING']
++if query_string:
++    query_string = '&' + query_string
++query_string = request.META['QUERY_STRING']
++if query_string:
++    query_string = '&' + query_string
++query_string = request.META['QUERY_STRING']
++if query_string:
++    query_string = '&' + query_string
++query_string = request.META['QUERY_STRING']
++if query_string:
++    query_string = '&' + query_string
++query_string = request.META['QUERY_STRING']
++if query_string:
++    query_string = '&' + query_string
++return HttpResponsePermanentRedirect("%s%s" % (request.path, query_string))
++
++urlpatterns = [
++    path('admin/auth/foo/', catch_all_view, name='catch_all_view'),
++]
+\ No newline at end of file
+diff --git a/server.log b/server.log
+new file mode 100644
+index 0000000000..7aa8be94d8
+--- /dev/null
++++ b/server.log
+@@ -0,0 +1,4 @@
++  File "/workspace/django__django__5.0/reproduce_error.py", line 23
++    return HttpResponsePermanentRedirect("%s%s" % (request.path, query_string))
++    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++SyntaxError: 'return' outside function

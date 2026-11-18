@@ -1,0 +1,25 @@
+diff --git a/django/db/models/constraints.py b/django/db/models/constraints.py
+index 075ecee1be..23aab169e4 100644
+--- a/django/db/models/constraints.py
++++ b/django/db/models/constraints.py
+@@ -9,8 +9,11 @@ from django.db.models.indexes import IndexExpression
+ from django.db.models.lookups import Exact
+ from django.db.models.query_utils import Q
+ from django.db.models.sql.query import Query
++from django.db import connections
+ from django.db.utils import DEFAULT_DB_ALIAS
+ from django.utils.deprecation import RemovedInDjango60Warning
++from django.db.utils import DEFAULT_DB_ALIAS
++from django.db.utils import DEFAULT_DB_ALIAS
+ from django.utils.translation import gettext_lazy as _
+ 
+ __all__ = ["BaseConstraint", "CheckConstraint", "Deferrable", "UniqueConstraint"]
+@@ -59,7 +62,7 @@ class BaseConstraint:
+     def remove_sql(self, model, schema_editor):
+         raise NotImplementedError("This method must be implemented by a subclass.")
+ 
+-    def validate(self, model, instance, exclude=None, using=DEFAULT_DB_ALIAS):
++    def validate(self, model, instance, exclude=None, using=DEFAULT_DB_ALIAS, violation_error_message=None):
+         raise NotImplementedError("This method must be implemented by a subclass.")
+ 
+     def get_violation_error_message(self):

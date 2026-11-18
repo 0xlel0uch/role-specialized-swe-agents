@@ -1,0 +1,46 @@
+diff --git a/reproduce_error.py b/reproduce_error.py
+new file mode 100644
+index 0000000000..6e39f2d031
+--- /dev/null
++++ b/reproduce_error.py
+@@ -0,0 +1,21 @@
++from django import template
++
++register = template.Library()
++
++@register.simple_tag
++def get_year_in_school():
++    return 'FRESHMAN'
++
++{% if get_year_in_school == 'FRESHMAN' %}
++    This is a freshman.
++{% endif %}
++
++register = template.Library()
++
++@register.simple_tag
++def get_year_in_school():
++    return 'FRESHMAN'
++
++{% if get_year_in_school == 'FRESHMAN' %}
++    This is a freshman.
++{% endif %}
+\ No newline at end of file
+diff --git a/views.py b/views.py
+new file mode 100644
+index 0000000000..9d2969d780
+--- /dev/null
++++ b/views.py
+@@ -0,0 +1,11 @@
++from django.shortcuts import render
++from django import template
++
++register = template.Library()
++
++@register.simple_tag
++def get_year_in_school():
++    return 'FRESHMAN'
++
++def index(request):
++    return render(request, 'index.html', {'year_in_school': get_year_in_school()})
+\ No newline at end of file

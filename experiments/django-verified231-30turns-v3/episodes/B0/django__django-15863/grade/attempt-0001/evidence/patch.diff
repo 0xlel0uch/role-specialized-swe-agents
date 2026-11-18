@@ -1,0 +1,21 @@
+diff --git a/reproduce_error.py b/reproduce_error.py
+new file mode 100644
+index 0000000000..1ca7f2535c
+--- /dev/null
++++ b/reproduce_error.py
+@@ -0,0 +1,14 @@
++from decimal import Decimal
++from django import setup
++from django.conf import settings
++from django.template import Template, Context
++TEMPLATES = [
++    {
++        'BACKEND': 'django.template.backends.django.DjangoTemplates',
++    },
++]
++settings.configure(TEMPLATES=TEMPLATES)
++setup()
++t = Template('{{ value|floatformat:20 }}')
++c = Context({'value': Decimal('42.12345678901234567890')})
++print(t.render(c)) #>>> 42.12345678901234400000
+\ No newline at end of file

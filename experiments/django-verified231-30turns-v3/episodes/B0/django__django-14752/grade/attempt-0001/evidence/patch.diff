@@ -1,0 +1,38 @@
+diff --git a/reproduce_error.py b/reproduce_error.py
+new file mode 100644
+index 0000000000..8e0cf38c01
+--- /dev/null
++++ b/reproduce_error.py
+@@ -0,0 +1,31 @@
++from django.contrib.admin.views.autocomplete import AutocompleteJsonView
++from django.http import JsonResponse
++
++class CustomAutocompleteJsonView(AutocompleteJsonView):
++    def get(self, request, *args, **kwargs):
++        self.term, self.model_admin, self.source_field, to_field_name = self.process_request(request)
++        if not self.has_perm(request):
++            raise PermissionDenied
++        self.object_list = self.get_queryset()
++        context = self.get_context_data()
++        return JsonResponse({
++            'results': [
++                {'id': str(getattr(obj, to_field_name)), 'text': str(obj)}
++                for obj in context['object_list']
++            ],
++            'pagination': {'more': context['page_obj'].has_next()},
++        })
++
++# Example usage
++if __name__ == '__main__':
++    request = HttpRequest(GET={'term': 'test', 'app_label': 'myapp', 'model_name': 'mymodel', 'field_name': 'myfield'})
++        'GET': {
++            'term': 'test',
++            'app_label': 'myapp',
++            'model_name': 'mymodel',
++            'field_name': 'myfield'
++        }
++    }
++    view = CustomAutocompleteJsonView()
++    response = view.get(request)
++    print(response.content)
+\ No newline at end of file

@@ -1,0 +1,63 @@
+diff --git a/reproduce_error.py b/reproduce_error.py
+new file mode 100644
+index 0000000000..8df6c76c66
+--- /dev/null
++++ b/reproduce_error.py
+@@ -0,0 +1,56 @@
++import os
++import sys
++from django.db import models
++from django.db import migrations
++
++# Set up a dummy Django project
++os.environ['DJANGO_SETTINGS_MODULE'] = 'dummy_settings'
++sys.path.append('/workspace/django__django__4.1')
++
++# Define a dummy model
++class DummyModel(models.Model):
++    name = models.CharField(max_length=100)
++
++# Create a dummy migration
++class Migration(migrations.Migration):
++    dependencies = []
++    operations = [
++        migrations.AlterField(
++            model_name='dummymodel',
++            name='name',
++            field=models.CharField(choices=[('a', 'A'), ('b', 'B')], max_length=100),
++        ),
++    ]
++
++# Run the migration
++if __name__ == '__main__':
++    # Create a dummy settings module
++    with open('/workspace/django__django__4.1/dummy_settings.py', 'w') as f:
++        f.write("DATABASES = {'default': {'ENGINE': 'django.db.backends.sqlite3', 'NAME': ':memory:'}}\n")
++
++    # Create a dummy __init__.py file
++    with open('/workspace/django__django__4.1/django/__init__.py', 'w') as f:
++        f.write("default_app_config = 'dummy_app.DummyAppConfig'\n")
++
++    # Create a dummy app config
++    with open('/workspace/django__django__4.1/dummy_app/apps.py', 'w') as f:
++        f.write("from django.apps import AppConfig\n\n")
++        f.write("class DummyAppConfig(AppConfig):\n")
++        f.write("    name = 'dummy_app'\n")
++
++    # Create the migration file
++    with open('/workspace/django__django__4.1/migrations/0001_initial.py', 'w') as f:
++        f.write("from django.db import migrations\n\n")
++        f.write("class Migration(migrations.Migration):\n")
++        f.write("    dependencies = []\n")
++        f.write("    operations = [\n")
++        f.write("        migrations.AlterField(\n")
++        f.write("            model_name='dummymodel',\n")
++        f.write("            name='name',\n")
++        f.write("            field=models.CharField(choices=[('a', 'A'), ('b', 'B')], max_length=100),\n")
++        f.write("        ),\n")
++        f.write("    ]\n")
++
++    # Run the migration
++    from django.core import management
++    management.call_command('migrate')
+\ No newline at end of file

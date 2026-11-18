@@ -1,0 +1,46 @@
+2026-11-15 21:59:38,085 - INFO - Reuse verified immutable prebuilt image; image building disabled
+2026-11-15 21:59:38,085 - INFO - Creating container for django__django-11239...
+2026-11-15 21:59:38,153 - INFO - Container for django__django-11239 created: c31a9ab212839f5c8eeb3808fad38f3a7302603ed32c9e9e28dd9351f594e5f0
+2026-11-15 21:59:38,281 - INFO - Container for django__django-11239 started: c31a9ab212839f5c8eeb3808fad38f3a7302603ed32c9e9e28dd9351f594e5f0
+2026-11-15 21:59:38,281 - INFO - Intermediate patch for django__django-11239 written to logs/run_evaluation/batch-936806f0e1dd4149a0a2ab84d14cba0e/batch-80ee337e90f8-B0-django__django-11239/django__django-11239/patch.diff, now applying to container...
+2026-11-15 21:59:38,449 - INFO - Failed to apply patch to container, trying again...
+2026-11-15 21:59:38,491 - INFO - >>>>> Applied Patch:
+patching file django/db/backends/postgresql/client.py
+
+2026-11-15 21:59:42,503 - INFO - Git diff before:
+diff --git a/django/db/backends/postgresql/client.py b/django/db/backends/postgresql/client.py
+index cf4df76882..5293ee1617 100644
+--- a/django/db/backends/postgresql/client.py
++++ b/django/db/backends/postgresql/client.py
+@@ -24,7 +24,7 @@ class DatabaseClient(BaseDatabaseClient):
+             args += ['-h', host]
+         if port:
+             args += ['-p', str(port)]
+-        args += [dbname]
++        args += [dbname, '--sslmode', 'verify-full', '--sslrootcert', os.environ.get('POSTGRES_SSL_CA', 'ca.crt'), '--sslcert', os.environ.get('POSTGRES_SSL_CERT', 'client_cert.crt'), '--sslkey', os.environ.get('POSTGRES_SSL_KEY', 'client_key.key')]
+ 
+         sigint_handler = signal.getsignal(signal.SIGINT)
+         subprocess_env = os.environ.copy()
+2026-11-15 21:59:42,503 - INFO - Eval script for django__django-11239 written to logs/run_evaluation/batch-936806f0e1dd4149a0a2ab84d14cba0e/batch-80ee337e90f8-B0-django__django-11239/django__django-11239/eval.sh; copying to container...
+2026-11-15 21:59:47,891 - INFO - Test runtime: 5.27 seconds
+2026-11-15 21:59:47,891 - INFO - Test output for django__django-11239 written to logs/run_evaluation/batch-936806f0e1dd4149a0a2ab84d14cba0e/batch-80ee337e90f8-B0-django__django-11239/django__django-11239/test_output.txt
+2026-11-15 21:59:47,943 - INFO - Git diff after:
+diff --git a/django/db/backends/postgresql/client.py b/django/db/backends/postgresql/client.py
+index cf4df76882..5293ee1617 100644
+--- a/django/db/backends/postgresql/client.py
++++ b/django/db/backends/postgresql/client.py
+@@ -24,7 +24,7 @@ class DatabaseClient(BaseDatabaseClient):
+             args += ['-h', host]
+         if port:
+             args += ['-p', str(port)]
+-        args += [dbname]
++        args += [dbname, '--sslmode', 'verify-full', '--sslrootcert', os.environ.get('POSTGRES_SSL_CA', 'ca.crt'), '--sslcert', os.environ.get('POSTGRES_SSL_CERT', 'client_cert.crt'), '--sslkey', os.environ.get('POSTGRES_SSL_KEY', 'client_key.key')]
+ 
+         sigint_handler = signal.getsignal(signal.SIGINT)
+         subprocess_env = os.environ.copy()
+2026-11-15 21:59:47,943 - INFO - Grading answer for django__django-11239...
+2026-11-15 21:59:47,946 - INFO - report: {'django__django-11239': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': False, 'tests_status': {'FAIL_TO_PASS': {'success': [], 'failure': ['test_ssl_certificate (dbshell.test_postgresql.PostgreSqlDbshellCommandTestCase)']}, 'PASS_TO_PASS': {'success': ['SIGINT is ignored in Python and passed to psql to abort quries.'], 'failure': ['test_accent (dbshell.test_postgresql.PostgreSqlDbshellCommandTestCase)', 'test_basic (dbshell.test_postgresql.PostgreSqlDbshellCommandTestCase)', 'test_column (dbshell.test_postgresql.PostgreSqlDbshellCommandTestCase)', 'test_nopass (dbshell.test_postgresql.PostgreSqlDbshellCommandTestCase)']}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for django__django-11239: resolved: False
+2026-11-15 21:59:47,946 - INFO - Attempting to stop container sweb.eval.django__django-11239.batch-936806f0e1dd4149a0a2ab84d14cba0e...
+2026-11-15 22:00:03,116 - INFO - Attempting to remove container sweb.eval.django__django-11239.batch-936806f0e1dd4149a0a2ab84d14cba0e...
+2026-11-15 22:00:03,157 - INFO - Container sweb.eval.django__django-11239.batch-936806f0e1dd4149a0a2ab84d14cba0e removed.

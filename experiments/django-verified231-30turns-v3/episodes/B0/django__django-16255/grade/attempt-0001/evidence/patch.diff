@@ -1,0 +1,42 @@
+diff --git a/django/contrib/sitemaps/__init__.py b/django/contrib/sitemaps/__init__.py
+index 27756d9d96..024555e4fb 100644
+--- a/django/contrib/sitemaps/__init__.py
++++ b/django/contrib/sitemaps/__init__.py
+@@ -167,7 +167,14 @@ class Sitemap:
+             return None
+         if callable(self.lastmod):
+             try:
+-                return max([self.lastmod(item) for item in self.items()])
++                if not hasattr(self, "lastmod"): return None
++if callable(self.lastmod):
++    try:
++        return max([self.lastmod(item) for item in self.items()])
++    except (TypeError, ValueError):
++        return None
++else:
++    return self.lastmod
+             except TypeError:
+                 return None
+         else:
+diff --git a/reproduce_error.py b/reproduce_error.py
+new file mode 100644
+index 0000000000..f5d1b62a36
+--- /dev/null
++++ b/reproduce_error.py
+@@ -0,0 +1,15 @@
++from django.contrib.sitemaps import Sitemap
++
++class MySitemap(Sitemap):
++    def items(self):
++        return []
++
++    def lastmod(self, obj):
++        return "2023-01-01"
++
++def main():
++    sitemap = MySitemap()
++    print(sitemap.get_latest_lastmod())
++
++if __name__ == "__main__":
++    main()
+\ No newline at end of file

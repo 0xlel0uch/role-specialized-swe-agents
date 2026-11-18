@@ -1,0 +1,60 @@
+2026-11-16 06:13:01,225 - INFO - Reuse verified immutable prebuilt image; image building disabled
+2026-11-16 06:13:01,225 - INFO - Creating container for django__django-12193...
+2026-11-16 06:13:01,298 - INFO - Container for django__django-12193 created: 2c8858596d4b4278509a8367d036759860d82c233588659bb0a89e4f79f3f21d
+2026-11-16 06:13:01,426 - INFO - Container for django__django-12193 started: 2c8858596d4b4278509a8367d036759860d82c233588659bb0a89e4f79f3f21d
+2026-11-16 06:13:01,427 - INFO - Intermediate patch for django__django-12193 written to logs/run_evaluation/batch-c61138bc2e4949fda1f20678ac4f0662/batch-80ee337e90f8-B1-django__django-12193/django__django-12193/patch.diff, now applying to container...
+2026-11-16 06:13:01,598 - INFO - Failed to apply patch to container, trying again...
+2026-11-16 06:13:01,640 - INFO - >>>>> Applied Patch:
+patching file django/contrib/postgres/forms/array.py
+
+2026-11-16 06:13:05,907 - INFO - Git diff before:
+diff --git a/django/contrib/postgres/forms/array.py b/django/contrib/postgres/forms/array.py
+index 2e19cd574a..22cd3d997d 100644
+--- a/django/contrib/postgres/forms/array.py
++++ b/django/contrib/postgres/forms/array.py
+@@ -146,9 +146,12 @@ class SplitArrayWidget(forms.Widget):
+                 widget_value = None
+             if id_:
+                 final_attrs = {**final_attrs, 'id': '%s_%s' % (id_, i)}
+-            context['widget']['subwidgets'].append(
+-                self.widget.get_context(name + '_%s' % i, widget_value, final_attrs)['widget']
+-            )
++            subwidget_context = self.widget.get_context(name + '_%s' % i, widget_value, final_attrs)
++            if isinstance(self.widget, CheckboxInput):
++                # Only set checked for CheckboxInput if the value is True
++                if subwidget_context['widget']['value'] is True:
++                    subwidget_context['widget']['attrs']['checked'] = True
++            context['widget']['subwidgets'].append(subwidget_context['widget'])
+         return context
+ 
+     @property
+2026-11-16 06:13:05,907 - INFO - Eval script for django__django-12193 written to logs/run_evaluation/batch-c61138bc2e4949fda1f20678ac4f0662/batch-80ee337e90f8-B1-django__django-12193/django__django-12193/eval.sh; copying to container...
+2026-11-16 06:13:12,882 - INFO - Test runtime: 6.85 seconds
+2026-11-16 06:13:12,882 - INFO - Test output for django__django-12193 written to logs/run_evaluation/batch-c61138bc2e4949fda1f20678ac4f0662/batch-80ee337e90f8-B1-django__django-12193/django__django-12193/test_output.txt
+2026-11-16 06:13:12,935 - INFO - Git diff after:
+diff --git a/django/contrib/postgres/forms/array.py b/django/contrib/postgres/forms/array.py
+index 2e19cd574a..22cd3d997d 100644
+--- a/django/contrib/postgres/forms/array.py
++++ b/django/contrib/postgres/forms/array.py
+@@ -146,9 +146,12 @@ class SplitArrayWidget(forms.Widget):
+                 widget_value = None
+             if id_:
+                 final_attrs = {**final_attrs, 'id': '%s_%s' % (id_, i)}
+-            context['widget']['subwidgets'].append(
+-                self.widget.get_context(name + '_%s' % i, widget_value, final_attrs)['widget']
+-            )
++            subwidget_context = self.widget.get_context(name + '_%s' % i, widget_value, final_attrs)
++            if isinstance(self.widget, CheckboxInput):
++                # Only set checked for CheckboxInput if the value is True
++                if subwidget_context['widget']['value'] is True:
++                    subwidget_context['widget']['attrs']['checked'] = True
++            context['widget']['subwidgets'].append(subwidget_context['widget'])
+         return context
+ 
+     @property
+2026-11-16 06:13:12,936 - INFO - Grading answer for django__django-12193...
+2026-11-16 06:13:12,939 - INFO - report: {'django__django-12193': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': False, 'tests_status': {'FAIL_TO_PASS': {'success': [], 'failure': ['test_get_context_does_not_mutate_attrs (forms_tests.widget_tests.test_checkboxinput.CheckboxInputTest)']}, 'PASS_TO_PASS': {'success': ['test_render_check_exception (forms_tests.widget_tests.test_checkboxinput.CheckboxInputTest)', 'test_render_check_test (forms_tests.widget_tests.test_checkboxinput.CheckboxInputTest)', 'test_render_empty (forms_tests.widget_tests.test_checkboxinput.CheckboxInputTest)', 'test_render_false (forms_tests.widget_tests.test_checkboxinput.CheckboxInputTest)', 'test_render_int (forms_tests.widget_tests.test_checkboxinput.CheckboxInputTest)', 'test_render_none (forms_tests.widget_tests.test_checkboxinput.CheckboxInputTest)', 'test_render_true (forms_tests.widget_tests.test_checkboxinput.CheckboxInputTest)', 'test_render_value (forms_tests.widget_tests.test_checkboxinput.CheckboxInputTest)', 'test_value_from_datadict (forms_tests.widget_tests.test_checkboxinput.CheckboxInputTest)', 'test_value_from_datadict_string_int (forms_tests.widget_tests.test_checkboxinput.CheckboxInputTest)', 'test_value_omitted_from_data (forms_tests.widget_tests.test_checkboxinput.CheckboxInputTest)'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for django__django-12193: resolved: False
+2026-11-16 06:13:12,939 - INFO - Attempting to stop container sweb.eval.django__django-12193.batch-c61138bc2e4949fda1f20678ac4f0662...
+2026-11-16 06:13:28,140 - INFO - Attempting to remove container sweb.eval.django__django-12193.batch-c61138bc2e4949fda1f20678ac4f0662...
+2026-11-16 06:13:28,185 - INFO - Container sweb.eval.django__django-12193.batch-c61138bc2e4949fda1f20678ac4f0662 removed.

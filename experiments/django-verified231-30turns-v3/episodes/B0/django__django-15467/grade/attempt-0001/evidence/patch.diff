@@ -1,0 +1,16 @@
+diff --git a/django/contrib/admin/test_modeladmin.py b/django/contrib/admin/test_modeladmin.py
+new file mode 100644
+index 0000000000..390def8208
+--- /dev/null
++++ b/django/contrib/admin/test_modeladmin.py
+@@ -0,0 +1,9 @@
++from django.contrib import admin
++from django.contrib.admin.options import ModelAdmin
++
++class MyModelAdmin(ModelAdmin):
++    radio_fields = 'myfield',
++    def formfield_for_foreignkey(self, db_field, *args, **kwargs):
++        if db_field.name == 'myfield':
++            kwargs['empty_label'] = "I WANT TO SET MY OWN EMPTY LABEL"
++        return super().formfield_for_foreignkey(db_field, *args, **kwargs)
+\ No newline at end of file

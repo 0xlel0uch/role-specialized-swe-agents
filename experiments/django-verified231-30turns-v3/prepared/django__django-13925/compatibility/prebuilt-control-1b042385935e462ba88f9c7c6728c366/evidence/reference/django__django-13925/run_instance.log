@@ -1,0 +1,52 @@
+2026-11-16 21:24:25,761 - INFO - Reuse verified immutable prebuilt image; image building disabled
+2026-11-16 21:24:25,761 - INFO - Creating container for django__django-13925...
+2026-11-16 21:24:25,792 - INFO - Container for django__django-13925 created: 7c58738378584b3a846e23b729077d26d0fee3631ac390cbbafcfe33ccf0ed92
+2026-11-16 21:24:25,900 - INFO - Container for django__django-13925 started: 7c58738378584b3a846e23b729077d26d0fee3631ac390cbbafcfe33ccf0ed92
+2026-11-16 21:24:25,900 - INFO - Intermediate patch for django__django-13925 written to logs/run_evaluation/prebuilt-control-1b042385935e462ba88f9c7c6728c366/reference/django__django-13925/patch.diff, now applying to container...
+2026-11-16 21:24:26,075 - INFO - Failed to apply patch to container, trying again...
+2026-11-16 21:24:26,120 - INFO - >>>>> Applied Patch:
+patching file django/db/models/base.py
+
+2026-11-16 21:24:31,244 - INFO - Git diff before:
+diff --git a/django/db/models/base.py b/django/db/models/base.py
+index 4038859cfa..2428218696 100644
+--- a/django/db/models/base.py
++++ b/django/db/models/base.py
+@@ -1299,6 +1299,11 @@ class Model(metaclass=ModelBase):
+     def _check_default_pk(cls):
+         if (
+             cls._meta.pk.auto_created and
++            # Inherited PKs are checked in parents models.
++            not (
++                isinstance(cls._meta.pk, OneToOneField) and
++                cls._meta.pk.remote_field.parent_link
++            ) and
+             not settings.is_overridden('DEFAULT_AUTO_FIELD') and
+             not cls._meta.app_config._is_default_auto_field_overridden
+         ):
+2026-11-16 21:24:31,244 - INFO - Eval script for django__django-13925 written to logs/run_evaluation/prebuilt-control-1b042385935e462ba88f9c7c6728c366/reference/django__django-13925/eval.sh; copying to container...
+2026-11-16 21:24:36,176 - INFO - Test runtime: 4.81 seconds
+2026-11-16 21:24:36,177 - INFO - Test output for django__django-13925 written to logs/run_evaluation/prebuilt-control-1b042385935e462ba88f9c7c6728c366/reference/django__django-13925/test_output.txt
+2026-11-16 21:24:36,229 - INFO - Git diff after:
+diff --git a/django/db/models/base.py b/django/db/models/base.py
+index 4038859cfa..2428218696 100644
+--- a/django/db/models/base.py
++++ b/django/db/models/base.py
+@@ -1299,6 +1299,11 @@ class Model(metaclass=ModelBase):
+     def _check_default_pk(cls):
+         if (
+             cls._meta.pk.auto_created and
++            # Inherited PKs are checked in parents models.
++            not (
++                isinstance(cls._meta.pk, OneToOneField) and
++                cls._meta.pk.remote_field.parent_link
++            ) and
+             not settings.is_overridden('DEFAULT_AUTO_FIELD') and
+             not cls._meta.app_config._is_default_auto_field_overridden
+         ):
+2026-11-16 21:24:36,229 - INFO - Grading answer for django__django-13925...
+2026-11-16 21:24:36,232 - INFO - report: {'django__django-13925': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': True, 'tests_status': {'FAIL_TO_PASS': {'success': ['test_auto_created_inherited_pk (check_framework.test_model_checks.ModelDefaultAutoFieldTests)', 'test_explicit_inherited_pk (check_framework.test_model_checks.ModelDefaultAutoFieldTests)'], 'failure': []}, 'PASS_TO_PASS': {'success': ['test_app_default_auto_field (check_framework.test_model_checks.ModelDefaultAutoFieldTests)', 'test_auto_created_inherited_parent_link (check_framework.test_model_checks.ModelDefaultAutoFieldTests)', 'test_auto_created_pk (check_framework.test_model_checks.ModelDefaultAutoFieldTests)', 'test_default_auto_field_setting (check_framework.test_model_checks.ModelDefaultAutoFieldTests)', 'test_explicit_inherited_parent_link (check_framework.test_model_checks.ModelDefaultAutoFieldTests)', 'test_explicit_pk (check_framework.test_model_checks.ModelDefaultAutoFieldTests)', 'test_collision_abstract_model (check_framework.test_model_checks.IndexNameTests)', 'test_collision_across_apps (check_framework.test_model_checks.IndexNameTests)', 'test_collision_in_different_models (check_framework.test_model_checks.IndexNameTests)', 'test_collision_in_same_model (check_framework.test_model_checks.IndexNameTests)', 'test_no_collision_abstract_model_interpolation (check_framework.test_model_checks.IndexNameTests)', 'test_no_collision_across_apps_interpolation (check_framework.test_model_checks.IndexNameTests)', 'test_collision_abstract_model (check_framework.test_model_checks.ConstraintNameTests)', 'test_collision_across_apps (check_framework.test_model_checks.ConstraintNameTests)', 'test_collision_in_different_models (check_framework.test_model_checks.ConstraintNameTests)', 'test_collision_in_same_model (check_framework.test_model_checks.ConstraintNameTests)', 'test_no_collision_abstract_model_interpolation (check_framework.test_model_checks.ConstraintNameTests)', 'test_no_collision_across_apps_interpolation (check_framework.test_model_checks.ConstraintNameTests)', 'test_collision_across_apps (check_framework.test_model_checks.DuplicateDBTableTests)', 'test_collision_across_apps_database_routers_installed (check_framework.test_model_checks.DuplicateDBTableTests)', 'test_collision_in_same_app (check_framework.test_model_checks.DuplicateDBTableTests)', 'test_collision_in_same_app_database_routers_installed (check_framework.test_model_checks.DuplicateDBTableTests)', 'test_no_collision_for_proxy_models (check_framework.test_model_checks.DuplicateDBTableTests)', 'test_no_collision_for_unmanaged_models (check_framework.test_model_checks.DuplicateDBTableTests)'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for django__django-13925: resolved: True
+2026-11-16 21:24:36,232 - INFO - Attempting to stop container sweb.eval.django__django-13925.prebuilt-control-1b042385935e462ba88f9c7c6728c366...
+2026-11-16 21:24:51,394 - INFO - Attempting to remove container sweb.eval.django__django-13925.prebuilt-control-1b042385935e462ba88f9c7c6728c366...
+2026-11-16 21:24:51,428 - INFO - Container sweb.eval.django__django-13925.prebuilt-control-1b042385935e462ba88f9c7c6728c366 removed.

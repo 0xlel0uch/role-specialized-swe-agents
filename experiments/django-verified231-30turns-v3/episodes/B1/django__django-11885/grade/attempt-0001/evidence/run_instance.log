@@ -1,0 +1,130 @@
+2026-11-16 03:44:02,917 - INFO - Reuse verified immutable prebuilt image; image building disabled
+2026-11-16 03:44:02,917 - INFO - Creating container for django__django-11885...
+2026-11-16 03:44:02,986 - INFO - Container for django__django-11885 created: 27137fa8514e8ec82971ebcfe7cb9a71a73bdbc60e810915ee1b65e89a68f9ba
+2026-11-16 03:44:03,115 - INFO - Container for django__django-11885 started: 27137fa8514e8ec82971ebcfe7cb9a71a73bdbc60e810915ee1b65e89a68f9ba
+2026-11-16 03:44:03,115 - INFO - Intermediate patch for django__django-11885 written to logs/run_evaluation/batch-cef8c16c9f3a4057a29526cc05920efc/batch-80ee337e90f8-B1-django__django-11885/django__django-11885/patch.diff, now applying to container...
+2026-11-16 03:44:03,284 - INFO - Failed to apply patch to container, trying again...
+2026-11-16 03:44:03,326 - INFO - >>>>> Applied Patch:
+patching file django/db/models/deletion.py
+
+2026-11-16 03:44:07,364 - INFO - Git diff before:
+diff --git a/django/db/models/deletion.py b/django/db/models/deletion.py
+index ae82d26340..e918f2326d 100644
+--- a/django/db/models/deletion.py
++++ b/django/db/models/deletion.py
+@@ -147,16 +147,20 @@ class Collector:
+         # The use of from_field comes from the need to avoid cascade back to
+         # parent when parent delete is cascading to child.
+         opts = model._meta
++        # Check if all related fields can be deleted fast
++        can_delete_fast = all(
++            related.field.remote_field.on_delete is DO_NOTHING
++            for related in get_candidate_relations_to_delete(opts)
++        )
++        # Check if all fields are referenced or can be deferred
++        all_fields_referenced = all(
++            not hasattr(field, 'bulk_related_objects')
++            for field in opts.private_fields
++        )
+         return (
+             all(link == from_field for link in opts.concrete_model._meta.parents.values()) and
+-            # Foreign keys pointing to this model.
+-            all(
+-                related.field.remote_field.on_delete is DO_NOTHING
+-                for related in get_candidate_relations_to_delete(opts)
+-            ) and (
+-                # Something like generic foreign key.
+-                not any(hasattr(field, 'bulk_related_objects') for field in opts.private_fields)
+-            )
++            can_delete_fast and
++            all_fields_referenced
+         )
+ 
+     def get_del_batches(self, objs, field):
+@@ -310,9 +314,19 @@ class Collector:
+                     )
+ 
+             # fast deletes
++            # Combine fast deletions by table
++            from collections import defaultdict
++            table_deletes = defaultdict(list)
+             for qs in self.fast_deletes:
+-                count = qs._raw_delete(using=self.using)
+-                deleted_counter[qs.model._meta.label] += count
++                table_deletes[qs.model._meta.db_table].append(qs)
++            for table, qs_list in table_deletes.items():
++                # Combine deletions into a single query
++                combined_qs = qs_list[0].model.objects.filter(
++                    pk__in=[q.model._meta.pk for q in qs_list]
++                )
++                count = combined_qs._raw_delete(using=self.using)
++                for qs in qs_list:
++                    deleted_counter[qs.model._meta.label] += count
+ 
+             # update fields
+             for model, instances_for_fieldvalues in self.field_updates.items():
+2026-11-16 03:44:07,365 - INFO - Eval script for django__django-11885 written to logs/run_evaluation/batch-cef8c16c9f3a4057a29526cc05920efc/batch-80ee337e90f8-B1-django__django-11885/django__django-11885/eval.sh; copying to container...
+2026-11-16 03:44:15,816 - INFO - Test runtime: 8.33 seconds
+2026-11-16 03:44:15,817 - INFO - Test output for django__django-11885 written to logs/run_evaluation/batch-cef8c16c9f3a4057a29526cc05920efc/batch-80ee337e90f8-B1-django__django-11885/django__django-11885/test_output.txt
+2026-11-16 03:44:15,869 - INFO - Git diff after:
+diff --git a/django/db/models/deletion.py b/django/db/models/deletion.py
+index ae82d26340..e918f2326d 100644
+--- a/django/db/models/deletion.py
++++ b/django/db/models/deletion.py
+@@ -147,16 +147,20 @@ class Collector:
+         # The use of from_field comes from the need to avoid cascade back to
+         # parent when parent delete is cascading to child.
+         opts = model._meta
++        # Check if all related fields can be deleted fast
++        can_delete_fast = all(
++            related.field.remote_field.on_delete is DO_NOTHING
++            for related in get_candidate_relations_to_delete(opts)
++        )
++        # Check if all fields are referenced or can be deferred
++        all_fields_referenced = all(
++            not hasattr(field, 'bulk_related_objects')
++            for field in opts.private_fields
++        )
+         return (
+             all(link == from_field for link in opts.concrete_model._meta.parents.values()) and
+-            # Foreign keys pointing to this model.
+-            all(
+-                related.field.remote_field.on_delete is DO_NOTHING
+-                for related in get_candidate_relations_to_delete(opts)
+-            ) and (
+-                # Something like generic foreign key.
+-                not any(hasattr(field, 'bulk_related_objects') for field in opts.private_fields)
+-            )
++            can_delete_fast and
++            all_fields_referenced
+         )
+ 
+     def get_del_batches(self, objs, field):
+@@ -310,9 +314,19 @@ class Collector:
+                     )
+ 
+             # fast deletes
++            # Combine fast deletions by table
++            from collections import defaultdict
++            table_deletes = defaultdict(list)
+             for qs in self.fast_deletes:
+-                count = qs._raw_delete(using=self.using)
+-                deleted_counter[qs.model._meta.label] += count
++                table_deletes[qs.model._meta.db_table].append(qs)
++            for table, qs_list in table_deletes.items():
++                # Combine deletions into a single query
++                combined_qs = qs_list[0].model.objects.filter(
++                    pk__in=[q.model._meta.pk for q in qs_list]
++                )
++                count = combined_qs._raw_delete(using=self.using)
++                for qs in qs_list:
++                    deleted_counter[qs.model._meta.label] += count
+ 
+             # update fields
+             for model, instances_for_fieldvalues in self.field_updates.items():
+2026-11-16 03:44:15,869 - INFO - Grading answer for django__django-11885...
+2026-11-16 03:44:15,879 - INFO - report: {'django__django-11885': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': False, 'tests_status': {'FAIL_TO_PASS': {'success': [], 'failure': ['test_fast_delete_combined_relationships (delete.tests.FastDeleteTests)']}, 'PASS_TO_PASS': {'success': ['test_fast_delete_instance_set_pk_none (delete.tests.FastDeleteTests)', 'test_do_nothing (delete.tests.OnDeleteTests)', 'test_do_nothing_qscount (delete.tests.OnDeleteTests)', 'test_non_callable (delete.tests.OnDeleteTests)', 'test_protect (delete.tests.OnDeleteTests)', 'test_can_defer_constraint_checks (delete.tests.DeletionTests)', 'test_deletion_order (delete.tests.DeletionTests)', 'test_instance_update (delete.tests.DeletionTests)', 'test_only_referenced_fields_selected (delete.tests.DeletionTests)'], 'failure': ['test_fast_delete_empty_no_update_can_self_select (delete.tests.FastDeleteTests)', 'test_fast_delete_fk (delete.tests.FastDeleteTests)', 'test_fast_delete_inheritance (delete.tests.FastDeleteTests)', 'test_fast_delete_joined_qs (delete.tests.FastDeleteTests)', 'test_fast_delete_large_batch (delete.tests.FastDeleteTests)', 'test_fast_delete_m2m (delete.tests.FastDeleteTests)', 'test_fast_delete_qs (delete.tests.FastDeleteTests)', 'test_fast_delete_revm2m (delete.tests.FastDeleteTests)', 'test_auto (delete.tests.OnDeleteTests)', 'test_auto_nullable (delete.tests.OnDeleteTests)', 'test_cascade (delete.tests.OnDeleteTests)', 'test_cascade_from_child (delete.tests.OnDeleteTests)', 'test_cascade_from_parent (delete.tests.OnDeleteTests)', 'test_cascade_nullable (delete.tests.OnDeleteTests)', 'test_inheritance_cascade_down (delete.tests.OnDeleteTests)', 'test_inheritance_cascade_up (delete.tests.OnDeleteTests)', 'test_o2o_setnull (delete.tests.OnDeleteTests)', 'test_setdefault (delete.tests.OnDeleteTests)', 'test_setdefault_none (delete.tests.OnDeleteTests)', 'test_setnull (delete.tests.OnDeleteTests)', 'test_setnull_from_child (delete.tests.OnDeleteTests)', 'test_setnull_from_parent (delete.tests.OnDeleteTests)', 'test_setvalue (delete.tests.OnDeleteTests)', 'test_bulk (delete.tests.DeletionTests)', 'test_delete_with_keeping_parents (delete.tests.DeletionTests)', 'test_delete_with_keeping_parents_relationships (delete.tests.DeletionTests)', 'test_hidden_related (delete.tests.DeletionTests)', 'test_large_delete (delete.tests.DeletionTests)', 'test_large_delete_related (delete.tests.DeletionTests)', 'test_m2m (delete.tests.DeletionTests)', 'test_model_delete_returns_num_rows (delete.tests.DeletionTests)', 'test_proxied_model_duplicate_queries (delete.tests.DeletionTests)', 'test_queryset_delete_returns_num_rows (delete.tests.DeletionTests)', 'test_relational_post_delete_signals_happen_before_parent_object (delete.tests.DeletionTests)']}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for django__django-11885: resolved: False
+2026-11-16 03:44:15,879 - INFO - Attempting to stop container sweb.eval.django__django-11885.batch-cef8c16c9f3a4057a29526cc05920efc...
+2026-11-16 03:44:31,053 - INFO - Attempting to remove container sweb.eval.django__django-11885.batch-cef8c16c9f3a4057a29526cc05920efc...
+2026-11-16 03:44:31,097 - INFO - Container sweb.eval.django__django-11885.batch-cef8c16c9f3a4057a29526cc05920efc removed.

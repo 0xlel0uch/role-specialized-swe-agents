@@ -1,0 +1,32 @@
+diff --git a/django/apps/myapp b/django/apps/myapp
+new file mode 100644
+index 0000000000..b0cf5deea5
+--- /dev/null
++++ b/django/apps/myapp
+@@ -0,0 +1,4 @@
++from django.apps import AppConfig
++
++class MyAppConfig(AppConfig):
++    name = 'myapp'
+\ No newline at end of file
+diff --git a/reproduce_error.py b/reproduce_error.py
+new file mode 100644
+index 0000000000..7edf2484b8
+--- /dev/null
++++ b/reproduce_error.py
+@@ -0,0 +1,14 @@
++from django.db.models import Q
++from myapp.models import Dimension
++
++def reproduce_error():
++    qs = (
++        Dimension.objects.filter(pk__in=[10, 11])
++        .union(Dimension.objects.filter(pk__in=[16, 17]))
++        .order_by('order')
++    )
++    print(qs)
++    print([dim.id for dim in qs])
++
++if __name__ == '__main__':
++    reproduce_error()
+\ No newline at end of file

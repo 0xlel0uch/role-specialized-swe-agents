@@ -1,0 +1,15 @@
+diff --git a/django/forms/custom_widgets.py b/django/forms/custom_widgets.py
+new file mode 100644
+index 0000000000..27446b256a
+--- /dev/null
++++ b/django/forms/custom_widgets.py
+@@ -0,0 +1,8 @@
++from django.forms.widgets import RadioSelect
++
++class CustomRadioSelect(RadioSelect):
++    def create_option(self, name, value, label, selected, index, subindex=None, attrs=None):
++        option = super().create_option(name, value, label, selected, index, subindex, attrs)
++        if not self.attrs.get('required') and not option['value']:
++            option['attrs']['checked'] = False
++        return option
+\ No newline at end of file

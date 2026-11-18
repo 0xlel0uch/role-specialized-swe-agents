@@ -1,0 +1,82 @@
+diff --git a/django/db/migrations/autodetector.py b/django/db/migrations/autodetector.py
+index 97977d72ef..bf9c2acd26 100644
+--- a/django/db/migrations/autodetector.py
++++ b/django/db/migrations/autodetector.py
+@@ -96,7 +96,7 @@ class MigrationAutodetector:
+         for name, field in sorted(fields.items()):
+             deconstruction = self.deep_deconstruct(field)
+             if field.remote_field and field.remote_field.model:
+-                del deconstruction[2]['to']
++                deconstruction[2].pop('to', None)
+             fields_def.append(deconstruction)
+         return fields_def
+ 
+diff --git a/reproduce_error.py b/reproduce_error.py
+new file mode 100644
+index 0000000000..630d9d0b96
+--- /dev/null
++++ b/reproduce_error.py
+@@ -0,0 +1,41 @@
++import os
++import sys
++from django.db import models
++from django.db.migrations.autodetector import MigrationAutodetector
++from django.db.migrations.state import ModelState, ProjectState
++from django.test import TestCase
++
++# Add the project root to the sys.path
++os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
++sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
++
++# Import necessary modules
++from django.apps import apps
++from django.db.models import CASCADE
++
++class CustomFKField(models.ForeignKey):
++    def __init__(self, *args, **kwargs):
++        kwargs['to'] = 'testapp.HardcodedModel'
++        super().__init__(*args, **kwargs)
++    def deconstruct(self):
++        name, path, args, kwargs = super().deconstruct()
++        del kwargs["to"]
++        return name, path, args, kwargs
++
++class ReproTestCase(TestCase):
++    def test_reproduction(self):
++        # Ensure the app is loaded
++        apps.populate(['testapp'])
++
++        before = ProjectState()
++        before.add_model(ModelState('testapp', 'HardcodedModel', []))
++        after = ProjectState()
++        after.add_model(ModelState('testapp', 'HardcodedModel', []))
++        after.add_model(ModelState('testapp', 'TestModel', [('custom', CustomFKField(on_delete=CASCADE))]))
++        changes = MigrationAutodetector(before, after)._detect_changes()
++        self.assertEqual(len(changes['testapp']), 1)
++
++if __name__ == "__main__":
++    test_case = ReproTestCase()
++    test_case.test_reproduction()
++    print("Test passed, no KeyError!")
+\ No newline at end of file
+diff --git a/testapp/__init__.py b/testapp/__init__.py
+new file mode 100644
+index 0000000000..8b13789179
+--- /dev/null
++++ b/testapp/__init__.py
+@@ -0,0 +1 @@
++
+diff --git a/testapp/apps.py b/testapp/apps.py
+new file mode 100644
+index 0000000000..27696932f9
+--- /dev/null
++++ b/testapp/apps.py
+@@ -0,0 +1 @@
++from django.apps import AppConfig\n\n    class TestAppConfig(AppConfig):\n        name = 'testapp'\n        verbose_name = 'Test Application'
+diff --git a/testapp/models.py b/testapp/models.py
+new file mode 100644
+index 0000000000..3ec0df0ad1
+--- /dev/null
++++ b/testapp/models.py
+@@ -0,0 +1 @@
++from django.db import models\n\n    class HardcodedModel(models.Model):\n        name = models.CharField(max_length=100)\n\n    class TestModel(models.Model):\n        custom = models.ForeignKey('HardcodedModel', on_delete=models.CASCADE)

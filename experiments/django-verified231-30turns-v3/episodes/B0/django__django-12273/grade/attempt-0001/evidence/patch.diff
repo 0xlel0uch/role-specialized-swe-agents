@@ -1,0 +1,21 @@
+diff --git a/tests/test_save.py b/tests/test_save.py
+new file mode 100644
+index 0000000000..7d42c8432a
+--- /dev/null
++++ b/tests/test_save.py
+@@ -0,0 +1,14 @@
++from django.test import TestCase
++
++class SaveTestCase(TestCase):
++    def setUp(self):
++        self.derived = Derived.objects.create(f=True) # create the first object
++        item = Item.objects.get(pk=self.derived.pk)
++        obj1 = item.derived
++        obj1.delete()
++obj1 = Derived.objects.create(f=False)
++        obj1.save()  # the first object is overwritten
++
++    def test_f_true(self):
++        obj = Item.objects.get(pk=self.derived.pk)
++        self.assertTrue(obj.f)
+\ No newline at end of file

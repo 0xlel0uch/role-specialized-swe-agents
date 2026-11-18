@@ -1,0 +1,38 @@
+diff --git a/tests/reproduce_error.py b/tests/reproduce_error.py
+new file mode 100644
+index 0000000000..3809cee852
+--- /dev/null
++++ b/tests/reproduce_error.py
+@@ -0,0 +1,31 @@
++from django.db.models import Lookup
++from django.db.models.lookups import Transform
++from django.db.models.query_utils import RegisterLookupMixin
++
++class MyLookup(Lookup):
++    lookup_name = 'mylookup'
++
++    def as_sql(self, compiler, connection):
++        return '1=1'
++
++class MyTransform(Transform):
++    lookup_name = 'mytransform'
++    function = 'UPPER'
++
++class MyRegisterLookupMixin(RegisterLookupMixin):
++    lookup_name = 'myregisterlookup'
++
++    def _unregister_lookup(self):
++        super()._unregister_lookup()
++        # Clear the lookup cache
++        Lookup._lookup_cache.clear()
++
++# Create a model with the custom lookup
++from django.db import models\nclass MyModel(models.Model):
++    name = models.CharField(max_length=100)
++
++# Create a query using the custom lookup
++query = MyModel.objects.filter(name__mylookup=True)
++
++# Print the query
++print(query)
+\ No newline at end of file

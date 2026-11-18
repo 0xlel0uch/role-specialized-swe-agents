@@ -1,0 +1,146 @@
+diff --git a/django/db/models/query.py b/django/db/models/query.py
+index fb6639793a..c76243c768 100644
+--- a/django/db/models/query.py
++++ b/django/db/models/query.py
+@@ -1244,10 +1244,13 @@ class QuerySet:
+             # Can only pass None to defer(), not only(), as the rest option.
+             # That won't stop people trying to do this, so let's be explicit.
+             raise TypeError("Cannot pass None as an argument to only().")
++        # Ensure that the fields are not deferred in the parent queryset
+         for field in fields:
+             field = field.split(LOOKUP_SEP, 1)[0]
+             if field in self.query._filtered_relations:
+                 raise ValueError('only() is not supported with FilteredRelation.')
++            if field in self.query.deferred:
++                raise ValueError('only() cannot be used with deferred fields.')
+         clone = self._chain()
+         clone.query.add_immediate_loading(fields)
+         return clone
+diff --git a/temp_settings.py b/temp_settings.py
+new file mode 100644
+index 0000000000..6e73fe96a0
+--- /dev/null
++++ b/temp_settings.py
+@@ -0,0 +1,31 @@
++from django.conf import settings
++
++settings.configure(
++    DEBUG=True,
++    DATABASES={
++        'default': {
++            'ENGINE': 'django.db.backends.sqlite3',
++            'NAME': ':memory:',
++        }
++    },
++    INSTALLED_APPS=[
++        'django.contrib.admin',
++        'django.contrib.auth',
++        'django.contrib.contenttypes',
++        'django.contrib.sessions',
++        'django.contrib.messages',
++        'django.contrib.staticfiles',
++        # Add your app here if needed
++    ],
++    MIDDLEWARE=[
++        'django.middleware.security.SecurityMiddleware',
++        'django.contrib.sessions.middleware.SessionMiddleware',
++        'django.middleware.common.CommonMiddleware',
++        'django.middleware.csrf.CsrfViewMiddleware',
++        'django.contrib.auth.middleware.AuthenticationMiddleware',
++        'django.contrib.messages.middleware.MessageMiddleware',
++        'django.middleware.clickjacking.XFrameOptionsMiddleware',
++    ],
++    ROOT_URLCONF='myproject.urls',
++    SECRET_KEY='your-secret-key',
++)
+\ No newline at end of file
+diff --git a/test_only_fields.py b/test_only_fields.py
+new file mode 100644
+index 0000000000..f0511a2f7d
+--- /dev/null
++++ b/test_only_fields.py
+@@ -0,0 +1,83 @@
++import os
++import django
++from django.db import models
++from django.conf import settings
++from django.apps import AppConfig
++
++# Set up the Django environment with a temporary settings module
++os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'temp_settings')
++settings.configure(
++    DEBUG=True,
++    DATABASES={
++        'default': {
++            'ENGINE': 'django.db.backends.sqlite3',
++            'NAME': ':memory:',
++        }
++    },
++    INSTALLED_APPS=[
++        'django.contrib.admin',
++        'django.contrib.auth',
++        'django.contrib.contenttypes',
++        'django.contrib.sessions',
++        'django.contrib.messages',
++        'django.contrib.staticfiles',
++        'myapp',  # Add the myapp here
++    ],
++    MIDDLEWARE=[
++        'django.middleware.security.SecurityMiddleware',
++        'django.contrib.sessions.middleware.SessionMiddleware',
++        'django.middleware.common.CommonMiddleware',
++        'django.middleware.csrf.CsrfViewMiddleware',
++        'django.contrib.auth.middleware.AuthenticationMiddleware',
++        'django.contrib.messages.middleware.MessageMiddleware',
++        'django.middleware.clickjacking.XFrameOptionsMiddleware',
++    ],
++    ROOT_URLCONF='myproject.urls',
++    SECRET_KEY='your-secret-key',
++)
++django.setup()
++
++class User(models.Model):
++    email = models.EmailField()
++    kind = models.CharField(
++        max_length=10, choices=[("ADMIN", "Admin"), ("REGULAR", "Regular")]
++    )
++
++class Profile(models.Model):
++    full_name = models.CharField(max_length=255)
++    user = models.OneToOneField(User, on_delete=models.CASCADE)
++
++class MyAppConfig(AppConfig):
++    name = 'myapp'
++    verbose_name = 'My App'
++
++    def ready(self):
++        import myapp.signals
++
++# Register the app config
++app_config = MyAppConfig()
++app_config.ready()
++
++def test_only_fields():
++    user = User.objects.create(
++        email="test@example.com",
++        kind="ADMIN",
++    )
++    Profile.objects.create(user=user, full_name="Test Tester")
++
++    # Test with only() on User
++    queryset = User.objects.only("email")
++    user = queryset.first()
++    assert user.email == "test@example.com"
++    assert not hasattr(user, "kind"), "Kind should not be accessible"
++
++    # Test with only() on Profile
++    queryset = Profile.objects.only("full_name")
++    profile = queryset.first()
++    assert profile.full_name == "Test Tester"
++    assert not hasattr(profile, "user"), "User should not be accessible"
++
++    print("All tests passed.")
++
++if __name__ == "__main__":
++    test_only_fields()
+\ No newline at end of file

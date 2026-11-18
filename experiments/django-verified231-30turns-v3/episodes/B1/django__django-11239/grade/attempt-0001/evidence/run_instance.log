@@ -1,0 +1,72 @@
+2026-11-15 22:43:34,021 - INFO - Reuse verified immutable prebuilt image; image building disabled
+2026-11-15 22:43:34,021 - INFO - Creating container for django__django-11239...
+2026-11-15 22:43:34,083 - INFO - Container for django__django-11239 created: 87937f4747d21438a42bc1830c7c9872d3393b09b91a3d9950655e53d1450130
+2026-11-15 22:43:34,211 - INFO - Container for django__django-11239 started: 87937f4747d21438a42bc1830c7c9872d3393b09b91a3d9950655e53d1450130
+2026-11-15 22:43:34,211 - INFO - Intermediate patch for django__django-11239 written to logs/run_evaluation/batch-765f6f7682b74df2893a48478b5473f2/batch-80ee337e90f8-B1-django__django-11239/django__django-11239/patch.diff, now applying to container...
+2026-11-15 22:43:34,382 - INFO - Failed to apply patch to container, trying again...
+2026-11-15 22:43:34,425 - INFO - >>>>> Applied Patch:
+patching file django/db/backends/postgresql/client.py
+
+2026-11-15 22:43:38,611 - INFO - Git diff before:
+diff --git a/django/db/backends/postgresql/client.py b/django/db/backends/postgresql/client.py
+index cf4df76882..523ff5c3b4 100644
+--- a/django/db/backends/postgresql/client.py
++++ b/django/db/backends/postgresql/client.py
+@@ -26,6 +26,21 @@ class DatabaseClient(BaseDatabaseClient):
+             args += ['-p', str(port)]
+         args += [dbname]
+ 
++        # Add SSL parameters if provided
++        sslmode = conn_params.get('sslmode')
++        sslrootcert = conn_params.get('sslrootcert')
++        sslcert = conn_params.get('sslcert')
++        sslkey = conn_params.get('sslkey')
++
++        if sslmode:
++            args += ['--sslmode', sslmode]
++        if sslrootcert:
++            args += ['--sslrootcert', sslrootcert]
++        if sslcert:
++            args += ['--sslcert', sslcert]
++        if sslkey:
++            args += ['--sslkey', sslkey]
++
+         sigint_handler = signal.getsignal(signal.SIGINT)
+         subprocess_env = os.environ.copy()
+         if passwd:
+2026-11-15 22:43:38,611 - INFO - Eval script for django__django-11239 written to logs/run_evaluation/batch-765f6f7682b74df2893a48478b5473f2/batch-80ee337e90f8-B1-django__django-11239/django__django-11239/eval.sh; copying to container...
+2026-11-15 22:43:44,892 - INFO - Test runtime: 6.16 seconds
+2026-11-15 22:43:44,892 - INFO - Test output for django__django-11239 written to logs/run_evaluation/batch-765f6f7682b74df2893a48478b5473f2/batch-80ee337e90f8-B1-django__django-11239/django__django-11239/test_output.txt
+2026-11-15 22:43:44,944 - INFO - Git diff after:
+diff --git a/django/db/backends/postgresql/client.py b/django/db/backends/postgresql/client.py
+index cf4df76882..523ff5c3b4 100644
+--- a/django/db/backends/postgresql/client.py
++++ b/django/db/backends/postgresql/client.py
+@@ -26,6 +26,21 @@ class DatabaseClient(BaseDatabaseClient):
+             args += ['-p', str(port)]
+         args += [dbname]
+ 
++        # Add SSL parameters if provided
++        sslmode = conn_params.get('sslmode')
++        sslrootcert = conn_params.get('sslrootcert')
++        sslcert = conn_params.get('sslcert')
++        sslkey = conn_params.get('sslkey')
++
++        if sslmode:
++            args += ['--sslmode', sslmode]
++        if sslrootcert:
++            args += ['--sslrootcert', sslrootcert]
++        if sslcert:
++            args += ['--sslcert', sslcert]
++        if sslkey:
++            args += ['--sslkey', sslkey]
++
+         sigint_handler = signal.getsignal(signal.SIGINT)
+         subprocess_env = os.environ.copy()
+         if passwd:
+2026-11-15 22:43:44,944 - INFO - Grading answer for django__django-11239...
+2026-11-15 22:43:44,947 - INFO - report: {'django__django-11239': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': False, 'tests_status': {'FAIL_TO_PASS': {'success': [], 'failure': ['test_ssl_certificate (dbshell.test_postgresql.PostgreSqlDbshellCommandTestCase)']}, 'PASS_TO_PASS': {'success': ['test_accent (dbshell.test_postgresql.PostgreSqlDbshellCommandTestCase)', 'test_basic (dbshell.test_postgresql.PostgreSqlDbshellCommandTestCase)', 'test_column (dbshell.test_postgresql.PostgreSqlDbshellCommandTestCase)', 'test_nopass (dbshell.test_postgresql.PostgreSqlDbshellCommandTestCase)', 'SIGINT is ignored in Python and passed to psql to abort quries.'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for django__django-11239: resolved: False
+2026-11-15 22:43:44,947 - INFO - Attempting to stop container sweb.eval.django__django-11239.batch-765f6f7682b74df2893a48478b5473f2...
+2026-11-15 22:44:00,112 - INFO - Attempting to remove container sweb.eval.django__django-11239.batch-765f6f7682b74df2893a48478b5473f2...
+2026-11-15 22:44:00,150 - INFO - Container sweb.eval.django__django-11239.batch-765f6f7682b74df2893a48478b5473f2 removed.

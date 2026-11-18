@@ -1,0 +1,14 @@
+diff --git a/django/db/models/sql/query.py b/django/db/models/sql/query.py
+index 675ff8c176..77c58c24d7 100644
+--- a/django/db/models/sql/query.py
++++ b/django/db/models/sql/query.py
+@@ -418,6 +418,9 @@ class Query:
+             in self.annotations.items()
+             if alias not in added_aggregate_names
+         )
++        # Ensure distinctiveness is correctly applied for Count annotations
++        if self.distinct and 'Count' in self.annotations:
++            self.annotations['Count'].sql = self.annotations['Count'].sql.replace('COUNT', ' COUNT(DISTINCT')
+         # Decide if we need to use a subquery.
+         #
+         # Existing annotations would cause incorrect results as get_aggregation()

@@ -1,0 +1,17 @@
+diff --git a/django/template/defaultfilters.py b/django/template/defaultfilters.py
+index 1c844580c6..fed02d062f 100644
+--- a/django/template/defaultfilters.py
++++ b/django/template/defaultfilters.py
+@@ -675,10 +675,12 @@ def unordered_list(value, autoescape=True):
+ def add(value, arg):
+     """Add the arg to the value."""
+     try:
++        # Attempt to convert both value and arg to integers and add them
+         return int(value) + int(arg)
+     except (ValueError, TypeError):
+         try:
+-            return value + arg
++            # If conversion to integer fails, try to concatenate after converting value to string
++            return str(value) + str(arg)
+         except Exception:
+             return ''

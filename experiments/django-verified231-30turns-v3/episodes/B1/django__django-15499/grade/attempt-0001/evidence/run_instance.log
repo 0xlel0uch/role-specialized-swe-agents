@@ -1,0 +1,74 @@
+2026-11-17 11:29:49,805 - INFO - Reuse verified immutable prebuilt image; image building disabled
+2026-11-17 11:29:49,805 - INFO - Creating container for django__django-15499...
+2026-11-17 11:29:49,876 - INFO - Container for django__django-15499 created: 55a2d805cb0f0f0457b9cc34c590245d246e8514a4237ca34a39341cbc7d763d
+2026-11-17 11:29:50,008 - INFO - Container for django__django-15499 started: 55a2d805cb0f0f0457b9cc34c590245d246e8514a4237ca34a39341cbc7d763d
+2026-11-17 11:29:50,009 - INFO - Intermediate patch for django__django-15499 written to logs/run_evaluation/batch-bdcf02ed7beb4f298c649a2bc6bb1328/batch-80ee337e90f8-B1-django__django-15499/django__django-15499/patch.diff, now applying to container...
+2026-11-17 11:29:50,171 - INFO - Failed to apply patch to container, trying again...
+2026-11-17 11:29:50,212 - INFO - >>>>> Applied Patch:
+patching file django/db/migrations/operations/models.py
+
+2026-11-17 11:29:54,546 - INFO - Git diff before:
+diff --git a/django/db/migrations/operations/models.py b/django/db/migrations/operations/models.py
+index 90fc31bee5..31ce4561a2 100644
+--- a/django/db/migrations/operations/models.py
++++ b/django/db/migrations/operations/models.py
+@@ -154,13 +154,17 @@ class CreateModel(ModelOperation):
+                 ),
+             ]
+         elif (
+-            isinstance(operation, AlterModelOptions)
++            isinstance(operation, (AlterModelOptions, AlterModelManagers))
+             and self.name_lower == operation.name_lower
+         ):
+-            options = {**self.options, **operation.options}
+-            for key in operation.ALTER_OPTION_KEYS:
+-                if key not in operation.options:
+-                    options.pop(key, None)
++            if isinstance(operation, AlterModelOptions):
++                options = {**self.options, **operation.options}
++                for key in operation.ALTER_OPTION_KEYS:
++                    if key not in operation.options:
++                        options.pop(key, None)
++            else:
++                options = self.options
++
+             return [
+                 CreateModel(
+                     self.name,
+2026-11-17 11:29:54,546 - INFO - Eval script for django__django-15499 written to logs/run_evaluation/batch-bdcf02ed7beb4f298c649a2bc6bb1328/batch-80ee337e90f8-B1-django__django-15499/django__django-15499/eval.sh; copying to container...
+2026-11-17 11:30:00,785 - INFO - Test runtime: 6.12 seconds
+2026-11-17 11:30:00,786 - INFO - Test output for django__django-15499 written to logs/run_evaluation/batch-bdcf02ed7beb4f298c649a2bc6bb1328/batch-80ee337e90f8-B1-django__django-15499/django__django-15499/test_output.txt
+2026-11-17 11:30:00,838 - INFO - Git diff after:
+diff --git a/django/db/migrations/operations/models.py b/django/db/migrations/operations/models.py
+index 90fc31bee5..31ce4561a2 100644
+--- a/django/db/migrations/operations/models.py
++++ b/django/db/migrations/operations/models.py
+@@ -154,13 +154,17 @@ class CreateModel(ModelOperation):
+                 ),
+             ]
+         elif (
+-            isinstance(operation, AlterModelOptions)
++            isinstance(operation, (AlterModelOptions, AlterModelManagers))
+             and self.name_lower == operation.name_lower
+         ):
+-            options = {**self.options, **operation.options}
+-            for key in operation.ALTER_OPTION_KEYS:
+-                if key not in operation.options:
+-                    options.pop(key, None)
++            if isinstance(operation, AlterModelOptions):
++                options = {**self.options, **operation.options}
++                for key in operation.ALTER_OPTION_KEYS:
++                    if key not in operation.options:
++                        options.pop(key, None)
++            else:
++                options = self.options
++
+             return [
+                 CreateModel(
+                     self.name,
+2026-11-17 11:30:00,839 - INFO - Grading answer for django__django-15499...
+2026-11-17 11:30:00,842 - INFO - report: {'django__django-15499': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': False, 'tests_status': {'FAIL_TO_PASS': {'success': [], 'failure': ['test_create_alter_model_managers (migrations.test_optimizer.OptimizerTests)']}, 'PASS_TO_PASS': {'success': ['AlterField should optimize into AddField.', 'RemoveField should cancel AddField', 'RenameField should optimize into AddField', 'test_alter_alter_index_model (migrations.test_optimizer.OptimizerTests)', 'test_alter_alter_owrt_model (migrations.test_optimizer.OptimizerTests)', 'test_alter_alter_table_model (migrations.test_optimizer.OptimizerTests)', 'test_alter_alter_unique_model (migrations.test_optimizer.OptimizerTests)', 'RemoveField should absorb AlterField', 'RenameField should optimize to the other side of AlterField,', 'test_create_alter_index_delete_model (migrations.test_optimizer.OptimizerTests)', 'test_create_alter_index_field (migrations.test_optimizer.OptimizerTests)', 'test_create_alter_model_options (migrations.test_optimizer.OptimizerTests)', 'test_create_alter_owrt_delete_model (migrations.test_optimizer.OptimizerTests)', 'test_create_alter_owrt_field (migrations.test_optimizer.OptimizerTests)', 'test_create_alter_unique_delete_model (migrations.test_optimizer.OptimizerTests)', 'test_create_alter_unique_field (migrations.test_optimizer.OptimizerTests)', 'CreateModel and DeleteModel should collapse into nothing.', 'AddField should optimize into CreateModel.', "AddField should NOT optimize into CreateModel if it's an M2M using a", 'AlterField should optimize into CreateModel.', 'test_create_model_and_remove_model_options (migrations.test_optimizer.OptimizerTests)', 'CreateModel order remains unchanged if the later AddField operation', "A CreateModel that inherits from another isn't reordered to avoid", 'RemoveField should optimize into CreateModel.', 'RenameField should optimize into CreateModel.', "AddField optimizes into CreateModel if it's a FK to a model that's", "CreateModel reordering behavior doesn't result in an infinite loop if", 'CreateModel should absorb RenameModels.', 'test_none_app_label (migrations.test_optimizer.OptimizerTests)', 'test_optimize_elidable_operation (migrations.test_optimizer.OptimizerTests)', 'We should be able to optimize away create/delete through a create or', 'field-level through checking is working. This should manage to collapse', 'RenameModels should absorb themselves.', 'The optimizer does nothing on a single operation,', 'test_swapping_fields_names (migrations.test_optimizer.OptimizerTests)'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for django__django-15499: resolved: False
+2026-11-17 11:30:00,843 - INFO - Attempting to stop container sweb.eval.django__django-15499.batch-bdcf02ed7beb4f298c649a2bc6bb1328...
+2026-11-17 11:30:16,023 - INFO - Attempting to remove container sweb.eval.django__django-15499.batch-bdcf02ed7beb4f298c649a2bc6bb1328...
+2026-11-17 11:30:16,065 - INFO - Container sweb.eval.django__django-15499.batch-bdcf02ed7beb4f298c649a2bc6bb1328 removed.

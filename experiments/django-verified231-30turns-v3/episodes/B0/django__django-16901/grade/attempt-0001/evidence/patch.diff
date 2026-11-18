@@ -1,0 +1,69 @@
+diff --git a/my_app/__init__.py b/my_app/__init__.py
+new file mode 100644
+index 0000000000..e69de29bb2
+diff --git a/my_app/admin.py b/my_app/admin.py
+new file mode 100644
+index 0000000000..8c38f3f3da
+--- /dev/null
++++ b/my_app/admin.py
+@@ -0,0 +1,3 @@
++from django.contrib import admin
++
++# Register your models here.
+diff --git a/my_app/apps.py b/my_app/apps.py
+new file mode 100644
+index 0000000000..ba2709add5
+--- /dev/null
++++ b/my_app/apps.py
+@@ -0,0 +1,6 @@
++from django.apps import AppConfig
++
++
++class MyAppConfig(AppConfig):
++    default_auto_field = "django.db.models.BigAutoField"
++    name = "my_app"
+diff --git a/my_app/migrations/__init__.py b/my_app/migrations/__init__.py
+new file mode 100644
+index 0000000000..e69de29bb2
+diff --git a/my_app/models.py b/my_app/models.py
+new file mode 100644
+index 0000000000..71a8362390
+--- /dev/null
++++ b/my_app/models.py
+@@ -0,0 +1,3 @@
++from django.db import models
++
++# Create your models here.
+diff --git a/my_app/tests.py b/my_app/tests.py
+new file mode 100644
+index 0000000000..7ce503c2dd
+--- /dev/null
++++ b/my_app/tests.py
+@@ -0,0 +1,3 @@
++from django.test import TestCase
++
++# Create your tests here.
+diff --git a/my_app/views.py b/my_app/views.py
+new file mode 100644
+index 0000000000..91ea44a218
+--- /dev/null
++++ b/my_app/views.py
+@@ -0,0 +1,3 @@
++from django.shortcuts import render
++
++# Create your views here.
+diff --git a/reproduce_error.py b/reproduce_error.py
+new file mode 100644
+index 0000000000..dc2bc02843
+--- /dev/null
++++ b/reproduce_error.py
+@@ -0,0 +1,8 @@
++from django.db.models import Q
++from my_app.models import Client
++
++def reproduce_error():
++    return Client.objects.filter(Q(id=37) ^ Q(id=37) ^ Q(id=37)).count()
++
++if __name__ == '__main__':
++    print(reproduce_error())
+\ No newline at end of file

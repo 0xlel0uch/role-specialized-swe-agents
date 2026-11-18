@@ -1,0 +1,55 @@
+diff --git a/django/db/models/deletion.py b/django/db/models/deletion.py
+index ae82d26340..e918f2326d 100644
+--- a/django/db/models/deletion.py
++++ b/django/db/models/deletion.py
+@@ -147,16 +147,20 @@ class Collector:
+         # The use of from_field comes from the need to avoid cascade back to
+         # parent when parent delete is cascading to child.
+         opts = model._meta
++        # Check if all related fields can be deleted fast
++        can_delete_fast = all(
++            related.field.remote_field.on_delete is DO_NOTHING
++            for related in get_candidate_relations_to_delete(opts)
++        )
++        # Check if all fields are referenced or can be deferred
++        all_fields_referenced = all(
++            not hasattr(field, 'bulk_related_objects')
++            for field in opts.private_fields
++        )
+         return (
+             all(link == from_field for link in opts.concrete_model._meta.parents.values()) and
+-            # Foreign keys pointing to this model.
+-            all(
+-                related.field.remote_field.on_delete is DO_NOTHING
+-                for related in get_candidate_relations_to_delete(opts)
+-            ) and (
+-                # Something like generic foreign key.
+-                not any(hasattr(field, 'bulk_related_objects') for field in opts.private_fields)
+-            )
++            can_delete_fast and
++            all_fields_referenced
+         )
+ 
+     def get_del_batches(self, objs, field):
+@@ -310,9 +314,19 @@ class Collector:
+                     )
+ 
+             # fast deletes
++            # Combine fast deletions by table
++            from collections import defaultdict
++            table_deletes = defaultdict(list)
+             for qs in self.fast_deletes:
+-                count = qs._raw_delete(using=self.using)
+-                deleted_counter[qs.model._meta.label] += count
++                table_deletes[qs.model._meta.db_table].append(qs)
++            for table, qs_list in table_deletes.items():
++                # Combine deletions into a single query
++                combined_qs = qs_list[0].model.objects.filter(
++                    pk__in=[q.model._meta.pk for q in qs_list]
++                )
++                count = combined_qs._raw_delete(using=self.using)
++                for qs in qs_list:
++                    deleted_counter[qs.model._meta.label] += count
+ 
+             # update fields
+             for model, instances_for_fieldvalues in self.field_updates.items():

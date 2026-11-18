@@ -1,0 +1,61 @@
+diff --git a/django/db/migrations/operations/models.py b/django/db/migrations/operations/models.py
+index 967a91fdc8..91c337dd1a 100644
+--- a/django/db/migrations/operations/models.py
++++ b/django/db/migrations/operations/models.py
+@@ -826,7 +826,9 @@ class AddIndex(IndexOperation):
+     def database_forwards(self, app_label, schema_editor, from_state, to_state):
+         model = to_state.apps.get_model(app_label, self.model_name)
+         if self.allow_migrate_model(schema_editor.connection.alias, model):
+-            schema_editor.add_index(model, self.index)
++            # Check if the index already exists to avoid duplicate entries
++            if not schema_editor.index_exists(model, self.index):
++                schema_editor.add_index(model, self.index)
+ 
+     def database_backwards(self, app_label, schema_editor, from_state, to_state):
+         model = from_state.apps.get_model(app_label, self.model_name)
+diff --git a/test_script.py b/test_script.py
+new file mode 100644
+index 0000000000..73b8c58756
+--- /dev/null
++++ b/test_script.py
+@@ -0,0 +1,39 @@
++from django.db import models
++
++class MockSettings:
++    INSTALLED_APPS = ['testapp']
++
++# Create a mock settings instance
++try:
++    from django.conf import settings
++except ImportError:
++    settings = MockSettings()
++
++class TestModel(models.Model):
++    name = models.CharField(max_length=100)
++    age = models.IntegerField()
++
++# Create a migration operation to add an index
++index = models.Index(fields=["name"])
++add_index_operation = AddIndex(model_name="testmodel", index=index)
++
++# Simulate the state and schema editor
++class MockState:
++    def add_index(self, app_label, model_name, index):
++        print(f"Adding index to {model_name}: {index.name}")
++
++class MockSchemaEditor:
++    def add_index(self, model, index):
++        print(f"Executing add_index for {model._meta.model_name}: {index.name}")
++    
++    def index_exists(self, model, index):
++        # Simulate index existence check
++        return False  # Assume index does not exist initially
++
++# Create a mock state and schema editor instance
++state = MockState()
++schema_editor = MockSchemaEditor()
++
++# Perform the migration operation
++add_index_operation.state_forwards(app_label="app1", state=state)
++add_index_operation.database_forwards(app_label="app1", schema_editor=schema_editor, from_state=None, to_state=state)
+\ No newline at end of file

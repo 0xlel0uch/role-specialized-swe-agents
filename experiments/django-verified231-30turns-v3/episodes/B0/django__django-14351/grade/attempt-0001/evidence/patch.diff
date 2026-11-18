@@ -1,0 +1,21 @@
+diff --git a/reproduce_error.py b/reproduce_error.py
+new file mode 100644
+index 0000000000..95c0c223cd
+--- /dev/null
++++ b/reproduce_error.py
+@@ -0,0 +1,14 @@
++from django.db.models import Q
++from property.models import PropertyGroup
++
++def reproduce_error():
++    management_agent = 342  # Replace with the actual management agent ID
++    property_groups = PropertyGroup.objects.agent_groups(management_agent)
++    queryset = PropertyGroup.objects.annotate(Count("agent__property_groups"))
++    queryset.filter(
++        Q(agent__property_groups__in=property_groups)
++        | Q(agent__property_groups__count=0)
++    ).distinct()
++
++if __name__ == "__main__":
++    reproduce_error()
+\ No newline at end of file

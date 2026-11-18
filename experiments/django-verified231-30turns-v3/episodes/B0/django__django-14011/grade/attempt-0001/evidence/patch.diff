@@ -1,0 +1,29 @@
+diff --git a/custom_live_server.py b/custom_live_server.py
+new file mode 100644
+index 0000000000..6174763fd7
+--- /dev/null
++++ b/custom_live_server.py
+@@ -0,0 +1,6 @@
++from django.test import LiveServerThread
++from wsgiref.simple_server import WSGIServer
++
++class NonThreadedLiveServerThread(LiveServerThread):
++    def _create_server(self):
++        return WSGIServer((self.host, self.port), QuietWSGIRequestHandler, allow_reuse_address=False)
+\ No newline at end of file
+diff --git a/reproduce_error.py b/reproduce_error.py
+new file mode 100644
+index 0000000000..ef91d234ae
+--- /dev/null
++++ b/reproduce_error.py
+@@ -0,0 +1,9 @@
++from django.test import LiveServerTestCase
++from django.urls import reverse
++import time
++
++from custom_live_server import NonThreadedLiveServerThread\n\nclass MyTest(NonThreadedLiveServerThread):\n    def _create_server(self):\n        return WSGIServer((self.host, self.port), QuietWSGIRequestHandler, allow_reuse_address=False)\n\n    def test_live_server(self):\n        response = self.client.get(reverse('admin:index'))\n        self.assertEqual(response.status_code, 200)\n        time.sleep(5)  # Simulate a long-running test
++    def test_live_server(self):
++        response = self.client.get(reverse('admin:index'))
++        self.assertEqual(response.status_code, 200)
++        time.sleep(5)  # Simulate a long-running test
+\ No newline at end of file

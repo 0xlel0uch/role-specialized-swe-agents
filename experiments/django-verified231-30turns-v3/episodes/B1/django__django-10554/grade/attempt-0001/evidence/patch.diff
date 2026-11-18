@@ -1,0 +1,30 @@
+diff --git a/dimension/models.py b/dimension/models.py
+new file mode 100644
+index 0000000000..0ef69f9b06
+--- /dev/null
++++ b/dimension/models.py
+@@ -0,0 +1,8 @@
++from django.db import models
++
++class Dimension(models.Model):
++    id = models.AutoField(primary_key=True)
++    order = models.IntegerField()
++
++    def __str__(self):
++        return f"Dimension: {self.id}"
+\ No newline at end of file
+diff --git a/django/db/models/query.py b/django/db/models/query.py
+index 1544beb613..428f7d1be5 100644
+--- a/django/db/models/query.py
++++ b/django/db/models/query.py
+@@ -929,7 +929,9 @@ class QuerySet:
+         # Clone the query to inherit the select list and everything
+         clone = self._chain()
+         # Clear limits and ordering so they can be reapplied
+-        clone.query.clear_ordering(True)
++        # Ensure that the ordering is preserved
++        if self.query.ordered:
++            clone.query.add_ordering(self.query.ordering)
+         clone.query.clear_limits()
+         clone.query.combined_queries = (self.query,) + tuple(qs.query for qs in other_qs)
+         clone.query.combinator = combinator

@@ -1,0 +1,80 @@
+2026-11-16 04:19:29,699 - INFO - Reuse verified immutable prebuilt image; image building disabled
+2026-11-16 04:19:29,699 - INFO - Creating container for django__django-12050...
+2026-11-16 04:19:29,745 - INFO - Container for django__django-12050 created: ec4443ad9a882d88fec6a765eabbd5cd3009ee42922c2f25afb200ce3d6ac821
+2026-11-16 04:19:29,873 - INFO - Container for django__django-12050 started: ec4443ad9a882d88fec6a765eabbd5cd3009ee42922c2f25afb200ce3d6ac821
+2026-11-16 04:19:29,873 - INFO - Intermediate patch for django__django-12050 written to logs/run_evaluation/prebuilt-control-5fe59c05945e4debb13f9e5531682478/reference/django__django-12050/patch.diff, now applying to container...
+2026-11-16 04:19:30,040 - INFO - Failed to apply patch to container, trying again...
+2026-11-16 04:19:30,086 - INFO - >>>>> Applied Patch:
+patching file django/db/models/sql/query.py
+
+2026-11-16 04:19:34,997 - INFO - Git diff before:
+diff --git a/django/db/models/sql/query.py b/django/db/models/sql/query.py
+index ea51912e8b..dd5889625f 100644
+--- a/django/db/models/sql/query.py
++++ b/django/db/models/sql/query.py
+@@ -1059,21 +1059,10 @@ class Query(BaseExpression):
+         elif isinstance(value, (list, tuple)):
+             # The items of the iterable may be expressions and therefore need
+             # to be resolved independently.
+-            resolved_values = []
+-            for sub_value in value:
+-                if hasattr(sub_value, 'resolve_expression'):
+-                    if isinstance(sub_value, F):
+-                        resolved_values.append(sub_value.resolve_expression(
+-                            self, reuse=can_reuse, allow_joins=allow_joins,
+-                            simple_col=simple_col,
+-                        ))
+-                    else:
+-                        resolved_values.append(sub_value.resolve_expression(
+-                            self, reuse=can_reuse, allow_joins=allow_joins,
+-                        ))
+-                else:
+-                    resolved_values.append(sub_value)
+-            value = tuple(resolved_values)
++            return type(value)(
++                self.resolve_lookup_value(sub_value, can_reuse, allow_joins, simple_col)
++                for sub_value in value
++            )
+         return value
+ 
+     def solve_lookup_type(self, lookup):
+2026-11-16 04:19:34,997 - INFO - Eval script for django__django-12050 written to logs/run_evaluation/prebuilt-control-5fe59c05945e4debb13f9e5531682478/reference/django__django-12050/eval.sh; copying to container...
+2026-11-16 04:19:42,074 - INFO - Test runtime: 6.96 seconds
+2026-11-16 04:19:42,075 - INFO - Test output for django__django-12050 written to logs/run_evaluation/prebuilt-control-5fe59c05945e4debb13f9e5531682478/reference/django__django-12050/test_output.txt
+2026-11-16 04:19:42,128 - INFO - Git diff after:
+diff --git a/django/db/models/sql/query.py b/django/db/models/sql/query.py
+index ea51912e8b..dd5889625f 100644
+--- a/django/db/models/sql/query.py
++++ b/django/db/models/sql/query.py
+@@ -1059,21 +1059,10 @@ class Query(BaseExpression):
+         elif isinstance(value, (list, tuple)):
+             # The items of the iterable may be expressions and therefore need
+             # to be resolved independently.
+-            resolved_values = []
+-            for sub_value in value:
+-                if hasattr(sub_value, 'resolve_expression'):
+-                    if isinstance(sub_value, F):
+-                        resolved_values.append(sub_value.resolve_expression(
+-                            self, reuse=can_reuse, allow_joins=allow_joins,
+-                            simple_col=simple_col,
+-                        ))
+-                    else:
+-                        resolved_values.append(sub_value.resolve_expression(
+-                            self, reuse=can_reuse, allow_joins=allow_joins,
+-                        ))
+-                else:
+-                    resolved_values.append(sub_value)
+-            value = tuple(resolved_values)
++            return type(value)(
++                self.resolve_lookup_value(sub_value, can_reuse, allow_joins, simple_col)
++                for sub_value in value
++            )
+         return value
+ 
+     def solve_lookup_type(self, lookup):
+2026-11-16 04:19:42,128 - INFO - Grading answer for django__django-12050...
+2026-11-16 04:19:42,130 - INFO - report: {'django__django-12050': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': True, 'tests_status': {'FAIL_TO_PASS': {'success': ['test_iterable_lookup_value (queries.test_query.TestQuery)'], 'failure': []}, 'PASS_TO_PASS': {'success': ['test_clone_select_related (queries.test_query.TestQuery)', 'test_complex_query (queries.test_query.TestQuery)', 'test_foreign_key (queries.test_query.TestQuery)', 'test_foreign_key_exclusive (queries.test_query.TestQuery)', 'test_foreign_key_f (queries.test_query.TestQuery)', 'test_multiple_fields (queries.test_query.TestQuery)', 'test_negated_nullable (queries.test_query.TestQuery)', 'test_simple_query (queries.test_query.TestQuery)', 'test_simplecol_query (queries.test_query.TestQuery)', 'test_transform (queries.test_query.TestQuery)'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for django__django-12050: resolved: True
+2026-11-16 04:19:42,130 - INFO - Attempting to stop container sweb.eval.django__django-12050.prebuilt-control-5fe59c05945e4debb13f9e5531682478...
+2026-11-16 04:19:57,304 - INFO - Attempting to remove container sweb.eval.django__django-12050.prebuilt-control-5fe59c05945e4debb13f9e5531682478...
+2026-11-16 04:19:57,346 - INFO - Container sweb.eval.django__django-12050.prebuilt-control-5fe59c05945e4debb13f9e5531682478 removed.

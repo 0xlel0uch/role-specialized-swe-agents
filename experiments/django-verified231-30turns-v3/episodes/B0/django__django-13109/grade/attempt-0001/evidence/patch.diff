@@ -1,0 +1,19 @@
+diff --git a/tests/reproduce_error.py b/tests/reproduce_error.py
+new file mode 100644
+index 0000000000..9627e3d187
+--- /dev/null
++++ b/tests/reproduce_error.py
+@@ -0,0 +1,12 @@
++from django import forms
++from models import FavoriteArticle
++
++class FavoriteArticleForm(forms.ModelForm):
++    class Meta:
++        model = FavoriteArticle
++        fields = '__all__'
++
++def reproduce_error():
++    form = FavoriteArticleForm()
++    form.fields['article'].queryset = FavoriteArticle._base_manager.all()
++    form.is_valid()  # This should raise an error if the validation is not working as expected
+\ No newline at end of file

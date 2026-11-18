@@ -1,0 +1,44 @@
+diff --git a/configure_settings.py b/configure_settings.py
+new file mode 100644
+index 0000000000..c6c5556d85
+--- /dev/null
++++ b/configure_settings.py
+@@ -0,0 +1,12 @@
++import os
++import django
++
++# Set the DJANGO_SETTINGS_MODULE environment variable
++os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'django.settings')
++
++# Configure Django settings
++django.setup()
++
++# Run the reproduce script
++from reproduce_error import query
++print(query.query)
+\ No newline at end of file
+diff --git a/reproduce_error.py b/reproduce_error.py
+new file mode 100644
+index 0000000000..d29195e51d
+--- /dev/null
++++ b/reproduce_error.py
+@@ -0,0 +1,18 @@
++import django
++from django.utils import timezone
++from django.db.models import F
++from django.db.models.functions import Trunc
++
++# Set the time zone to "Etc/GMT-10"
++django.setup()
++timezone.activate('Etc/GMT-10')
++
++# Create a model instance with a start_at field
++class MyModel(models.Model):
++    start_at = models.DateTimeField()
++
++# Create a query to truncate the start_at field
++query = MyModel.objects.annotate(date=Trunc('start_at', 'day'))
++
++# Print the query
++print(query.query)
+\ No newline at end of file

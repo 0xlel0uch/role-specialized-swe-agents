@@ -1,0 +1,15 @@
+diff --git a/django/utils/formats.py b/django/utils/formats.py
+index 3f38322d84..bac37abc9e 100644
+--- a/django/utils/formats.py
++++ b/django/utils/formats.py
+@@ -139,6 +139,11 @@ def get_format(format_type, lang=None, use_l10n=None):
+         for iso_input in ISO_INPUT_FORMATS.get(format_type, ()):
+             if iso_input not in val:
+                 val.append(iso_input)
++    
++    # Check if the value is a lazy object and handle it
++    if isinstance(val, lazy):
++        val = val()
++    
+     _format_cache[cache_key] = val
+     return val

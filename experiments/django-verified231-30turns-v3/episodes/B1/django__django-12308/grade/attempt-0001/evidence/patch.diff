@@ -1,0 +1,52 @@
+diff --git a/django/contrib/admin/utils.py b/django/contrib/admin/utils.py
+index e4ddc8f017..cecfdd3e62 100644
+--- a/django/contrib/admin/utils.py
++++ b/django/contrib/admin/utils.py
+@@ -398,6 +398,16 @@ def display_for_field(value, field, empty_value_display):
+         return formats.number_format(value)
+     elif isinstance(field, models.FileField) and value:
+         return format_html('<a href="{}">{}</a>', value.url, value)
++    elif isinstance(field, models.JSONField):
++        try:
++            # Attempt to load the value as a JSON object
++            import json
++            value = json.loads(value)
++        except (json.JSONDecodeError, TypeError):
++            # If it's not valid JSON, leave it as is
++            pass
++        # Display the value in a way that is valid JSON
++        return format_html('<pre>{}</pre>'.format(json.dumps(value, indent=2)))
+     else:
+         return display_for_value(value, empty_value_display)
+ 
+diff --git a/test_project b/test_project
+new file mode 100644
+index 0000000000..c607d0cacc
+--- /dev/null
++++ b/test_project
+@@ -0,0 +1,24 @@
++import os
++import django
++from django.db import models
++from django.contrib import admin
++
++# Define a simple model with a JSONField
++class TestModel(models.Model):
++    json_field = models.JSONField()
++
++# Define the admin interface for the model
++class TestModelAdmin(admin.ModelAdmin):
++    readonly_fields = ('json_field',)
++
++# Register the model and admin interface
++admin.site.register(TestModel, TestModelAdmin)
++
++# Create a test instance of the model
++test_instance = TestModel(json_field='{"foo": "bar"}')
++test_instance.save()
++
++# Start the Django development server
++if __name__ == '__main__':
++    os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'test_project.settings')
++    print("Starting development server at http://127.0.0.1:8000/admin/testmodel/1/change/")
+\ No newline at end of file

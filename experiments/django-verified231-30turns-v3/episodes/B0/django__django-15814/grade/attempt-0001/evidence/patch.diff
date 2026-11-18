@@ -1,0 +1,16 @@
+diff --git a/reproduce_error.py b/reproduce_error.py
+new file mode 100644
+index 0000000000..420368f277
+--- /dev/null
++++ b/reproduce_error.py
+@@ -0,0 +1,9 @@
++from django.core.management.base import BaseCommand
++from project.users.models import AnotherModel, ProxyCustomModel
++
++class Command(BaseCommand):
++    help = 'Reproduce the error'
++
++    def handle(self, *args, **options):
++        objs = list(AnotherModel.objects.select_related("custom").only("custom__name").all())
++        self.stdout.write(self.style.SUCCESS('Successfully reproduced the error'))
+\ No newline at end of file

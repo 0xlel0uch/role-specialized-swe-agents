@@ -1,0 +1,22 @@
+diff --git a/reproduce_error.py b/reproduce_error.py
+new file mode 100644
+index 0000000000..002c38e320
+--- /dev/null
++++ b/reproduce_error.py
+@@ -0,0 +1,15 @@
++import os
++from django.conf import settings
++from django.core.management import execute_from_command_line
++
++# Set up Django settings
++os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'django.settings')
++settings.configure()
++
++# Create a fixture directory with Path instances
++from pathlib import Path
++fixture_dir = Path('/path/to/fixture/dir')
++settings.FIXTURE_DIRS = [fixture_dir]
++
++# Load data to reproduce the error
++execute_from_command_line(['manage.py', 'loaddata', 'fixture1.json', 'fixture2.json'])
+\ No newline at end of file

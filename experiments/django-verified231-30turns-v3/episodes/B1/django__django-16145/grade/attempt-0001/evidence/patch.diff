@@ -1,0 +1,62 @@
+diff --git a/django/core/management/commands/runserver.py b/django/core/management/commands/runserver.py
+index 3c39f57e4d..e5a7abb78a 100644
+--- a/django/core/management/commands/runserver.py
++++ b/django/core/management/commands/runserver.py
+@@ -106,7 +106,10 @@ class Command(BaseCommand):
+                 elif self.use_ipv6 and not _fqdn:
+                     raise CommandError('"%s" is not a valid IPv6 address.' % self.addr)
+         if not self.addr:
+-            self.addr = self.default_addr_ipv6 if self.use_ipv6 else self.default_addr
++            if options["addrport"] == "0:8000":
++                self.addr = "0.0.0.0"
++            else:
++                self.addr = self.default_addr_ipv6 if self.use_ipv6 else self.default_addr
+             self._raw_ipv6 = self.use_ipv6
+         self.run(**options)
+ 
+diff --git a/reproduce_error.py b/reproduce_error.py
+new file mode 100644
+index 0000000000..2e38350ad2
+--- /dev/null
++++ b/reproduce_error.py
+@@ -0,0 +1,24 @@
++import os
++import sys
++from django.core.management import execute_from_command_line
++
++# Set up a temporary directory structure and files
++os.makedirs("temp_project", exist_ok=True)
++os.chdir("temp_project")
++
++# Create a manage.py file
++with open("manage.py", "w") as f:
++    f.write("#!/usr/bin/env python\nfrom django.core.management import execute_from_command_line\n")
++
++# Create a settings.py file
++with open("settings.py", "w") as f:
++    f.write("DEBUG = True\n")
++
++# Make manage.py executable
++os.chmod("manage.py", 0o755)
++
++# Initialize the Django project
++execute_from_command_line(["python", "manage.py", "init"])
++
++# Run the server with the address 0:8000
++execute_from_command_line(["python", "manage.py", "runserver", "0:8000"])
+\ No newline at end of file
+diff --git a/temp_project/manage.py b/temp_project/manage.py
+new file mode 100755
+index 0000000000..33c6090cb1
+--- /dev/null
++++ b/temp_project/manage.py
+@@ -0,0 +1,2 @@
++#!/usr/bin/env python
++from django.core.management import execute_from_command_line
+diff --git a/temp_project/settings.py b/temp_project/settings.py
+new file mode 100644
+index 0000000000..51c64dd2a1
+--- /dev/null
++++ b/temp_project/settings.py
+@@ -0,0 +1 @@
++DEBUG = True

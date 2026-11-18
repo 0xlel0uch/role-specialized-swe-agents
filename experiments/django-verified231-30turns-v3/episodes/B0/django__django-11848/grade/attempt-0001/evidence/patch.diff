@@ -1,0 +1,91 @@
+diff --git a/django/utils/http.py b/django/utils/http.py
+index 572cfb4347..d595f0d010 100644
+--- a/django/utils/http.py
++++ b/django/utils/http.py
+@@ -156,6 +156,49 @@ def http_date(epoch_seconds=None):
+ 
+ 
+ def parse_http_date(date):
++    import time
++    import re
++
++    # Regular expression to match HTTP date format
++    date_re = re.compile(r'(?P<weekday>\w{3}), (?P<day>\d{2}) (?P<month>\w{3}) (?P<year>\d{2,4}) (?P<hour>\d{2}):(?P<minute>\d{2}):(?P<second>\d{2}) GMT')
++
++    match = date_re.match(date)
++    if not match:
++        raise ValueError("%r is not in a valid HTTP date format" % date)
++
++    weekday, day, month, year, hour, minute, second = match.groups()
++
++    # Convert month to number
++    month_dict = {
++        'Jan': 1, 'Feb': 2, 'Mar': 3, 'Apr': 4, 'May': 5, 'Jun': 6,
++        'Jul': 7, 'Aug': 8, 'Sep': 9, 'Oct': 10, 'Nov': 11, 'Dec': 12
++    }
++    month_num = month_dict[month]
++
++    # Convert day to integer
++    day_num = int(day)
++
++    # Convert year to integer
++    year_num = int(year)
++
++    # Handle two-digit year
++    if year_num < 100:
++        current_year = time.localtime().tm_year
++        if year_num > current_year % 100:
++            year_num += (current_year // 100) * 100 - 100
++
++    # Convert hour, minute, and second to integers
++    hour_num = int(hour)
++    minute_num = int(minute)
++    second_num = int(second)
++
++    # Create a struct_time object
++    struct_time = time.struct_time((year_num, month_num, day_num, hour_num, minute_num, second_num, 0, 0, -1))
++
++    # Convert struct_time to timestamp
++    timestamp = time.mktime(struct_time)
++
++    return timestamp
+     """
+     Parse a date format as specified by HTTP RFC7231 section 7.1.1.1.
+ 
+diff --git a/reproduce_error.py b/reproduce_error.py
+new file mode 100644
+index 0000000000..7a042140aa
+--- /dev/null
++++ b/reproduce_error.py
+@@ -0,0 +1,5 @@
++import django.utils.http
++
++date_string = "Sun, 01 Jan 69 00:00:00 GMT"
++parsed_date = django.utils.http.parse_http_date(date_string)
++print(parsed_date)
+\ No newline at end of file
+diff --git a/reproduce_error_edge_cases.py b/reproduce_error_edge_cases.py
+new file mode 100644
+index 0000000000..dd8683dfde
+--- /dev/null
++++ b/reproduce_error_edge_cases.py
+@@ -0,0 +1,18 @@
++import django.utils.http
++import time
++
++# Current year
++current_year = time.localtime().tm_year
++date_string_current = f"Sun, 01 Jan {current_year} 00:00:00 GMT"
++parsed_date_current = django.utils.http.parse_http_date(date_string_current)
++print(f"Current year date: {parsed_date_current}")
++
++# Previous year
++date_string_previous = f"Sun, 01 Jan {current_year - 1} 00:00:00 GMT"
++parsed_date_previous = django.utils.http.parse_http_date(date_string_previous)
++print(f"Previous year date: {parsed_date_previous}")
++
++# Future year
++date_string_future = f"Sun, 01 Jan {current_year + 1} 00:00:00 GMT"
++parsed_date_future = django.utils.http.parse_http_date(date_string_future)
++print(f"Future year date: {parsed_date_future}")
+\ No newline at end of file

@@ -1,0 +1,29 @@
+diff --git a/reproduce_error.log b/reproduce_error.log
+new file mode 100644
+index 0000000000..0658e423e7
+--- /dev/null
++++ b/reproduce_error.log
+@@ -0,0 +1,7 @@
++Traceback (most recent call last):
++  File "/workspace/django__django__5.0/tests/reproduce_error.py", line 9, in <module>
++    reproduce_error()
++  File "/workspace/django__django__5.0/tests/reproduce_error.py", line 6, in reproduce_error
++    print(settings._wrapped._settings_cache)
++          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++AttributeError: 'object' object has no attribute '_settings_cache'
+diff --git a/tests/reproduce_error.py b/tests/reproduce_error.py
+new file mode 100644
+index 0000000000..8a7200cf43
+--- /dev/null
++++ b/tests/reproduce_error.py
+@@ -0,0 +1,9 @@
++from django.apps import apps
++from django.conf import settings
++
++def reproduce_error():
++    apps.clear_cache()
++    print(settings._wrapped._settings_cache)
++
++if __name__ == '__main__':
++    reproduce_error()
+\ No newline at end of file

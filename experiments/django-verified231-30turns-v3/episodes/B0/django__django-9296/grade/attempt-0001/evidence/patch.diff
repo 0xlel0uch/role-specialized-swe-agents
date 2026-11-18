@@ -1,0 +1,61 @@
+diff --git a/django/core/paginator.py b/django/core/paginator.py
+index 1f92da5d4f..de852bc50c 100644
+--- a/django/core/paginator.py
++++ b/django/core/paginator.py
+@@ -64,7 +64,27 @@ class Paginator:
+             number = self.num_pages
+         return self.page(number)
+ 
+-    def page(self, number):
++    def __iter__(self):
++    for page_num in self.page_range:
++        yield self.page(page_num)
++    for page_num in self.page_range:
++        yield self.page(page_num)
++    for page_num in self.page_range:
++        yield self.page(page_num)
++    for page_num in self.page_range:
++        yield self.page(page_num)
++    for page_num in self.page_range:
++        yield self.page(page_num)
++    for page_num in self.page_range:
++        yield self.page(page_num)
++    for page_num in self.page_range:
++        yield self.page(page_num)
++    for page_num in self.page_range:
++        yield self.page(page_num)
++    for page_num in self.page_range:
++        yield self.page(page_num)
++
++def page(self, number):
+         """Return a Page object for the given 1-based page number."""
+         number = self.validate_number(number)
+         bottom = (number - 1) * self.per_page
+diff --git a/django/views/reproduce_error.py b/django/views/reproduce_error.py
+new file mode 100644
+index 0000000000..c916074301
+--- /dev/null
++++ b/django/views/reproduce_error.py
+@@ -0,0 +1,8 @@
++from django.http import HttpResponse
++from django.core.paginator import Paginator
++
++def reproduce_error(request):
++    object_list = list(range(1, 101))
++    paginator = Paginator(object_list, 10)
++    page_numbers = list(paginator)
++    return HttpResponse(f"Page numbers: {page_numbers}")
+\ No newline at end of file
+diff --git a/reproduce_error.log b/reproduce_error.log
+new file mode 100644
+index 0000000000..62aac045d4
+--- /dev/null
++++ b/reproduce_error.log
+@@ -0,0 +1,7 @@
++Traceback (most recent call last):
++  File "/testbed/django/views/reproduce_error.py", line 2, in <module>
++    from django.core.paginator import Paginator
++  File "/testbed/django/core/paginator.py", line 68
++    for page_num in self.page_range:
++      ^
++IndentationError: expected an indented block

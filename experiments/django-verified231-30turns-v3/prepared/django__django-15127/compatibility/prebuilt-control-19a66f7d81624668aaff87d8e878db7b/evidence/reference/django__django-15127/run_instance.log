@@ -1,0 +1,66 @@
+2026-11-17 07:43:30,818 - INFO - Reuse verified immutable prebuilt image; image building disabled
+2026-11-17 07:43:30,818 - INFO - Creating container for django__django-15127...
+2026-11-17 07:43:30,851 - INFO - Container for django__django-15127 created: 0dc7f745c56100766f6a09986472d3780bbc1e27667c2145a446209f36faa0dd
+2026-11-17 07:43:30,969 - INFO - Container for django__django-15127 started: 0dc7f745c56100766f6a09986472d3780bbc1e27667c2145a446209f36faa0dd
+2026-11-17 07:43:30,969 - INFO - Intermediate patch for django__django-15127 written to logs/run_evaluation/prebuilt-control-19a66f7d81624668aaff87d8e878db7b/reference/django__django-15127/patch.diff, now applying to container...
+2026-11-17 07:43:31,141 - INFO - Failed to apply patch to container, trying again...
+2026-11-17 07:43:31,183 - INFO - >>>>> Applied Patch:
+patching file django/contrib/messages/apps.py
+
+2026-11-17 07:43:32,018 - INFO - Git diff before:
+diff --git a/django/contrib/messages/apps.py b/django/contrib/messages/apps.py
+index 0ff25d3885..064b9a4bde 100644
+--- a/django/contrib/messages/apps.py
++++ b/django/contrib/messages/apps.py
+@@ -1,7 +1,18 @@
+ from django.apps import AppConfig
++from django.contrib.messages.storage import base
++from django.contrib.messages.utils import get_level_tags
++from django.test.signals import setting_changed
+ from django.utils.translation import gettext_lazy as _
+ 
+ 
++def update_level_tags(setting, **kwargs):
++    if setting == 'MESSAGE_TAGS':
++        base.LEVEL_TAGS = get_level_tags()
++
++
+ class MessagesConfig(AppConfig):
+     name = 'django.contrib.messages'
+     verbose_name = _("Messages")
++
++    def ready(self):
++        setting_changed.connect(update_level_tags)
+2026-11-17 07:43:32,018 - INFO - Eval script for django__django-15127 written to logs/run_evaluation/prebuilt-control-19a66f7d81624668aaff87d8e878db7b/reference/django__django-15127/eval.sh; copying to container...
+2026-11-17 07:43:38,344 - INFO - Test runtime: 6.21 seconds
+2026-11-17 07:43:38,344 - INFO - Test output for django__django-15127 written to logs/run_evaluation/prebuilt-control-19a66f7d81624668aaff87d8e878db7b/reference/django__django-15127/test_output.txt
+2026-11-17 07:43:38,395 - INFO - Git diff after:
+diff --git a/django/contrib/messages/apps.py b/django/contrib/messages/apps.py
+index 0ff25d3885..064b9a4bde 100644
+--- a/django/contrib/messages/apps.py
++++ b/django/contrib/messages/apps.py
+@@ -1,7 +1,18 @@
+ from django.apps import AppConfig
++from django.contrib.messages.storage import base
++from django.contrib.messages.utils import get_level_tags
++from django.test.signals import setting_changed
+ from django.utils.translation import gettext_lazy as _
+ 
+ 
++def update_level_tags(setting, **kwargs):
++    if setting == 'MESSAGE_TAGS':
++        base.LEVEL_TAGS = get_level_tags()
++
++
+ class MessagesConfig(AppConfig):
+     name = 'django.contrib.messages'
+     verbose_name = _("Messages")
++
++    def ready(self):
++        setting_changed.connect(update_level_tags)
+2026-11-17 07:43:38,395 - INFO - Grading answer for django__django-15127...
+2026-11-17 07:43:38,398 - INFO - report: {'django__django-15127': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': True, 'tests_status': {'FAIL_TO_PASS': {'success': ['test_override_settings_level_tags (messages_tests.tests.TestLevelTags)'], 'failure': []}, 'PASS_TO_PASS': {'success': ['test_eq (messages_tests.tests.MessageTests)'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for django__django-15127: resolved: True
+2026-11-17 07:43:38,398 - INFO - Attempting to stop container sweb.eval.django__django-15127.prebuilt-control-19a66f7d81624668aaff87d8e878db7b...
+2026-11-17 07:43:53,543 - INFO - Attempting to remove container sweb.eval.django__django-15127.prebuilt-control-19a66f7d81624668aaff87d8e878db7b...
+2026-11-17 07:43:53,581 - INFO - Container sweb.eval.django__django-15127.prebuilt-control-19a66f7d81624668aaff87d8e878db7b removed.

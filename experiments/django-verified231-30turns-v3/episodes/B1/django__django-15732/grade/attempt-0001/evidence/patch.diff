@@ -1,0 +1,40 @@
+diff --git a/django/db/models/constraints.py b/django/db/models/constraints.py
+index 9949b50b1e..7ca9174bf1 100644
+--- a/django/db/models/constraints.py
++++ b/django/db/models/constraints.py
+@@ -241,15 +241,26 @@ class UniqueConstraint(BaseConstraint):
+             model._meta.get_field(field_name).column for field_name in self.include
+         ]
+         expressions = self._get_index_expressions(model, schema_editor)
+-        return schema_editor._delete_unique_sql(
+-            model,
+-            self.name,
+-            condition=condition,
+-            deferrable=self.deferrable,
+-            include=include,
+-            opclasses=self.opclasses,
+-            expressions=expressions,
+-        )
++        # Get all unique constraints on the model
++        unique_constraints = schema_editor.get_constraints(model, type='unique')
++        # Filter out the constraint we want to remove
++        constraints_to_remove = [
++            constraint for constraint in unique_constraints
++            if constraint.name == self.name
++        ]
++        # Remove each constraint individually
++        sql_statements = []
++        for constraint in constraints_to_remove:
++            sql_statements.append(schema_editor._delete_unique_sql(
++                model,
++                constraint.name,
++                condition=condition,
++                deferrable=self.deferrable,
++                include=include,
++                opclasses=self.opclasses,
++                expressions=expressions,
++            ))
++        return '\n'.join(sql_statements)
+ 
+     def __repr__(self):
+         return "<%s:%s%s%s%s%s%s%s>" % (

@@ -1,0 +1,18 @@
+diff --git a/tests/test_query.py b/tests/test_query.py
+new file mode 100644
+index 0000000000..4f56296322
+--- /dev/null
++++ b/tests/test_query.py
+@@ -0,0 +1,11 @@
++from django.db import models
++from django.test import TestCase
++
++class MyModel(models.Model):
++    name = models.CharField(max_length=100)
++
++class QueryTest(TestCase):
++    def test_resolve_lookup_value(self):
++        my_model = MyModel.objects.create(name='test')
++        result = Query.resolve_lookup_value(my_model, 'name', ['test'])
++        self.assertEqual(result, ('test',))
+\ No newline at end of file

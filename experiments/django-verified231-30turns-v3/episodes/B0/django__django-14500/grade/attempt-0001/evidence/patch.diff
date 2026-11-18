@@ -1,0 +1,38 @@
+diff --git a/django/reproduce_error.py b/django/reproduce_error.py
+new file mode 100644
+index 0000000000..537ddcb8f8
+--- /dev/null
++++ b/django/reproduce_error.py
+@@ -0,0 +1,31 @@
++import os
++from django.db import migrations
++
++def unapply_squashed_migration(apps, schema_editor):
++    # Replace 'app_name' with the actual app name
++    app_name = 'your_app_name'
++    # Replace 'squashed_migration_name' with the actual squashed migration name
++    squashed_migration_name = '0001_squashed_migration'
++    # Replace 'replaced_migration_name' with the actual replaced migration name
++    replaced_migration_name = '0002_replaced_migration'
++
++    # Get the migration module
++    migration_module = apps.get_app_config(app_name).migrations_module
++
++    # Get the squashed migration
++    squashed_migration = getattr(migration_module, squashed_migration_name)
++
++    # Get the replaced migration
++    replaced_migration = getattr(migration_module, replaced_migration_name)
++
++    # Unapply the squashed migration
++    squashed_migration.operations = []
++
++    # Apply the replaced migration
++    replaced_migration.operations = []
++
++    # Save the changes
++    apps.get_app_config(app_name).migrations_module = migration_module
++
++if __name__ == '__main__':
++    unapply_squashed_migration(None, None)
+\ No newline at end of file

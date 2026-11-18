@@ -1,0 +1,46 @@
+2026-11-16 20:33:17,138 - INFO - Reuse verified immutable prebuilt image; image building disabled
+2026-11-16 20:33:17,139 - INFO - Creating container for django__django-13820...
+2026-11-16 20:33:17,206 - INFO - Container for django__django-13820 created: b97499101767e7c9b30c81507f0b3fa2c3d828c6e7794e698d9233a572bd7366
+2026-11-16 20:33:17,334 - INFO - Container for django__django-13820 started: b97499101767e7c9b30c81507f0b3fa2c3d828c6e7794e698d9233a572bd7366
+2026-11-16 20:33:17,334 - INFO - Intermediate patch for django__django-13820 written to logs/run_evaluation/batch-d5bbb918f72c4d429c6e6d289f24e2ee/batch-80ee337e90f8-B0-django__django-13820/django__django-13820/patch.diff, now applying to container...
+2026-11-16 20:33:17,504 - INFO - Failed to apply patch to container, trying again...
+2026-11-16 20:33:17,547 - INFO - >>>>> Applied Patch:
+patching file django/db/migrations/loader.py
+
+2026-11-16 20:33:21,774 - INFO - Git diff before:
+diff --git a/django/db/migrations/loader.py b/django/db/migrations/loader.py
+index 95a5062ec9..30e9f47dd5 100644
+--- a/django/db/migrations/loader.py
++++ b/django/db/migrations/loader.py
+@@ -90,7 +90,7 @@ class MigrationLoader:
+             else:
+                 # Empty directories are namespaces.
+                 # getattr() needed on PY36 and older (replace w/attribute access).
+-                if getattr(module, '__file__', None) is None:
++                if not isinstance(module.__path__, list) or getattr(module, '__file__', None) is None:
+                     self.unmigrated_apps.add(app_config.label)
+                     continue
+                 # Module is not a package (e.g. migrations.py).
+2026-11-16 20:33:21,774 - INFO - Eval script for django__django-13820 written to logs/run_evaluation/batch-d5bbb918f72c4d429c6e6d289f24e2ee/batch-80ee337e90f8-B0-django__django-13820/django__django-13820/eval.sh; copying to container...
+2026-11-16 20:33:29,136 - INFO - Test runtime: 7.24 seconds
+2026-11-16 20:33:29,136 - INFO - Test output for django__django-13820 written to logs/run_evaluation/batch-d5bbb918f72c4d429c6e6d289f24e2ee/batch-80ee337e90f8-B0-django__django-13820/django__django-13820/test_output.txt
+2026-11-16 20:33:29,191 - INFO - Git diff after:
+diff --git a/django/db/migrations/loader.py b/django/db/migrations/loader.py
+index 95a5062ec9..30e9f47dd5 100644
+--- a/django/db/migrations/loader.py
++++ b/django/db/migrations/loader.py
+@@ -90,7 +90,7 @@ class MigrationLoader:
+             else:
+                 # Empty directories are namespaces.
+                 # getattr() needed on PY36 and older (replace w/attribute access).
+-                if getattr(module, '__file__', None) is None:
++                if not isinstance(module.__path__, list) or getattr(module, '__file__', None) is None:
+                     self.unmigrated_apps.add(app_config.label)
+                     continue
+                 # Module is not a package (e.g. migrations.py).
+2026-11-16 20:33:29,191 - INFO - Grading answer for django__django-13820...
+2026-11-16 20:33:29,194 - INFO - report: {'django__django-13820': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': False, 'tests_status': {'FAIL_TO_PASS': {'success': [], 'failure': ['test_loading_package_without__file__ (migrations.test_loader.LoaderTests)']}, 'PASS_TO_PASS': {'success': ['test_apply (migrations.test_loader.RecorderTests)', 'test_invalid (migrations.test_loader.PycLoaderTests)', 'test_valid (migrations.test_loader.PycLoaderTests)', 'test_check_consistent_history (migrations.test_loader.LoaderTests)', 'test_check_consistent_history_squashed (migrations.test_loader.LoaderTests)', 'test_explicit_missing_module (migrations.test_loader.LoaderTests)', "Files prefixed with underscore, tilde, or dot aren't loaded.", 'test_load (migrations.test_loader.LoaderTests)', 'test_load_empty_dir (migrations.test_loader.LoaderTests)', 'test_load_import_error (migrations.test_loader.LoaderTests)', 'test_load_unmigrated_dependency (migrations.test_loader.LoaderTests)', 'Migration directories without an __init__.py file are ignored.', 'Tests loading a squashed migration', 'Tests loading a complex set of squashed migrations', 'test_loading_squashed_complex_multi_apps (migrations.test_loader.LoaderTests)', 'test_loading_squashed_complex_multi_apps_partially_applied (migrations.test_loader.LoaderTests)', 'Tests loading a complex but erroneous set of squashed migrations', 'Tests loading a squashed migration with a new migration referencing it', 'test_marked_as_migrated (migrations.test_loader.LoaderTests)', 'test_marked_as_unmigrated (migrations.test_loader.LoaderTests)', 'Tests prefix name matching', 'test_plan_handles_repeated_migrations (migrations.test_loader.LoaderTests)', 'test_run_before (migrations.test_loader.LoaderTests)'], 'failure': ['test_load_module_file (migrations.test_loader.LoaderTests)']}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for django__django-13820: resolved: False
+2026-11-16 20:33:29,194 - INFO - Attempting to stop container sweb.eval.django__django-13820.batch-d5bbb918f72c4d429c6e6d289f24e2ee...
+2026-11-16 20:33:44,403 - INFO - Attempting to remove container sweb.eval.django__django-13820.batch-d5bbb918f72c4d429c6e6d289f24e2ee...
+2026-11-16 20:33:44,453 - INFO - Container sweb.eval.django__django-13820.batch-d5bbb918f72c4d429c6e6d289f24e2ee removed.

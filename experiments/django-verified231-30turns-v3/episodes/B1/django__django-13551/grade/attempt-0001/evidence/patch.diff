@@ -1,0 +1,52 @@
+diff --git a/django/contrib/auth/tokens.py b/django/contrib/auth/tokens.py
+index 93e2d71af2..fda2d10da1 100644
+--- a/django/contrib/auth/tokens.py
++++ b/django/contrib/auth/tokens.py
+@@ -94,7 +94,7 @@ class PasswordResetTokenGenerator:
+         # Truncate microseconds so that tokens are consistent even if the
+         # database doesn't support microseconds.
+         login_timestamp = '' if user.last_login is None else user.last_login.replace(microsecond=0, tzinfo=None)
+-        return str(user.pk) + user.password + str(login_timestamp) + str(timestamp)
++        return str(user.pk) + user.password + str(login_timestamp) + str(timestamp) + user.email
+ 
+     def _num_seconds(self, dt):
+         return int((dt - datetime(2001, 1, 1)).total_seconds())
+diff --git a/myproject b/myproject
+new file mode 100644
+index 0000000000..2d73c9f6a9
+--- /dev/null
++++ b/myproject
+@@ -0,0 +1,13 @@
++# myproject/__init__.py
++from django.conf import settings
++
++# myproject/settings.py
++import os
++
++os.environ['DJANGO_SETTINGS_MODULE'] = 'myproject.settings'
++
++# myproject/urls.py
++from django.urls import path
++
++# myproject/wsgi.py
++from django.core.wsgi import get_wsgi_application
+\ No newline at end of file
+diff --git a/setup_settings.py b/setup_settings.py
+new file mode 100644
+index 0000000000..2addfddd9d
+--- /dev/null
++++ b/setup_settings.py
+@@ -0,0 +1,12 @@
++# myproject/settings.py
++
++import os
++
++# Set the secret key
++os.environ['DJANGO_SECRET_KEY'] = 'your-secret-key'
++
++# Set the installed apps
++INSTALLED_APPS = ['django.contrib.auth']
++
++# Set the password reset timeout
++PASSWORD_RESET_TIMEOUT = 3600  # 1 hour
+\ No newline at end of file

@@ -1,0 +1,22 @@
+diff --git a/django/core/management/commands/runserver.py b/django/core/management/commands/runserver.py
+index 3c39f57e4d..48968f8e6e 100644
+--- a/django/core/management/commands/runserver.py
++++ b/django/core/management/commands/runserver.py
+@@ -11,7 +11,7 @@ from django.core.servers.basehttp import WSGIServer, get_internal_wsgi_applicati
+ from django.utils import autoreload
+ from django.utils.regex_helper import _lazy_re_compile
+ 
+-naiveip_re = _lazy_re_compile(
++naiveip_re = _lazy_re_compile(r"""^(?:(?P<addr>(?P<ipv4>\d{1,3}(?:\.\d{1,3}){3}) | (?P<ipv6>\[[a-fA-F0-9:]+\]) | (?P<fqdn>[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*) | 0):)?(?P<port>\d+)$""", re.X)(r"""^(?:(?P<addr>(?P<ipv4>\d{1,3}(?:\.\d{1,3}){3}) | (?P<ipv6>\[[a-fA-F0-9:]+\]) | (?P<fqdn>[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*) | 0):)?(?P<port>\d+)$""", re.X)(r"""^(?:(?P<addr>(?P<ipv4>\d{1,3}(?:\.\d{1,3}){3}) | (?P<ipv6>\[[a-fA-F0-9:]+\]) | (?P<fqdn>[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*) | 0):)?(?P<port>\d+)$""", re.X)(r"""^(?:(?P<addr>(?P<ipv4>\d{1,3}(?:\.\d{1,3}){3}) | (?P<ipv6>\[[a-fA-F0-9:]+\]) | (?P<fqdn>[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*) | 0):)?(?P<port>\d+)$""", re.X)(r"""^(?:(?P<addr>(?P<ipv4>\d{1,3}(?:\.\d{1,3}){3}) | (?P<ipv6>\[[a-fA-F0-9:]+\]) | (?P<fqdn>[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*) | 0):)?(?P<port>\d+)$""", re.X)(
+     r"""^(?:
+ (?P<addr>
+     (?P<ipv4>\d{1,3}(?:\.\d{1,3}){3}) |         # IPv4 address
+@@ -90,7 +90,7 @@ class Command(BaseCommand):
+             self.port = self.default_port
+         else:
+             m = re.match(naiveip_re, options["addrport"])
+-            if m is None:
++            if m is None or m.group('addr') == '0':
+                 raise CommandError(
+                     '"%s" is not a valid port number '
+                     "or address:port pair." % options["addrport"]

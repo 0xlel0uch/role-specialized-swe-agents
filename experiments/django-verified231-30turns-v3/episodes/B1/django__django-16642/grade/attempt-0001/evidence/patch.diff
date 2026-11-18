@@ -1,0 +1,19 @@
+diff --git a/django/http/response.py b/django/http/response.py
+index f62dec8ce9..4849181da0 100644
+--- a/django/http/response.py
++++ b/django/http/response.py
+@@ -560,6 +560,14 @@ class FileResponse(StreamingHttpResponse):
+         )
+         super().__init__(*args, **kwargs)
+ 
++        # Guess the MIME type based on the file extension
++        if self.filename:
++            _, ext = os.path.splitext(self.filename)
++            if ext:
++                guessed_type, _ = mimetypes.guess_type(ext)
++                if guessed_type:
++                    self.headers["Content-Type"] = guessed_type
++
+     def _set_streaming_content(self, value):
+         if not hasattr(value, "read"):
+             self.file_to_stream = None

@@ -1,0 +1,86 @@
+diff --git a/django/forms/models.py b/django/forms/models.py
+index d157c291ef..07818574f8 100644
+--- a/django/forms/models.py
++++ b/django/forms/models.py
+@@ -83,7 +83,7 @@ def model_to_dict(instance, fields=None, exclude=None):
+     for f in chain(opts.concrete_fields, opts.private_fields, opts.many_to_many):
+         if not getattr(f, 'editable', False):
+             continue
+-        if fields and f.name not in fields:
++        if fields is not None and fields and f.name not in fields:
+             continue
+         if exclude and f.name in exclude:
+             continue
+diff --git a/test_model_to_dict.py b/test_model_to_dict.py
+new file mode 100644
+index 0000000000..8d454de267
+--- /dev/null
++++ b/test_model_to_dict.py
+@@ -0,0 +1,66 @@
++from django.conf import settings
++from django.db import models
++from django.forms.models import model_to_dict
++
++# Configure settings manually
++settings.configure(
++    INSTALLED_APPS=[
++        'django.contrib.admin',
++        'django.contrib.auth',
++        'django.contrib.contenttypes',
++        'django.contrib.sessions',
++        'django.contrib.messages',
++        'django.contrib.staticfiles',
++    ],
++    DATABASES={
++        'default': {
++            'ENGINE': 'django.db.backends.sqlite3',
++            'NAME': ':memory:',
++        }
++    },
++    SECRET_KEY='testsecret',
++    DEBUG=True,
++)
++
++def create_test_model():
++    class TestModel(models.Model):
++        name = models.CharField(max_length=100)
++        age = models.IntegerField()
++    return TestModel
++
++from django.db import models
++
++# Configure settings manually
++settings.configure(
++    INSTALLED_APPS=[
++        'django.contrib.admin',
++        'django.contrib.auth',
++        'django.contrib.contenttypes',
++        'django.contrib.sessions',
++        'django.contrib.messages',
++        'django.contrib.staticfiles',
++    ],
++    DATABASES={
++        'default': {
++            'ENGINE': 'django.db.backends.sqlite3',
++            'NAME': ':memory:',
++        }
++    },
++    SECRET_KEY='testsecret',
++    DEBUG=True,
++)
++
++# Create an instance of the model
++test_instance = TestModel(name="Test Name", age=30)
++
++# Test with an empty list of fields
++result = model_to_dict(test_instance, fields=[])
++print("Result with empty fields list:", result)
++
++# Test with a None fields list
++result = model_to_dict(test_instance, fields=None)
++print("Result with None fields list:", result)
++
++# Test with a valid fields list
++result = model_to_dict(test_instance, fields=['name'])
++print("Result with valid fields list:", result)
+\ No newline at end of file

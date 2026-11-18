@@ -1,0 +1,42 @@
+diff --git a/django/db/migrations/operations/models.py b/django/db/migrations/operations/models.py
+index dddf7c679c..d1d6811cd0 100644
+--- a/django/db/migrations/operations/models.py
++++ b/django/db/migrations/operations/models.py
+@@ -141,7 +141,7 @@ class CreateModel(ModelOperation):
+                 CreateModel(
+                     self.name,
+                     fields=self.fields,
+-                    options={**self.options, **operation.options},
++                    options={k: v for k, v in self.options.items() if k in operation.options} | operation.options,
+                     bases=self.bases,
+                     managers=self.managers,
+                 ),
+diff --git a/reproduce_error.py b/reproduce_error.py
+new file mode 100644
+index 0000000000..a62d280458
+--- /dev/null
++++ b/reproduce_error.py
+@@ -0,0 +1,22 @@
++from django.db import migrations, models
++
++class Migration(migrations.Migration):
++
++    dependencies = [
++        ('yourappname', 'previous_migration_number'),
++    ]
++
++    operations = [
++        migrations.CreateModel(
++            name='TestModel',
++            fields=[
++                ('id', models.AutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
++                ('name', models.CharField(max_length=100)),
++            ],
++            options={'name': 'test_model'},
++        ),
++        migrations.AlterModelOptions(
++            name='testmodel',
++            options={},
++        ),
++    ]
+\ No newline at end of file

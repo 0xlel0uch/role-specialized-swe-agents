@@ -1,0 +1,69 @@
+diff --git a/django/configure_settings.py b/django/configure_settings.py
+new file mode 100644
+index 0000000000..bdd0e30b76
+--- /dev/null
++++ b/django/configure_settings.py
+@@ -0,0 +1,8 @@
++import os
++os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'django.settings')
++
++from django.conf import settings
++settings.configure()
++
++from reproduce_error import form
++print(form.as_p())
+\ No newline at end of file
+diff --git a/django/reproduce_error.py b/django/reproduce_error.py
+new file mode 100644
+index 0000000000..577cfc9610
+--- /dev/null
++++ b/django/reproduce_error.py
+@@ -0,0 +1,47 @@
++import django
++django.setup()
++import django
++django.setup()
++import django
++django.setup()
++import django
++django.setup()
++import django
++django.setup()
++import django
++django.setup()
++import django
++django.setup()
++import django
++django.setup()
++import django
++django.setup()
++import django
++django.setup()
++from django import forms
++from django.forms.models import ModelChoiceIteratorValue
++from django.forms.models import ModelChoiceIteratorValue
++from django.forms.models import ModelChoiceIteratorValue
++from django.forms.models import ModelChoiceIteratorValue
++from django.forms.models import ModelChoiceIteratorValue
++from django.forms.models import ModelChoiceIteratorValue
++from django.forms.models import ModelChoiceIteratorValue
++from django.forms.models import ModelChoiceIteratorValue
++from django.forms.models import ModelChoiceIteratorValue
++from django.forms.models import ModelChoiceIteratorValue
++
++class MyForm(forms.Form):
++    my_field = forms.ModelChoiceField(queryset=None)
++
++    def create_option(self, name, value, label, selected, index, subindex=None, attrs=None):
++        context = super().create_option(name, value, label, selected, index, subindex, attrs)
++        if not value:
++            return context
++        if value in self.show_fields: # This is a dict {1: ['first_name', 'last_name']}
++            context['attrs']['data-fields'] = json.dumps(self.show_fields[value])
++        return context
++
++form = MyForm()
++form.show_fields = {1: ['first_name', 'last_name']}
++form.fields['my_field'].queryset = [1, 2, 3]
++print(form.as_p())
+\ No newline at end of file

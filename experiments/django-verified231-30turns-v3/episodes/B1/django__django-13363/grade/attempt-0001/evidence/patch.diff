@@ -1,0 +1,40 @@
+diff --git a/django/db/models/functions/datetime.py b/django/db/models/functions/datetime.py
+index b6594b043b..f6b8fbd1e6 100644
+--- a/django/db/models/functions/datetime.py
++++ b/django/db/models/functions/datetime.py
+@@ -292,7 +292,7 @@ class TruncDate(TruncBase):
+     def as_sql(self, compiler, connection):
+         # Cast to date rather than truncate to date.
+         lhs, lhs_params = compiler.compile(self.lhs)
+-        tzname = timezone.get_current_timezone_name() if settings.USE_TZ else None
++        tzname = timezone._get_timezone_name(self.tzinfo) if settings.USE_TZ and self.tzinfo else None
+         sql = connection.ops.datetime_cast_date_sql(lhs, tzname)
+         return sql, lhs_params
+ 
+diff --git a/dummy_settings.py b/dummy_settings.py
+new file mode 100644
+index 0000000000..a41ea8ae08
+--- /dev/null
++++ b/dummy_settings.py
+@@ -0,0 +1,20 @@
++# Dummy settings module for testing purposes
++from django.conf import settings
++
++settings.configure(
++    INSTALLED_APPS=[
++        'django.contrib.admin',
++        'django.contrib.auth',
++        'django.contrib.contenttypes',
++        'django.contrib.sessions',
++        'django.contrib.messages',
++        'django.contrib.staticfiles',
++    ],
++    DATABASES={
++        'default': {
++            'ENGINE': 'django.db.backends.sqlite3',
++            'NAME': 'db.sqlite3',
++        }
++    },
++    USE_TZ=True,
++)
+\ No newline at end of file
