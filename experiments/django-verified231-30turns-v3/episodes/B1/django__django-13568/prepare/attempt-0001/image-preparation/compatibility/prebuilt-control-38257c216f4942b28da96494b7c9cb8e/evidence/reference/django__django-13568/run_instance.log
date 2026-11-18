@@ -1,0 +1,52 @@
+2026-11-16 18:21:25,228 - INFO - Reuse verified immutable prebuilt image; image building disabled
+2026-11-16 18:21:25,228 - INFO - Creating container for django__django-13568...
+2026-11-16 18:21:25,258 - INFO - Container for django__django-13568 created: ccc55e986909d9bedbdf6116706bc5b31004ce3910e67c642e491d04b21671ab
+2026-11-16 18:21:25,373 - INFO - Container for django__django-13568 started: ccc55e986909d9bedbdf6116706bc5b31004ce3910e67c642e491d04b21671ab
+2026-11-16 18:21:25,373 - INFO - Intermediate patch for django__django-13568 written to logs/run_evaluation/prebuilt-control-38257c216f4942b28da96494b7c9cb8e/reference/django__django-13568/patch.diff, now applying to container...
+2026-11-16 18:21:25,547 - INFO - Failed to apply patch to container, trying again...
+2026-11-16 18:21:25,590 - INFO - >>>>> Applied Patch:
+patching file django/contrib/auth/checks.py
+
+2026-11-16 18:21:30,596 - INFO - Git diff before:
+diff --git a/django/contrib/auth/checks.py b/django/contrib/auth/checks.py
+index 65fc266f7e..c08ed8a49a 100644
+--- a/django/contrib/auth/checks.py
++++ b/django/contrib/auth/checks.py
+@@ -52,7 +52,10 @@ def check_user_model(app_configs=None, **kwargs):
+         )
+ 
+     # Check that the username field is unique
+-    if not cls._meta.get_field(cls.USERNAME_FIELD).unique:
++    if not cls._meta.get_field(cls.USERNAME_FIELD).unique and not any(
++        constraint.fields == (cls.USERNAME_FIELD,)
++        for constraint in cls._meta.total_unique_constraints
++    ):
+         if (settings.AUTHENTICATION_BACKENDS ==
+                 ['django.contrib.auth.backends.ModelBackend']):
+             errors.append(
+2026-11-16 18:21:30,596 - INFO - Eval script for django__django-13568 written to logs/run_evaluation/prebuilt-control-38257c216f4942b28da96494b7c9cb8e/reference/django__django-13568/eval.sh; copying to container...
+2026-11-16 18:21:37,973 - INFO - Test runtime: 7.26 seconds
+2026-11-16 18:21:37,973 - INFO - Test output for django__django-13568 written to logs/run_evaluation/prebuilt-control-38257c216f4942b28da96494b7c9cb8e/reference/django__django-13568/test_output.txt
+2026-11-16 18:21:38,025 - INFO - Git diff after:
+diff --git a/django/contrib/auth/checks.py b/django/contrib/auth/checks.py
+index 65fc266f7e..c08ed8a49a 100644
+--- a/django/contrib/auth/checks.py
++++ b/django/contrib/auth/checks.py
+@@ -52,7 +52,10 @@ def check_user_model(app_configs=None, **kwargs):
+         )
+ 
+     # Check that the username field is unique
+-    if not cls._meta.get_field(cls.USERNAME_FIELD).unique:
++    if not cls._meta.get_field(cls.USERNAME_FIELD).unique and not any(
++        constraint.fields == (cls.USERNAME_FIELD,)
++        for constraint in cls._meta.total_unique_constraints
++    ):
+         if (settings.AUTHENTICATION_BACKENDS ==
+                 ['django.contrib.auth.backends.ModelBackend']):
+             errors.append(
+2026-11-16 18:21:38,025 - INFO - Grading answer for django__django-13568...
+2026-11-16 18:21:38,028 - INFO - report: {'django__django-13568': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': True, 'tests_status': {'FAIL_TO_PASS': {'success': ['test_username_unique_with_model_constraint (auth_tests.test_checks.UserModelChecksTests)'], 'failure': []}, 'PASS_TO_PASS': {'success': ['test_clashing_custom_permissions (auth_tests.test_checks.ModelsPermissionsChecksTests)', 'test_clashing_default_permissions (auth_tests.test_checks.ModelsPermissionsChecksTests)', 'test_custom_permission_codename_max_length (auth_tests.test_checks.ModelsPermissionsChecksTests)', 'test_custom_permission_name_max_length (auth_tests.test_checks.ModelsPermissionsChecksTests)', 'test_empty_default_permissions (auth_tests.test_checks.ModelsPermissionsChecksTests)', 'test_model_name_max_length (auth_tests.test_checks.ModelsPermissionsChecksTests)', 'test_non_clashing_custom_permissions (auth_tests.test_checks.ModelsPermissionsChecksTests)', 'test_verbose_name_max_length (auth_tests.test_checks.ModelsPermissionsChecksTests)', 'test_is_anonymous_authenticated_methods (auth_tests.test_checks.UserModelChecksTests)', 'REQUIRED_FIELDS should be a list.', 'test_username_non_unique (auth_tests.test_checks.UserModelChecksTests)', 'USERNAME_FIELD should not appear in REQUIRED_FIELDS.', 'test_username_partially_unique (auth_tests.test_checks.UserModelChecksTests)'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for django__django-13568: resolved: True
+2026-11-16 18:21:38,028 - INFO - Attempting to stop container sweb.eval.django__django-13568.prebuilt-control-38257c216f4942b28da96494b7c9cb8e...
+2026-11-16 18:21:53,186 - INFO - Attempting to remove container sweb.eval.django__django-13568.prebuilt-control-38257c216f4942b28da96494b7c9cb8e...
+2026-11-16 18:21:53,222 - INFO - Container sweb.eval.django__django-13568.prebuilt-control-38257c216f4942b28da96494b7c9cb8e removed.

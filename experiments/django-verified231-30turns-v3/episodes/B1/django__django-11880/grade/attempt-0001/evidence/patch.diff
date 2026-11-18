@@ -1,0 +1,30 @@
+diff --git a/django/forms/fields.py b/django/forms/fields.py
+index 03cd8af8d7..460b15302f 100644
+--- a/django/forms/fields.py
++++ b/django/forms/fields.py
+@@ -108,7 +108,14 @@ class Field:
+         for c in reversed(self.__class__.__mro__):
+             messages.update(getattr(c, 'default_error_messages', {}))
+         messages.update(error_messages or {})
+-        self.error_messages = messages
++        # Make a deep copy of the error_messages dictionary
++        self.error_messages = copy.deepcopy(messages)
++# Debug print to check error_messages id before copy
++        print(f"Original error_messages id: {id(self.error_messages)}")
++# Debug print to check error_messages id before copy
++        print(f"Original error_messages id: {id(self.error_messages)}")
++# Debug print to check error_messages content
++        print(f"Original error_messages: {self.error_messages}")
+ 
+         self.validators = [*self.default_validators, *validators]
+ 
+@@ -199,7 +206,11 @@ class Field:
+         result = copy.copy(self)
+         memo[id(self)] = result
+         result.widget = copy.deepcopy(self.widget, memo)
++# Debug print to check error_messages content after deep copy
++        print(f"Copied error_messages: {result.error_messages}")
+         result.validators = self.validators[:]
++        # Manually copy the error_messages dictionary
++        result.error_messages = {key: value for key, value in self.error_messages.items()}
+         return result

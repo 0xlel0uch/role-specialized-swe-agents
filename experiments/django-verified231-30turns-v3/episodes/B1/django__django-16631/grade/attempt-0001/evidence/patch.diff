@@ -1,0 +1,24 @@
+diff --git a/django/contrib/sessions/base_session.py b/django/contrib/sessions/base_session.py
+index 603d2fe12c..6d5100e710 100644
+--- a/django/contrib/sessions/base_session.py
++++ b/django/contrib/sessions/base_session.py
+@@ -9,10 +9,17 @@ from django.utils.translation import gettext_lazy as _
+ class BaseSessionManager(models.Manager):
+     def encode(self, session_dict):
+         """
+-        Return the given session dictionary serialized and encoded as a string.
++        Return the given session dictionary serialized and encoded as a string, using the SECRET_KEY_FALLBACKS.
+         """
+         session_store_class = self.model.get_session_store_class()
+-        return session_store_class().encode(session_dict)
++        # Use salted_hmac to generate a secure hash with SECRET_KEY_FALLBACKS
++        from django.utils.crypto import salted_hmac
++        from django.conf import settings
++        secret = settings.SECRET_KEY
++        fallbacks = settings.SECRET_KEY_FALLBACKS or []
++        for fallback in fallbacks:
++            secret = salted_hmac(fallback, secret).hexdigest()
++        return session_store_class().encode(session_dict, secret=secret)
+ 
+     def save(self, session_key, session_dict, expire_date):
+         s = self.model(session_key, self.encode(session_dict), expire_date)

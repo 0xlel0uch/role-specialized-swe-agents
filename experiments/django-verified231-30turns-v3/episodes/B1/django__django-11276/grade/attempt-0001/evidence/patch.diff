@@ -1,0 +1,28 @@
+diff --git a/django/utils/html.py b/django/utils/html.py
+index 9c519978f5..9bb68cba99 100644
+--- a/django/utils/html.py
++++ b/django/utils/html.py
+@@ -33,6 +33,8 @@ _html_escapes = {
+ }
+ 
+ 
++from html import escape as stdlib_escape
++
+ @keep_lazy(str, SafeString)
+ def escape(text):
+     """
+@@ -43,7 +45,13 @@ def escape(text):
+     This may result in double-escaping. If this is a concern, use
+     conditional_escape() instead.
+     """
+-    return mark_safe(str(text).translate(_html_escapes))
++    # Convert using the standard library escape function
++    escaped_text = stdlib_escape(str(text))
++    
++    # Replace ' with &#39; instead of &#x27; for better compatibility
++    escaped_text = escaped_text.replace('&#x27;', '&#39;')
++    
++    return mark_safe(escaped_text)
+ 
+ 
+ _js_escapes = {

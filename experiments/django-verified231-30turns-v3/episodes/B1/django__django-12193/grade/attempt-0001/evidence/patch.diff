@@ -1,0 +1,20 @@
+diff --git a/django/contrib/postgres/forms/array.py b/django/contrib/postgres/forms/array.py
+index 2e19cd574a..22cd3d997d 100644
+--- a/django/contrib/postgres/forms/array.py
++++ b/django/contrib/postgres/forms/array.py
+@@ -146,9 +146,12 @@ class SplitArrayWidget(forms.Widget):
+                 widget_value = None
+             if id_:
+                 final_attrs = {**final_attrs, 'id': '%s_%s' % (id_, i)}
+-            context['widget']['subwidgets'].append(
+-                self.widget.get_context(name + '_%s' % i, widget_value, final_attrs)['widget']
+-            )
++            subwidget_context = self.widget.get_context(name + '_%s' % i, widget_value, final_attrs)
++            if isinstance(self.widget, CheckboxInput):
++                # Only set checked for CheckboxInput if the value is True
++                if subwidget_context['widget']['value'] is True:
++                    subwidget_context['widget']['attrs']['checked'] = True
++            context['widget']['subwidgets'].append(subwidget_context['widget'])
+         return context
+ 
+     @property

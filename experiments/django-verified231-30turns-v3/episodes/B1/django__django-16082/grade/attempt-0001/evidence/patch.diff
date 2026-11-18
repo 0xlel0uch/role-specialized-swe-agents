@@ -1,0 +1,20 @@
+diff --git a/django/db/models/expressions.py b/django/db/models/expressions.py
+index 5e3c7cab82..7da5d36e43 100644
+--- a/django/db/models/expressions.py
++++ b/django/db/models/expressions.py
+@@ -327,6 +327,15 @@ class BaseExpression:
+         sources_iter = (
+             source for source in self.get_source_fields() if source is not None
+         )
++        # Check if any source is a DecimalField and set output_field accordingly
++        for source in sources_iter:
++            if isinstance(source, fields.DecimalField):
++                return fields.DecimalField()
++        # For integer division, default to IntegerField
++        for source in sources_iter:
++            if isinstance(source, fields.IntegerField):
++                return fields.IntegerField()
++        # For other cases, infer the output field type
+         for output_field in sources_iter:
+             for source in sources_iter:
+                 if not isinstance(output_field, source.__class__):

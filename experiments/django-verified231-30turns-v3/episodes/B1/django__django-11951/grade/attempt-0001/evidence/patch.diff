@@ -1,0 +1,36 @@
+diff --git a/reproduce_error.py b/reproduce_error.py
+new file mode 100644
+index 0000000000..3e190a4ec6
+--- /dev/null
++++ b/reproduce_error.py
+@@ -0,0 +1,29 @@
++from django.db.models.query import QuerySet
++from django.db import models
++
++class DummyModel(models.Model):
++    name = models.CharField(max_length=100)
++
++# Create a QuerySet instance
++queryset = QuerySet(model=DummyModel)
++
++# Attempt to bulk create with a large batch size
++try:
++    queryset.bulk_create([DummyModel(name=f"Name {i}") for i in range(1000)], batch_size=1000)
++    print("Bulk create succeeded with large batch size.")
++except Exception as e:
++    print(f"Error during bulk create with large batch size: {e}")
++
++# Attempt to bulk create with a smaller batch size
++try:
++    queryset.bulk_create([DummyModel(name=f"Name {i}") for i in range(1000)], batch_size=100)
++    print("Bulk create succeeded with small batch size.")
++except Exception as e:
++    print(f"Error during bulk create with small batch size: {e}")
++
++# Attempt to bulk create without specifying batch size
++try:
++    queryset.bulk_create([DummyModel(name=f"Name {i}") for i in range(1000)])
++    print("Bulk create succeeded without batch size.")
++except Exception as e:
++    print(f"Error during bulk create without batch size: {e}")
+\ No newline at end of file

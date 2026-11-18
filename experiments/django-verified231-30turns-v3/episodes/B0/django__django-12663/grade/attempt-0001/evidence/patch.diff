@@ -1,0 +1,37 @@
+diff --git a/configure_django.py b/configure_django.py
+new file mode 100644
+index 0000000000..3610aad7e5
+--- /dev/null
++++ b/configure_django.py
+@@ -0,0 +1,7 @@
++import os
++os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'django__django__3.1.settings')
++import django
++django.setup()
++from .reproduce_error import BugTestCase
++if __name__ == '__main__':
++    BugTestCase().test_bug()
+\ No newline at end of file
+diff --git a/reproduce_error.py b/reproduce_error.py
+new file mode 100644
+index 0000000000..23403598ec
+--- /dev/null
++++ b/reproduce_error.py
+@@ -0,0 +1,16 @@
++from django.contrib.auth.models import User
++from django.db.models import OuterRef, Subquery
++from django.utils.functional import SimpleLazyObject
++from django.test import TestCase
++from ..models import A, B, C
++class BugTestCase(TestCase):
++    def test_bug(self):
++        owner_user = (
++            B.objects.filter(a=OuterRef("pk"))
++            .annotate(owner_user=Subquery(C.objects.values("owner")))
++            .values("owner_user")
++        )
++        user = SimpleLazyObject(lambda: User.objects.create_user("testuser"))
++        A.objects.annotate(owner_user=Subquery(owner_user)).filter(
++            owner_user=user
++        )
+\ No newline at end of file

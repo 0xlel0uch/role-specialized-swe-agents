@@ -1,0 +1,46 @@
+diff --git a/reproduce_error.py b/reproduce_error.py
+new file mode 100644
+index 0000000000..6d64943c2d
+--- /dev/null
++++ b/reproduce_error.py
+@@ -0,0 +1,39 @@
++from django.db import models\nfrom django.core.exceptions import ValidationError
++from django.db.models import NotSupportedError
++
++class ProductMetaDataType(models.Model):
++    label = models.CharField(max_length=255, unique=True, blank=False, null=False)
++    filterable = models.BooleanField(default=False, verbose_name=_("filterable"))
++    class Meta:
++        app_label = "adminpricing"
++        verbose_name = _("product meta data type")
++        verbose_name_plural = _("product meta data types")
++    def __str__(self):
++        return self.label
++
++class ProductMetaData(models.Model):
++    id = models.BigAutoField(primary_key=True)
++    product = models.ForeignKey(
++        'Produit', null=False, blank=False, on_delete=models.CASCADE
++    )
++    value = models.TextField(null=False, blank=False)
++    marketplace = models.ForeignKey(
++        'Plateforme', null=False, blank=False, on_delete=models.CASCADE
++    )
++    date_created = models.DateTimeField(null=True, default=timezone.now)
++    metadata_type = models.ForeignKey(
++        ProductMetaDataType, null=False, blank=False, on_delete=models.CASCADE
++    )
++    class Meta:
++        app_label = "adminpricing"
++        verbose_name = _("product meta data")
++        verbose_name_plural = _("product meta datas")
++
++def reproduce_error():
++    try:
++        ProductMetaData.objects.filter(value="Dark Vador", metadata_type=self.brand_metadata)
++    except NotSupportedError as e:
++        print(f"Error: {e}")
++
++if __name__ == "__main__":
++    reproduce_error()
+\ No newline at end of file

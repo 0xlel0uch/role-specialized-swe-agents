@@ -1,0 +1,41 @@
+diff --git a/tests/reproduce_error.py b/tests/reproduce_error.py
+new file mode 100644
+index 0000000000..8187fedc26
+--- /dev/null
++++ b/tests/reproduce_error.py
+@@ -0,0 +1,34 @@
++import django
++django.setup()
++import django
++django.setup()
++import django
++django.setup()
++import django
++django.setup()
++import django
++django.setup()
++import django
++django.setup()
++import django
++django.setup()
++import django
++django.setup()
++import django
++django.setup()
++import django
++django.setup()
++from django import forms
++
++class MyForm(forms.Form):
++    my_field = forms.CharField(error_messages={'required': 'This field is required.'})
++
++def reproduce_error():
++    form1 = MyForm()
++    form2 = form1.__deepcopy__()
++    form2.fields['my_field'].error_messages['required'] = 'New error message'
++    print(form1.errors)
++    print(form2.errors)
++
++if __name__ == '__main__':
++    reproduce_error()
+\ No newline at end of file

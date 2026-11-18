@@ -1,0 +1,13 @@
+diff --git a/django/http/response.py b/django/http/response.py
+index f62dec8ce9..cb3a3b5f36 100644
+--- a/django/http/response.py
++++ b/django/http/response.py
+@@ -401,6 +401,8 @@ class HttpResponse(HttpResponseBase):
+ 
+     def serialize(self):
+         """Full HTTP message, including headers, as a bytestring."""
++        if self.request.method == 'HEAD':
++            return self.serialize_headers() + b"\r\n\r\n"
+         return self.serialize_headers() + b"\r\n\r\n" + self.content
+ 
+     __bytes__ = serialize

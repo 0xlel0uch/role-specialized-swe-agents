@@ -1,0 +1,27 @@
+diff --git a/tests/reproduce_error.py b/tests/reproduce_error.py
+new file mode 100644
+index 0000000000..263561e9ea
+--- /dev/null
++++ b/tests/reproduce_error.py
+@@ -0,0 +1,20 @@
++from django.db import models
++
++class Thing(models.Model):
++    pass
++
++class Related(models.Model):
++    thing = models.ForeignKey(Thing, on_delete=models.CASCADE)
++
++def create_data():
++    t = Thing.objects.create()
++    rs = [Related.objects.create(thing=t) for _ in range(2)]
++
++def main():
++    create_data()
++    queryset = Thing.objects.annotate(rc=Count('related')).order_by('?').values('id', 'rc')
++    for item in queryset:
++        print(item)
++
++if __name__ == '__main__':
++    main()
+\ No newline at end of file

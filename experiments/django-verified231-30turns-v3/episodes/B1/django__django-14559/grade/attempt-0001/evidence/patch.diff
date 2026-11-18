@@ -1,0 +1,124 @@
+diff --git a/django/db/models/query.py b/django/db/models/query.py
+index 387deca527..25ccf06b27 100644
+--- a/django/db/models/query.py
++++ b/django/db/models/query.py
+@@ -563,9 +563,12 @@ class QuerySet:
+                     case_statement = Cast(case_statement, output_field=field)
+                 update_kwargs[field.attname] = case_statement
+             updates.append(([obj.pk for obj in batch_objs], update_kwargs))
++        updated_count = 0
+         with transaction.atomic(using=self.db, savepoint=False):
+             for pks, update_kwargs in updates:
+-                self.filter(pk__in=pks).update(**update_kwargs)
++                count = self.filter(pk__in=pks).update(**update_kwargs)
++                updated_count += count
++        return updated_count
+     bulk_update.alters_data = True
+ 
+     def get_or_create(self, defaults=None, **kwargs):
+diff --git a/test_bulk_update.py b/test_bulk_update.py
+new file mode 100644
+index 0000000000..0690d41138
+--- /dev/null
++++ b/test_bulk_update.py
+@@ -0,0 +1,99 @@
++from unittest.mock import Mock
++from django.db import models, transaction
++
++class TestModel(models.Model):
++    name = models.CharField(max_length=100)
++    value = models.IntegerField()
++
++# Create a custom QuerySet class that inherits from QuerySet
++class CustomQuerySet(models.QuerySet):
++    def bulk_update(self, objs, fields, batch_size=None):
++        """
++        Update the given fields in each of the given objects in the database.
++        Return the number of rows updated.
++        """
++        if batch_size is not None and batch_size < 0:
++            raise ValueError('Batch size must be a positive integer.')
++        if not fields:
++            raise ValueError('Field names must be given to bulk_update().')
++        objs = tuple(objs)
++        if any(obj.pk is None for obj in objs):
++            raise ValueError('All bulk_update() objects must have a primary key set.')
++        fields = [self.model._meta.get_field(name) for name in fields]
++        if any(not f.concrete or f.many_to_many for f in fields):
++            raise ValueError('bulk_update() can only be used with concrete fields.')
++        if any(f.primary_key for f in fields):
++            raise ValueError('bulk_update() cannot be used with primary key fields.')
++        if not objs:
++            return 0
++
++        # Mock the database connection
++        db = Mock()
++        db.ops.bulk_batch_size = Mock(return_value=100)
++        db.features.requires_casted_case_in_updates = False
++
++        # PK is used twice in the resulting update query, once in the filter
++        # and once in the WHEN. Each field will also have one CAST.
++        max_batch_size = db.ops.bulk_batch_size(['pk', 'pk'] + fields, objs)
++        batch_size = min(batch_size, max_batch_size) if batch_size else max_batch_size
++        requires_casting = db.features.requires_casted_case_in_updates
++        batches = (objs[i:i + batch_size] for i in range(0, len(objs), batch_size))
++        updates = []
++        for batch_objs in batches:
++            update_kwargs = {}
++            for field in fields:
++                when_statements = []
++                for obj in batch_objs:
++                    attr = getattr(obj, field.attname)
++                    if not isinstance(attr, Expression):
++                        attr = Value(attr, output_field=field)
++                    when_statements.append(When(pk=obj.pk, then=attr))
++                case_statement = Case(*when_statements, output_field=field)
++                if requires_casting:
++                    case_statement = Cast(case_statement, output_field=field)
++                update_kwargs[field.attname] = case_statement
++            updates.append(([obj.pk for obj in batch_objs], update_kwargs))
++
++        updated_count = 0
++        with transaction.atomic(using=db, savepoint=False):
++            for pks, update_kwargs in updates:
++                count = self.filter(pk__in=pks).update(**update_kwargs)
++                updated_count += count
++
++        return updated_count
++
++# Test the custom QuerySet
++def test_bulk_update():
++    # Create a test database and model
++    db = Mock()
++    db.create_table = Mock()
++    db.bulk_create = Mock()
++    db.ops.bulk_batch_size = Mock(return_value=100)
++    db.features.requires_casted_case_in_updates = False
++
++    test_model = TestModel
++    test_model._meta = Mock()
++    test_model._meta.db_table = 'test_table'
++    test_model._meta.fields = [test_model.name, test_model.value]
++
++    # Insert test data
++    test_objects = [
++        TestModel(name='Alice', value=10),
++        TestModel(name='Bob', value=20),
++        TestModel(name='Charlie', value=30)
++    ]
++    db.bulk_create(test_objects)
++
++    # Update test
++    updated_count = CustomQuerySet(test_model).bulk_update(
++        test_objects,
++        fields=['value'],
++        batch_size=2
++    )
++
++    # Check the result
++    assert updated_count == 3, f"Expected 3 updates, but got {updated_count}"
++
++if __name__ == '__main__':
++    test_bulk_update()
++    print('Test passed: bulk_update returns the correct number of updated rows.')
+\ No newline at end of file

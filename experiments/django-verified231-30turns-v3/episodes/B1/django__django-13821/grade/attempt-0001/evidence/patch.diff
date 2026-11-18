@@ -1,0 +1,37 @@
+diff --git a/django/db/backends/sqlite3/features.py b/django/db/backends/sqlite3/features.py
+index 3348256c74..7f88bb0d7f 100644
+--- a/django/db/backends/sqlite3/features.py
++++ b/django/db/backends/sqlite3/features.py
+@@ -111,3 +111,8 @@ class DatabaseFeatures(BaseDatabaseFeatures):
+ 
+     can_introspect_json_field = property(operator.attrgetter('supports_json_field'))
+     has_json_object_function = property(operator.attrgetter('supports_json_field'))
++
++    def __init__(self, connection):
++        super().__init__(connection)
++        if Database.sqlite_version_info < (3, 9, 0):
++            raise RuntimeError("SQLite version 3.9.0 or higher is required.")
+diff --git a/reproduce_error.py b/reproduce_error.py
+new file mode 100644
+index 0000000000..098a01a2fe
+--- /dev/null
++++ b/reproduce_error.py
+@@ -0,0 +1,17 @@
++import sqlite3
++from django.db.backends.sqlite3.features import DatabaseFeatures
++
++# Simulate a connection object
++class MockConnection:
++    def __init__(self):
++        self.connection = sqlite3.connect(':memory:')
++        self.sqlite_version_info = self.connection.execute('SELECT sqlite_version()').fetchone()[0]
++
++# Create a mock connection object
++try:
++    mock_conn = MockConnection()
++    if mock_conn.sqlite_version_info < 3.9:
++        raise RuntimeError("SQLite version 3.9.0 or higher is required.")
++    print("SQLite version is compatible.")
++except RuntimeError as e:
++    print(e)
+\ No newline at end of file

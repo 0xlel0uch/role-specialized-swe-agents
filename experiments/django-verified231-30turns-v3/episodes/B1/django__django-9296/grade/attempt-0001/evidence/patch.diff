@@ -1,0 +1,40 @@
+diff --git a/django/core/paginator.py b/django/core/paginator.py
+index 1f92da5d4f..b60ff5f0d4 100644
+--- a/django/core/paginator.py
++++ b/django/core/paginator.py
+@@ -29,7 +29,7 @@ class Paginator:
+     def __init__(self, object_list, per_page, orphans=0,
+                  allow_empty_first_page=True):
+         self.object_list = object_list
+-        self._check_object_list_is_ordered()
++        __class__._check_object_list_is_ordered(object_list)
+         self.per_page = int(per_page)
+         self.orphans = int(orphans)
+         self.allow_empty_first_page = allow_empty_first_page
+@@ -105,17 +105,20 @@ class Paginator:
+         a template for loop.
+         """
+         return range(1, self.num_pages + 1)
++def __iter__(self):
++        for page_num in self.page_range:
++            yield self.page(page_num)
+ 
+-    def _check_object_list_is_ordered(self):
++def _check_object_list_is_ordered(self, object_list):
+         """
+-        Warn if self.object_list is unordered (typically a QuerySet).
++        Warn if object_list is unordered (typically a QuerySet).
+         """
+-        ordered = getattr(self.object_list, 'ordered', None)
++        ordered = getattr(object_list, 'ordered', None)
+         if ordered is not None and not ordered:
+             obj_list_repr = (
+-                '{} {}'.format(self.object_list.model, self.object_list.__class__.__name__)
+-                if hasattr(self.object_list, 'model')
+-                else '{!r}'.format(self.object_list)
++                '{} {}'.format(object_list.model, object_list.__class__.__name__)
++                if hasattr(object_list, 'model')
++                else '{!r}'.format(object_list)
+             )
+             warnings.warn(
+                 'Pagination may yield inconsistent results with an unordered '

@@ -1,0 +1,22 @@
+diff --git a/tests/reproduce_error.py b/tests/reproduce_error.py
+new file mode 100644
+index 0000000000..34932819cb
+--- /dev/null
++++ b/tests/reproduce_error.py
+@@ -0,0 +1,15 @@
++from django.test import TestCase
++from tests.models import JsonFieldHasKeyTest
++
++class JsonFieldHasKeyTestCase(TestCase):
++    def setUp(self) -> None:
++        test = JsonFieldHasKeyTest(data={'foo': 'bar'})
++        test2 = JsonFieldHasKeyTest(data={'1111': 'bar'})
++        test.save()
++        test2.save()
++
++    def test_json_field_has_key(self):
++        c1 = JsonFieldHasKeyTest.objects.filter(data__has_key='foo').count()
++        c2 = JsonFieldHasKeyTest.objects.filter(data__has_key='1111').count()
++        self.assertEqual(c1, 1, "Should have found 1 entry with key 'foo'")
++        self.assertEqual(c2, 1, "Should have found 1 entry with key '1111'")
+\ No newline at end of file

@@ -1,0 +1,26 @@
+diff --git a/tests/reproduce_error.py b/tests/reproduce_error.py
+new file mode 100644
+index 0000000000..0916b70136
+--- /dev/null
++++ b/tests/reproduce_error.py
+@@ -0,0 +1,19 @@
++from django.db import models
++from django.db.models import Avg, Sum
++
++class TestModel(models.Model):
++    value = models.IntegerField()
++
++def reproduce_error():
++    TestModel.objects.create(value=1)
++    TestModel.objects.create(value=2)
++    TestModel.objects.create(value=3)
++
++    avg_value = TestModel.objects.aggregate(Avg('value'))
++    sum_value = TestModel.objects.aggregate(Sum('value'))
++
++    print(f"Average: {avg_value['value__avg']}")
++    print(f"Sum: {sum_value['value__sum']}")
++
++if __name__ == '__main__':
++    reproduce_error()
+\ No newline at end of file

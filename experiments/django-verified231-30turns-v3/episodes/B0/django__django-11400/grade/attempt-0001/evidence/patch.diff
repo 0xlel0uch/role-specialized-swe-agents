@@ -1,0 +1,27 @@
+diff --git a/reproduce_error.py b/reproduce_error.py
+new file mode 100644
+index 0000000000..ab87c59974
+--- /dev/null
++++ b/reproduce_error.py
+@@ -0,0 +1,20 @@
++from django.contrib.admin import RelatedFieldListFilter, RelatedOnlyFieldListFilter
++
++class CustomRelatedFieldListFilter(RelatedFieldListFilter):
++    def lookups(self, request, model_admin):
++        queryset = self.get_queryset(request)
++        return queryset.values_list('id', 'name')
++
++class CustomRelatedOnlyFieldListFilter(RelatedOnlyFieldListFilter):
++    def lookups(self, request, model_admin):
++        queryset = self.get_queryset(request)
++        return queryset.values_list('id', 'name')
++
++# Example usage
++# from django.contrib import admin
++# from .models import MyModel
++
++# class MyModelAdmin(admin.ModelAdmin):
++#     list_filter = (CustomRelatedFieldListFilter, CustomRelatedOnlyFieldListFilter)
++
++# admin.site.register(MyModel, MyModelAdmin)
+\ No newline at end of file

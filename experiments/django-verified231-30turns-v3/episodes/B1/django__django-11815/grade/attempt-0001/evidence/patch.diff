@@ -1,0 +1,14 @@
+diff --git a/django/db/migrations/operations/fields.py b/django/db/migrations/operations/fields.py
+index 402dae2829..d2cb621d4e 100644
+--- a/django/db/migrations/operations/fields.py
++++ b/django/db/migrations/operations/fields.py
+@@ -95,6 +95,9 @@ class AddField(FieldOperation):
+             field.default = NOT_PROVIDED
+         else:
+             field = self.field
++            # Ensure Enum default uses the name instead of value
++            if isinstance(field, Enum):
++                field.default = field.__class__.__name__
+         state.models[app_label, self.model_name_lower].fields.append((self.name, field))
+         # Delay rendering of relationships if it's not a relational field
+         delay = not field.is_relation

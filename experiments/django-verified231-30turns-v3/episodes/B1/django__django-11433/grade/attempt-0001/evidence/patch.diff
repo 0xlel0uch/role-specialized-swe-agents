@@ -1,0 +1,26 @@
+diff --git a/django/forms/forms.py b/django/forms/forms.py
+index 0ab25643da..ce18cbe4c4 100644
+--- a/django/forms/forms.py
++++ b/django/forms/forms.py
+@@ -392,6 +392,9 @@ class BaseForm:
+                     value = field.clean(value, initial)
+                 else:
+                     value = field.clean(value)
++                # Ensure the initial value is set correctly
++                if field.initial is not None and value == '':
++                    value = field.initial
+                 self.cleaned_data[name] = value
+                 if hasattr(self, 'clean_%s' % name):
+                     value = getattr(self, 'clean_%s' % name)()
+@@ -422,6 +425,11 @@ class BaseForm:
+         not be associated with a particular field; it will have a special-case
+         association with the field named '__all__'.
+         """
++        # Ensure cleaned_data can overwrite default values
++        if self.cleaned_data is not None:
++            for name, field in self.fields.items():
++                if name in self.cleaned_data:
++                    field.initial = self.cleaned_data[name]
+         return self.cleaned_data
+ 
+     def has_changed(self):

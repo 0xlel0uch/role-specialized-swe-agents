@@ -1,0 +1,28 @@
+diff --git a/tests/reproduce_error.py b/tests/reproduce_error.py
+new file mode 100644
+index 0000000000..0c2552b1fe
+--- /dev/null
++++ b/tests/reproduce_error.py
+@@ -0,0 +1,21 @@
++import django
++from django.db import migrations
++
++def create_test_model(apps, schema_editor):
++    TestModel = apps.get_model('yourapp', 'TestModel')
++    TestModel.objects.create(name='Test')
++
++class Migration(migrations.Migration):
++
++    dependencies = [
++        ('yourapp', 'previous_migration'),
++    ]
++
++    operations = [
++        migrations.AlterField(
++            model_name='testmodel',
++            name='name',
++            choices=[('option1', 'Option 1'), ('option2', 'Option 2')],
++        ),
++        migrations.RunPython(create_test_model),
++    ]
+\ No newline at end of file

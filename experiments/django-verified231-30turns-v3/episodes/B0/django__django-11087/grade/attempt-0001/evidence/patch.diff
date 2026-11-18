@@ -1,0 +1,26 @@
+diff --git a/reproduce_error.py b/reproduce_error.py
+new file mode 100644
+index 0000000000..5ea0e8dbd6
+--- /dev/null
++++ b/reproduce_error.py
+@@ -0,0 +1,12 @@
++from django.core.management.base import BaseCommand
++from treeherder.model.models import Job
++
++class Command(BaseCommand):
++    help = 'Reproduce the error by deleting a job'
++
++    def handle(self, *args, **options):
++        job = Job.objects.filter(guid__in=['0ec189d6-b854-4300-969a-bf3a3378bff3/0']).first()
++        if job:
++            job.delete()
++        else:
++            self.stdout.write(self.style.ERROR('Job not found'))
+\ No newline at end of file
+diff --git a/src/treeherder b/src/treeherder
+new file mode 160000
+index 0000000000..05148c9b64
+--- /dev/null
++++ b/src/treeherder
+@@ -0,0 +1 @@
++Subproject commit 05148c9b643a58fb940b0db36515565a83aac8c8

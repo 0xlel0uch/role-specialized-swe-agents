@@ -1,0 +1,36 @@
+diff --git a/django/urls/base.py b/django/urls/base.py
+index 0e1c3d909c..82796bcb8f 100644
+--- a/django/urls/base.py
++++ b/django/urls/base.py
+@@ -22,6 +22,7 @@ _urlconfs = Local()
+ def resolve(path, urlconf=None):
+     if urlconf is None:
+         urlconf = get_urlconf()
++    print(f"Resolving path: {path} with urlconf: {urlconf}")
+     return get_resolver(urlconf).resolve(path)
+ 
+ 
+diff --git a/django/urls/resolvers.py b/django/urls/resolvers.py
+index af0508f94e..f4c9fd9233 100644
+--- a/django/urls/resolvers.py
++++ b/django/urls/resolvers.py
+@@ -154,7 +154,19 @@ class RegexPattern(CheckURLMixin):
+             # non-named groups. Otherwise, pass all non-named arguments as
+             # positional arguments.
+             kwargs = match.groupdict()
+-            args = () if kwargs else match.groups()
++            args = ()
++            for key, value in kwargs.items():
++                if value is not None:
++                    converter = self.converters[key]
++                    try:
++                        kwargs[key] = converter.to_python(value)
++                    except ValueError:
++                        return None
++                else:
++                    # Handle optional groups by removing them from kwargs
++                    del kwargs[key]
++                    # Adjust args accordingly
++                    args = args + (None,)
+             return path[match.end():], args, kwargs
+         return None

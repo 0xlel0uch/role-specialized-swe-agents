@@ -1,0 +1,23 @@
+diff --git a/tests/reproduce_error.py b/tests/reproduce_error.py
+new file mode 100644
+index 0000000000..26653b50f9
+--- /dev/null
++++ b/tests/reproduce_error.py
+@@ -0,0 +1,16 @@
++from django import forms
++from django.core.exceptions import ValidationError
++
++class MyForm(forms.Form):
++    my_field = forms.ModelChoiceField(queryset=None, empty_label=None)
++
++    def clean_my_field(self):
++        data = self.cleaned_data['my_field']
++        if data == 'invalid_choice':
++            raise ValidationError('Invalid choice')
++        return data
++
++if __name__ == '__main__':
++    form = MyForm({'my_field': 'invalid_choice'})
++    form.full_clean()
++    print(form.errors)
+\ No newline at end of file

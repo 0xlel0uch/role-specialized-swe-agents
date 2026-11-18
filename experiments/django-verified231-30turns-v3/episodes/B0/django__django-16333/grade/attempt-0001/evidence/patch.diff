@@ -1,0 +1,24 @@
+diff --git a/tests/reproduce_error.py b/tests/reproduce_error.py
+new file mode 100644
+index 0000000000..9a30ed3499
+--- /dev/null
++++ b/tests/reproduce_error.py
+@@ -0,0 +1,17 @@
++from django.contrib.auth.forms import UserCreationForm
++from django.contrib.auth.models import User
++from django.test import TestCase
++
++class UserCreationFormTest(TestCase):
++    def test_save_m2m(self):
++        form = UserCreationForm(data={
++            'username': 'testuser',
++            'password1': 'testpassword',
++            'password2': 'testpassword',
++            'groups': [1, 2]  # Assuming groups 1 and 2 exist
++        })
++        if form.is_valid():
++            user = form.save()
++            self.assertEqual(user.groups.count(), 2)
++        else:
++            self.fail("Form is not valid")
+\ No newline at end of file

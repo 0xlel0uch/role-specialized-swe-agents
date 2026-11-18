@@ -1,0 +1,77 @@
+diff --git a/django/db/models/query.py b/django/db/models/query.py
+index 07d6ffd4ca..fb6394c0e1 100644
+--- a/django/db/models/query.py
++++ b/django/db/models/query.py
+@@ -1365,7 +1365,7 @@ class QuerySet:
+ 
+     @staticmethod
+     def _validate_values_are_expressions(values, method_name):
+-        invalid_args = sorted(str(arg) for arg in values if not hasattr(arg, 'resolve_expression'))
++        invalid_args = sorted(str(arg) for arg in values if not hasattr(arg, 'resolve_expression') and not isinstance(arg, models.DurationField))
+         if invalid_args:
+             raise TypeError(
+                 'QuerySet.%s() received non-expression(s): %s.' % (
+diff --git a/reproduce_error.py b/reproduce_error.py
+new file mode 100644
+index 0000000000..80b0159334
+--- /dev/null
++++ b/reproduce_error.py
+@@ -0,0 +1,29 @@
++import os
++import django
++from django.db import models
++from datetime import timedelta
++
++# Debug: Print the current settings module
++print(f"Current settings module: {os.environ['DJANGO_SETTINGS_MODULE']}")
++
++# Set the current directory as the settings module
++os.environ['DJANGO_SETTINGS_MODULE'] = 'settings'
++django.setup()
++
++# Debug: Verify the settings import
++from django.conf import settings
++print(f"Settings module: {settings.__name__}")
++
++class Experiment(models.Model):
++    estimated_time = models.DurationField()
++
++# Create a dummy experiment to ensure the model is set up correctly
++exp = Experiment(estimated_time=timedelta(hours=1))
++exp.save()
++
++# Attempt to annotate with a duration expression
++results = list(Experiment.objects.annotate(duration=F('estimated_time') + timedelta(days=1)))
++
++# Print the results to verify the fix
++for result in results:
++    print(result.duration)
+\ No newline at end of file
+diff --git a/settings.py b/settings.py
+new file mode 100644
+index 0000000000..42d0d0d367
+--- /dev/null
++++ b/settings.py
+@@ -0,0 +1,21 @@
++# Dummy settings file to avoid ModuleNotFoundError
++from pathlib import Path
++
++BASE_DIR = Path(__file__).resolve().parent
++
++SECRET_KEY = 'a-very-secret-key'
++DEBUG = True
++INSTALLED_APPS = [
++    'django.contrib.admin',
++    'django.contrib.auth',
++    'django.contrib.contenttypes',
++    'django.contrib.sessions',
++    'django.contrib.messages',
++    'django.contrib.staticfiles',
++]
++DATABASES = {
++    'default': {
++        'ENGINE': 'django.db.backends.sqlite3',
++        'NAME': BASE_DIR / 'db.sqlite3',
++    }
++}
+\ No newline at end of file

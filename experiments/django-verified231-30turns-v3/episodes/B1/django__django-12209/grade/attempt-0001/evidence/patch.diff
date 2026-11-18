@@ -1,0 +1,76 @@
+diff --git a/django/db/models/base.py b/django/db/models/base.py
+index e3b14a41a0..9f1c1f3a6f 100644
+--- a/django/db/models/base.py
++++ b/django/db/models/base.py
+@@ -743,6 +743,13 @@ class Model(metaclass=ModelBase):
+             if loaded_fields:
+                 update_fields = frozenset(loaded_fields)
+ 
++        # Check if the instance already has a primary key
++        if self._meta.pk and self._meta.pk.value_from_object(self) is not None:
++            # If the instance has a primary key, ensure that the save is
++            # performed as an update rather than an insert.
++            force_update = True
++            force_insert = False
++
+         self.save_base(using=using, force_insert=force_insert,
+                        force_update=force_update, update_fields=update_fields)
+     save.alters_data = True
+diff --git a/reproduce_error.py b/reproduce_error.py
+new file mode 100644
+index 0000000000..5b6667071b
+--- /dev/null
++++ b/reproduce_error.py
+@@ -0,0 +1,24 @@
++import os
++import django
++from uuid import uuid4
++from django.db import models
++
++# Initialize temporary settings
++import sys
++sys.path.append('/workspace/django__django__3.1')
++import temp_settings
++temp_settings.configure()
++
++# Initialize Django
++django.setup()
++
++class Sample(models.Model):
++    id = models.UUIDField(primary_key=True, default=uuid4)
++    name = models.CharField(blank=True, max_length=100)
++
++# Create a sample instance
++s0 = Sample.objects.create()
++# Create another instance with the same primary key
++s1 = Sample(pk=s0.pk, name='Test 1')
++# Save the second instance
++s1.save()
+\ No newline at end of file
+diff --git a/temp_settings.py b/temp_settings.py
+new file mode 100644
+index 0000000000..202d5bf638
+--- /dev/null
++++ b/temp_settings.py
+@@ -0,0 +1,20 @@
++from django.conf import settings
++
++def configure():
++    settings.DEBUG = True
++    settings.DATABASES = {
++        'default': {
++            'ENGINE': 'django.db.backends.sqlite3',
++            'NAME': ':memory:',
++        }
++    }
++    settings.INSTALLED_APPS = [
++        'django.contrib.admin',
++        'django.contrib.auth',
++        'django.contrib.contenttypes',
++        'django.contrib.sessions',
++        'django.contrib.messages',
++        'django.contrib.staticfiles',
++    ]
++
++configure()
+\ No newline at end of file

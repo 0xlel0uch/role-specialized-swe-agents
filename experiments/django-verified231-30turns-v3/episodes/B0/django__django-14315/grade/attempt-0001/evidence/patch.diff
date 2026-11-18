@@ -1,0 +1,33 @@
+diff --git a/django/db/backends/postgresql/base.py b/django/db/backends/postgresql/base.py
+index ad8d85da29..3f6a6b5733 100644
+--- a/django/db/backends/postgresql/base.py
++++ b/django/db/backends/postgresql/base.py
+@@ -150,7 +150,7 @@ class DatabaseWrapper(BaseDatabaseWrapper):
+     _named_cursor_idx = 0
+ 
+     def get_connection_params(self):
+-        settings_dict = self.settings_dict
++        settings_dict = {**os.environ, **self.settings_dict}
+         # None may be used to connect to the default 'postgres' db
+         if (
+             settings_dict['NAME'] == '' and
+diff --git a/django/db/backends/postgresql/client.py b/django/db/backends/postgresql/client.py
+index 3effab65a8..e49a246f81 100644
+--- a/django/db/backends/postgresql/client.py
++++ b/django/db/backends/postgresql/client.py
+@@ -36,7 +36,7 @@ class DatabaseClient(BaseDatabaseClient):
+             args += [dbname]
+         args.extend(parameters)
+ 
+-        env = {}
++        env = os.environ.copy()
+         if passwd:
+             env['PGPASSWORD'] = str(passwd)
+         if service:
+diff --git a/reproduce_error.log b/reproduce_error.log
+new file mode 100644
+index 0000000000..28dadf03b7
+--- /dev/null
++++ b/reproduce_error.log
+@@ -0,0 +1 @@
++Current environment variables: environ({'SHELL': '/bin/bash', 'PYTHONUNBUFFERED': '1', 'CONDA_EXE': '/opt/miniconda3/bin/conda', '_CE_M': '', 'HOSTNAME': '6f728d18e822', 'EDITOR': 'code', 'PWD': '/workspace/django__django__4.0', 'VSCODE_PORT': '38993', 'CONDA_PREFIX': '/opt/miniconda3/envs/testbed', 'MAMBA_ROOT_PREFIX': '/openhands/micromamba', 'TZ': 'Etc/UTC', 'HOME': '/root', 'LANG': 'C.UTF-8', 'port': '38992', 'VIRTUAL_ENV': '/openhands/poetry/openhands-ai-5O4_aCHf-py3.12', 'CONDA_PROMPT_MODIFIER': '', 'ENABLE_AUTO_LINT': 'true', 'OH_INTERPRETER_PATH': '/openhands/poetry/openhands-ai-5O4_aCHf-py3.12/bin/python', 'PIP_CACHE_DIR': '/root/.cache/pip', 'SWE_INSTANCE_ID': 'django__django-14315', 'MAMBA_EXE': '/openhands/micromamba/bin/micromamba', '_CE_CONDA': '', 'POETRY_VIRTUALENVS_PATH': '/openhands/poetry', 'OPENVSCODE_SERVER_ROOT': '/openhands/.openvscode-server', 'USER': 'root', 'SDL_AUDIODRIVER': 'dsp', 'CONDA_SHLVL': '2', 'VISUAL': 'code', 'SHLVL': '0', 'GIT_EDITOR': 'code --wait', 'CONDA_PYTHON_EXE': '/opt/miniconda3/bin/python', 'PS2': '', 'PS1': '

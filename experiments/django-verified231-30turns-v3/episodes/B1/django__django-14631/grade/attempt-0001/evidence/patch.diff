@@ -1,0 +1,44 @@
+diff --git a/django/forms/boundfield.py b/django/forms/boundfield.py
+index 88adadb37d..ed88f40fc5 100644
+--- a/django/forms/boundfield.py
++++ b/django/forms/boundfield.py
+@@ -27,6 +27,20 @@ class BoundField:
+             self.label = self.field.label
+         self.help_text = field.help_text or ''
+ 
++@property
++def did_change(self):
++        """Check if the field's value has changed compared to its initial value."""
++        if not self.field.show_hidden_initial:
++            # Use the BoundField's initial as this is the value passed to the widget.
++            initial_value = self.initial
++        else:
++            hidden_widget = self.field.hidden_widget()
++            try:
++                initial_value = self.field.to_python(self.value)
++            except ValidationError:
++                # Always assume data has changed if validation fails.
++                return True
++        return self.field.has_changed(initial_value, self.value)
+     def __str__(self):
+         """Render this field as an HTML widget."""
+         if self.field.show_hidden_initial:
+diff --git a/django/forms/forms.py b/django/forms/forms.py
+index d14037bfe9..08ad56ac58 100644
+--- a/django/forms/forms.py
++++ b/django/forms/forms.py
+@@ -387,11 +387,12 @@ class BaseForm:
+         self._post_clean()
+ 
+     def _clean_fields(self):
+-        for name, field in self.fields.items():
++        for name, bf in self._bound_items():
++            field = bf.field
+             if field.disabled:
+                 value = self.get_initial_for_field(field, name)
+             else:
+-                value = self._field_data_value(field, self.add_prefix(name))
++                value = bf.value
+             try:
+                 if isinstance(field, FileField):
+                     initial = self.get_initial_for_field(field, name)

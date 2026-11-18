@@ -1,0 +1,28 @@
+diff --git a/reproduce_error.py b/reproduce_error.py
+new file mode 100644
+index 0000000000..982dbdb225
+--- /dev/null
++++ b/reproduce_error.py
+@@ -0,0 +1,21 @@
++from django.views import View
++from django.http import HttpResponse
++
++class Demo(View):
++    async def get(self, request):
++        return HttpResponse("GET request handled")
++
++    async def post(self, request):
++        return HttpResponse("POST request handled")
++    """This basic view supports only POST requests"""
++    async def post(self, request):
++        return HttpResponse("ok")
++
++# URL pattern to access it
++from django.urls import path
++from django.views import View
++from django.http import HttpResponse
++
++urlpatterns = [
++    path("demo", Demo.as_view()),
++]
+\ No newline at end of file

@@ -1,0 +1,22 @@
+diff --git a/reproduce_error.py b/reproduce_error.py
+new file mode 100644
+index 0000000000..304cef11a8
+--- /dev/null
++++ b/reproduce_error.py
+@@ -0,0 +1,15 @@
++from django.contrib.auth.tokens import PasswordResetTokenGenerator
++from django.utils.encoding import force_bytes
++from django.utils.http import urlsafe_base64_encode
++
++def create_token(user):
++    token_generator = PasswordResetTokenGenerator()
++    return token_generator.make_token(user)
++
++def main():
++    user = {'email': 'foo@...'}
++    token = create_token(user)
++    print(f"Token for user with email {user['email']}: {token}")
++
++if __name__ == '__main__':
++    main()
+\ No newline at end of file

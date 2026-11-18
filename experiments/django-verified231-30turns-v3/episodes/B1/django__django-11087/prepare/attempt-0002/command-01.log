@@ -1,0 +1,1007 @@
+2026-11-15 03:28:21,779 - httpx - INFO - HTTP Request: GET https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json "HTTP/1.1 200 OK"
+Building runtime with LiteLLM 1.53.1: role-specialized/openhands-runtime-litellm1531-v3:oh_v0.13.1_r8nt6hv1eki7y37w_y766p9z6jyxsud5c
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 5.79kB done
+#1 WARN: NoEmptyContinuation: Empty continuation line (line 37)
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/xingyaoww/sweb.eval.x86_64.django_s_django-11087:latest
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [ 1/17] FROM docker.io/xingyaoww/sweb.eval.x86_64.django_s_django-11087:latest@sha256:9bead28e6780deeb557e843fb226c9df8ed5ac7978d10f6b9bfbd40f139bb489
+#4 resolve docker.io/xingyaoww/sweb.eval.x86_64.django_s_django-11087:latest@sha256:9bead28e6780deeb557e843fb226c9df8ed5ac7978d10f6b9bfbd40f139bb489 done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 1.79MB 0.0s done
+#5 DONE 0.1s
+
+#6 [ 4/17] RUN mkdir -p /openhands &&     mkdir -p /openhands/logs &&     mkdir -p /openhands/poetry
+#6 CACHED
+
+#7 [ 6/17] RUN mkdir -p /openhands/micromamba/bin &&     /bin/bash -c "PREFIX_LOCATION=/openhands/micromamba BIN_FOLDER=/openhands/micromamba/bin INIT_YES=no CONDA_FORGE_YES=yes $(curl -L https://micro.mamba.pm/install.sh)" &&     /openhands/micromamba/bin/micromamba config remove channels defaults &&     /openhands/micromamba/bin/micromamba config list
+#7 CACHED
+
+#8 [ 2/17] RUN apt-get update &&     apt-get install -y --no-install-recommends         wget curl sudo apt-utils git         libgl1-mesa-glx         libasound2-plugins libatomic1 curl &&     apt-get clean &&     rm -rf /var/lib/apt/lists/*
+#8 CACHED
+
+#9 [ 5/17] RUN if [ -z "openvscode-server-v1.94.2" ]; then         echo "The RELEASE_TAG build arg must be set." >&2 &&         exit 1;     fi &&     arch=$(uname -m) &&     if [ "${arch}" = "x86_64" ]; then         arch="x64";     elif [ "${arch}" = "aarch64" ]; then         arch="arm64";     elif [ "${arch}" = "armv7l" ]; then         arch="armhf";     fi &&     wget https://github.com/gitpod-io/openvscode-server/releases/download/openvscode-server-v1.94.2/openvscode-server-v1.94.2-linux-${arch}.tar.gz &&     tar -xzf openvscode-server-v1.94.2-linux-${arch}.tar.gz &&     mv -f openvscode-server-v1.94.2-linux-${arch} /openhands/.openvscode-server &&     cp /openhands/.openvscode-server/bin/remote-cli/openvscode-server /openhands/.openvscode-server/bin/remote-cli/code &&     rm -f openvscode-server-v1.94.2-linux-${arch}.tar.gz
+#9 CACHED
+
+#10 [ 8/17] RUN     if [ -d /openhands/code ]; then rm -rf /openhands/code; fi &&     mkdir -p /openhands/code/openhands &&     touch /openhands/code/openhands/__init__.py
+#10 CACHED
+
+#11 [ 9/17] COPY ./code/pyproject.toml ./code/poetry.lock /openhands/code/
+#11 CACHED
+
+#12 [ 7/17] RUN /openhands/micromamba/bin/micromamba create -n openhands -y &&     /openhands/micromamba/bin/micromamba install -n openhands -c conda-forge poetry python=3.12 -y
+#12 CACHED
+
+#13 [ 3/17] RUN if getent passwd 1000 | grep -q pn; then userdel pn; fi
+#13 CACHED
+
+#14 [10/17] WORKDIR /openhands/code
+#14 CACHED
+
+#15 [11/17] RUN     /openhands/micromamba/bin/micromamba config set changeps1 False &&     /openhands/micromamba/bin/micromamba run -n openhands poetry config virtualenvs.path /openhands/poetry &&     /openhands/micromamba/bin/micromamba run -n openhands poetry env use python3.12 &&     /openhands/micromamba/bin/micromamba run -n openhands poetry install --only main,runtime --no-interaction --no-root &&     apt-get update &&     /openhands/micromamba/bin/micromamba run -n openhands poetry run pip install playwright &&     /openhands/micromamba/bin/micromamba run -n openhands poetry run playwright install --with-deps chromium &&     echo "OH_INTERPRETER_PATH=$(/openhands/micromamba/bin/micromamba run -n openhands poetry run python -c "import sys; print(sys.executable)")" >> /etc/environment &&     /openhands/micromamba/bin/micromamba run -n openhands poetry --no-interaction cache clear --all . &&     chmod -R g+rws /openhands/poetry &&     mkdir -p /openhands/workspace && chmod -R g+rws,o+rw /openhands/workspace &&     apt-get clean && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/* &&     /openhands/micromamba/bin/micromamba clean --all --yes
+#15 1.868 Creating virtualenv openhands-ai-5O4_aCHf-py3.12 in /openhands/poetry
+#15 2.249 Using virtualenv: /openhands/poetry/openhands-ai-5O4_aCHf-py3.12
+#15 2.984 Installing dependencies from lock file
+#15 3.875 
+#15 3.875 Package operations: 285 installs, 0 updates, 0 removals
+#15 3.875 
+#15 3.875   - Installing attrs (24.2.0)
+#15 3.876   - Installing rpds-py (0.21.0)
+#15 4.398   - Installing referencing (0.35.1)
+#15 4.398   - Installing six (1.16.0)
+#15 4.499   - Installing frozenlist (1.5.0)
+#15 4.500   - Installing idna (3.10)
+#15 4.500   - Installing jsonschema-specifications (2024.10.1)
+#15 4.501   - Installing multidict (6.1.0)
+#15 4.502   - Installing platformdirs (4.3.6)
+#15 4.503   - Installing propcache (0.2.0)
+#15 4.504   - Installing python-dateutil (2.9.0.post0)
+#15 4.505   - Installing traitlets (5.14.3)
+#15 4.506   - Installing types-python-dateutil (2.9.0.20241003)
+#15 4.879   - Installing aiohappyeyeballs (2.4.3)
+#15 4.880   - Installing aiosignal (1.3.1)
+#15 4.881   - Installing arrow (1.3.0)
+#15 4.882   - Installing certifi (2024.8.30)
+#15 4.883   - Installing charset-normalizer (3.4.0)
+#15 4.884   - Installing fastjsonschema (2.20.0)
+#15 4.884   - Installing jupyter-core (5.7.2)
+#15 4.885   - Installing jsonschema (4.23.0)
+#15 4.885   - Installing pycparser (2.22)
+#15 4.886   - Installing pyzmq (26.2.0)
+#15 4.888   - Installing tornado (6.4.1)
+#15 4.888   - Installing urllib3 (2.2.3)
+#15 4.983   - Installing yarl (1.17.1)
+#15 5.379   - Installing aiohttp (3.10.10)
+#15 5.379   - Installing cffi (1.17.1)
+#15 5.380   - Installing dill (0.3.8)
+#15 5.380   - Installing filelock (3.16.1)
+#15 5.381   - Installing fqdn (1.5.1)
+#15 5.382   - Installing fsspec (2024.9.0)
+#15 5.383   - Installing h11 (0.14.0)
+#15 5.383   - Installing isoduration (20.11.0)
+#15 5.384   - Installing jsonpointer (3.0.0)
+#15 5.385   - Installing jupyter-client (8.6.3)
+#15 5.385   - Installing markupsafe (3.0.2)
+#15 5.386   - Installing nbformat (5.10.4)
+#15 5.457   - Installing numpy (1.26.4)
+#15 5.546   - Installing packaging (24.2)
+#15 5.579   - Installing ptyprocess (0.7.0)
+#15 5.595   - Installing pyasn1 (0.6.1)
+#15 5.603   - Installing pytz (2024.2)
+#15 5.682   - Installing pyyaml (6.0.2)
+#15 5.683   - Installing requests (2.32.3)
+#15 5.693   - Installing rfc3339-validator (0.1.4)
+#15 5.717   - Installing rfc3986-validator (0.1.1)
+#15 5.734   - Installing sniffio (1.3.1)
+#15 5.780   - Installing soupsieve (2.6)
+#15 5.795   - Installing tqdm (4.67.0)
+#15 5.836   - Installing typing-extensions (4.12.2)
+#15 5.875   - Installing tzdata (2024.2)
+#15 5.886   - Installing uri-template (1.3.0)
+#15 5.912   - Installing webcolors (24.8.0)
+#15 5.970   - Installing webencodings (0.5.1)
+#15 7.095   - Installing annotated-types (0.7.0)
+#15 7.096   - Installing anyio (4.6.2.post1)
+#15 7.096   - Installing argon2-cffi-bindings (21.2.0)
+#15 7.097   - Installing asttokens (2.4.1)
+#15 7.098   - Installing beautifulsoup4 (4.12.3)
+#15 7.099   - Installing bleach (6.2.0)
+#15 7.100   - Installing cachetools (5.5.0)
+#15 7.100   - Installing executing (2.1.0)
+#15 7.101   - Installing httpcore (1.0.6)
+#15 7.101   - Installing defusedxml (0.7.1)
+#15 7.102   - Installing huggingface-hub (0.26.2)
+#15 7.103   - Installing jinja2 (3.1.4)
+#15 7.210   - Installing jupyterlab-pygments (0.3.0)
+#15 7.293   - Installing mistune (3.0.2)
+#15 7.297   - Installing multiprocess (0.70.16)
+#15 7.297   - Installing nbclient (0.10.0)
+#15 7.300   - Installing pandas (2.2.3)
+#15 7.306   - Installing pandocfilters (1.5.1)
+#15 7.329   - Installing parso (0.8.4)
+#15 7.337   - Installing pillow (11.0.0)
+#15 7.362   - Installing protobuf (4.25.5)
+#15 7.444   - Installing pure-eval (0.2.3)
+#15 7.455   - Installing pyarrow (17.0.0)
+#15 7.491   - Installing pyasn1-modules (0.4.1)
+#15 7.526   - Installing pydantic-core (2.23.4)
+#15 7.555   - Installing pygments (2.18.0)
+#15 7.605   - Installing python-json-logger (2.0.7)
+#15 7.642   - Installing rsa (4.9)
+#15 7.686   - Installing terminado (0.18.1)
+#15 7.706   - Installing tinycss2 (1.4.0)
+#15 7.709   - Installing wcwidth (0.2.13)
+#15 7.740   - Installing wrapt (1.16.0)
+#15 7.777   - Installing xxhash (3.5.0)
+#15 7.836   - Installing zipp (3.20.2)
+#15 10.58   - Installing argon2-cffi (23.1.0)
+#15 10.58   - Installing blinker (1.9.0)
+#15 10.58   - Installing click (8.1.7)
+#15 10.58   - Installing cloudpickle (3.1.0)
+#15 10.58   - Installing datasets (3.1.0)
+#15 10.58   - Installing decorator (5.1.1)
+#15 10.59   - Installing deprecated (1.2.14)
+#15 10.59   - Installing distro (1.9.0)
+#15 10.59   - Installing farama-notifications (0.0.4)
+#15 10.59   - Installing google-auth (2.36.0)
+#15 10.59   - Installing googleapis-common-protos (1.65.0)
+#15 10.59   - Installing greenlet (3.0.0)
+#15 10.65   - Installing grpcio (1.67.1)
+#15 10.69   - Installing httpx (0.27.2)
+#15 10.71   - Installing imageio (2.36.0)
+#15 10.71   - Installing importlib-metadata (7.1.0)
+#15 10.72   - Installing itsdangerous (2.2.0)
+#15 10.77   - Installing jedi (0.19.1)
+#15 10.80   - Installing jiter (0.7.0)
+#15 10.82   - Installing joblib (1.4.2)
+#15 10.87   - Installing jupyter-events (0.10.0)
+#15 10.89   - Installing jupyter-server-terminals (0.5.3)
+#15 10.95   - Installing lazy-loader (0.4)
+#15 11.02   - Installing matplotlib-inline (0.1.7)
+#15 11.08   - Installing mdurl (0.1.2)
+#15 11.16   - Installing mypy-extensions (1.0.0)
+#15 11.16   - Installing nbconvert (7.16.4)
+#15 11.17   - Installing networkx (3.4.2)
+#15 11.18   - Installing overrides (7.7.0)
+#15 11.18   - Installing pexpect (4.9.0)
+#15 11.20   - Installing prometheus-client (0.21.0)
+#15 11.24   - Installing prompt-toolkit (3.0.48)
+#15 11.28   - Installing proto-plus (1.25.0)
+#15 11.36   - Installing pydantic (2.9.2)
+#15 11.39   - Installing pyee (11.0.1)
+#15 11.42   - Installing pyparsing (3.2.0)
+#15 11.47   - Installing regex (2024.11.6)
+#15 11.49   - Installing safetensors (0.4.5)
+#15 11.51   - Installing scipy (1.14.1)
+#15 11.56   - Installing send2trash (1.8.3)
+#15 11.69   - Installing stack-data (0.6.3)
+#15 11.70   - Installing tifffile (2024.9.20)
+#15 11.77   - Installing tokenizers (0.20.3)
+#15 11.78   - Installing websocket-client (1.8.0)
+#15 11.96   - Installing werkzeug (3.1.3)
+#15 14.14   - Installing aiolimiter (1.1.0)
+#15 14.14   - Installing babel (2.16.0)
+#15 14.14   - Installing beartype (0.12.0)
+#15 14.14   - Installing comm (0.2.2)
+#15 14.14   - Installing evaluate (0.4.3)
+#15 14.15   - Installing flask (3.0.3)
+#15 14.15   - Installing google-api-core (2.22.0)
+#15 14.15   - Installing google-crc32c (1.6.0)
+#15 14.15   - Installing grpcio-status (1.62.3)
+#15 14.15   - Installing gymnasium (1.0.0)
+#15 14.15   - Installing debugpy (1.8.8)
+#15 14.15   - Installing hpack (4.0.0)
+#15 14.23   - Installing httplib2 (0.22.0)
+#15 14.25   - Installing hyperframe (6.0.1)
+#15 14.29   - Installing ipython (8.29.0)
+#15 14.30   - Installing jmespath (1.0.1)
+#15 14.43   - Installing json5 (0.9.25)
+#15 14.43   - Installing jupyter-server (2.14.2)
+#15 14.46   - Installing lxml (5.3.0)
+#15 14.47   - Installing markdown-it-py (3.0.0)
+#15 14.49   - Installing marshmallow (3.23.1)
+#15 14.50   - Installing nest-asyncio (1.6.0)
+#15 14.52   - Installing nltk (3.9.1)
+#15 14.66   - Installing openai (1.54.3)
+#15 14.66   - Installing opentelemetry-api (1.25.0)
+#15 14.77   - Installing playwright (1.39.0)
+#15 14.90   - Installing psutil (6.1.0)
+#15 15.02   - Installing scikit-image (0.24.0)
+#15 15.17   - Installing smmap (5.0.1)
+#15 15.19   - Installing text-generation (0.7.0)
+#15 15.30   - Installing tiktoken (0.8.0)
+#15 15.33   - Installing transformers (4.46.2)
+#15 15.46   - Installing tree-sitter (0.21.3)
+#15 15.46   - Installing types-tqdm (4.66.0.20240417)
+#15 15.70   - Installing typing-inspect (0.9.0)
+#15 18.88   - Installing async-lru (2.0.4)
+#15 18.88   - Installing botocore (1.35.57)
+#15 18.88   - Installing browsergym-core (0.10.2)
+#15 18.88   - Installing contourpy (1.3.0)
+#15 18.88   - Installing cryptography (43.0.3)
+#15 18.88   - Installing dataclasses-json (0.6.7)
+#15 18.89   - Installing cycler (0.12.1)
+#15 18.89   - Installing faker (30.8.2)
+#15 18.89   - Installing english-words (2.0.1)
+#15 18.89   - Installing google-auth-httplib2 (0.2.0)
+#15 18.89   - Installing gitdb (4.0.11)
+#15 18.89   - Installing fonttools (4.54.1)
+#15 19.05   - Installing google-cloud-core (2.4.1)
+#15 19.07   - Installing google-resumable-media (2.7.2)
+#15 19.08   - Installing grpc-google-iam-v1 (0.13.1)
+#15 19.08   - Installing h2 (4.1.0)
+#15 19.10   - Installing ipykernel (6.29.5)
+#15 19.14   - Installing jupyter-lsp (2.2.5)
+#15 19.30   - Installing jupyterlab-server (2.27.3)
+#15 19.30   - Installing kiwisolver (1.4.7)
+#15 19.34   - Installing libvisualwebarena (0.0.14)
+#15 19.37   - Installing libwebarena (0.0.3)
+#15 19.47   - Installing notebook-shim (0.2.4)
+#15 19.49   - Installing oauthlib (3.2.2)
+#15 19.51   - Installing opentelemetry-proto (1.25.0)
+#15 19.60   - Installing opentelemetry-semantic-conventions (0.46b0)
+#15 19.69   - Installing pathspec (0.12.1)
+#15 19.71   - Installing python-dotenv (1.0.1)
+#15 19.86   - Installing rich (13.9.4)
+#15 19.88   - Installing setuptools (75.3.0)
+#15 19.92   - Installing shellingham (1.5.4)
+#15 19.97   - Installing sigtools (4.0.1)
+#15 20.06   - Installing starlette (0.41.2)
+#15 20.11   - Installing tenacity (8.5.0)
+#15 20.16   - Installing tree-sitter-languages (1.10.2)
+#15 20.28   - Installing uritemplate (4.1.1)
+#15 22.46 /tmp/tmpsb6t83ps/.venv/lib/python3.12/site-packages/setuptools/dist.py:765: BuildBackendWarning: License classifiers are deprecated.
+#15 22.46 !!
+#15 22.46 
+#15 22.46         ********************************************************************************
+#15 22.46         Please consider removing the following classifiers in favor of a SPDX license expression:
+#15 22.46 
+#15 22.46         License :: OSI Approved :: MIT License
+#15 22.46 
+#15 22.46         See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+#15 22.46         ********************************************************************************
+#15 22.46 
+#15 22.46 !!
+#15 22.46   self._finalize_license_expression()
+#15 24.13 /tmp/tmpsb6t83ps/.venv/lib/python3.12/site-packages/setuptools/dist.py:765: BuildBackendWarning: License classifiers are deprecated.
+#15 24.13 !!
+#15 24.13 
+#15 24.13         ********************************************************************************
+#15 24.13         Please consider removing the following classifiers in favor of a SPDX license expression:
+#15 24.13 
+#15 24.13         License :: OSI Approved :: MIT License
+#15 24.13 
+#15 24.13         See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+#15 24.13         ********************************************************************************
+#15 24.13 
+#15 24.13 !!
+#15 24.13   self._finalize_license_expression()
+#15 26.82   - Installing aenum (3.1.15)
+#15 26.82   - Installing aiostream (0.5.2)
+#15 26.82   - Installing browsergym-assistantbench (0.10.2)
+#15 26.82   - Installing browsergym-experiments (0.10.2)
+#15 26.82   - Installing browsergym-miniwob (0.10.2)
+#15 26.82   - Installing browsergym-visualwebarena (0.10.2)
+#15 26.82   - Installing browsergym-webarena (0.10.2)
+#15 26.82   - Installing browsergym-workarena (0.4.1)
+#15 26.82   - Installing diskcache (5.6.3)
+#15 26.82   - Installing docstring-parser (0.16)
+#15 26.82   - Installing fastapi (0.115.4)
+#15 26.83   - Installing gitpython (3.1.43)
+#15 26.91   - Installing google-ai-generativelanguage (0.6.10)
+#15 26.91   - Installing google-api-python-client (2.151.0)
+#15 26.93   - Installing google-cloud-bigquery (3.26.0)
+#15 26.95   - Installing google-cloud-resource-manager (1.13.0)
+#15 26.97   - Installing google-cloud-storage (2.18.2)
+#15 26.97   - Installing grep-ast (0.3.3)
+#15 27.01   - Installing grpclib (0.4.7)
+#15 27.04   - Installing jsonrpcclient (4.0.3)
+#15 27.05   - Installing jupyterlab (4.3.0)
+#15 27.08   - Installing litellm (1.53.1)
+#15 27.10   - Installing matplotlib (3.9.2)
+#15 27.11   - Installing mccabe (0.7.0)
+#15 27.15   - Installing opentelemetry-exporter-otlp-proto-common (1.25.0)
+#15 27.21   - Installing opentelemetry-sdk (1.25.0)
+#15 27.34   - Installing pybind11 (2.13.6)
+#15 27.36   - Installing pycodestyle (2.12.1)
+#15 27.37   - Installing pycryptodome (3.21.0)
+#15 27.54   - Installing pyflakes (3.2.0)
+#15 27.56   - Installing pyjwt (2.9.0)
+#15 27.57   - Installing pynacl (1.5.0)
+#15 27.79   - Installing requests-oauthlib (2.0.0)
+#15 27.79   - Installing s3transfer (0.10.3)
+#15 27.82   - Installing scantree (0.0.4)
+#15 28.04   - Installing shapely (2.0.6)
+#15 28.04   - Installing synchronicity (0.8.3)
+#15 28.08   - Installing toml (0.10.2)
+#15 28.14   - Installing typer (0.13.0)
+#15 28.29   - Installing types-certifi (2021.10.8.3)
+#15 28.36   - Installing types-toml (0.10.8.20240310)
+#15 28.46   - Installing watchfiles (0.24.0)
+#15 28.47   - Installing websockets (13.1)
+#15 28.53   - Installing xlsxwriter (3.2.0)
+#15 28.68   - Installing zope-event (5.0)
+#15 28.87   - Installing zope-interface (7.1.1)
+#15 29.96 /tmp/tmp61h7chtb/.venv/lib/python3.12/site-packages/setuptools/dist.py:765: BuildBackendWarning: License classifiers are deprecated.
+#15 29.96 !!
+#15 29.96 
+#15 29.96         ********************************************************************************
+#15 29.96         Please consider removing the following classifiers in favor of a SPDX license expression:
+#15 29.96 
+#15 29.96         License :: OSI Approved :: BSD License
+#15 29.96 
+#15 29.96         See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+#15 29.96         ********************************************************************************
+#15 29.96 
+#15 29.96 !!
+#15 29.96   self._finalize_license_expression()
+#15 30.32 /tmp/tmp61h7chtb/.venv/lib/python3.12/site-packages/setuptools/dist.py:765: BuildBackendWarning: License classifiers are deprecated.
+#15 30.32 !!
+#15 30.32 
+#15 30.32         ********************************************************************************
+#15 30.32         Please consider removing the following classifiers in favor of a SPDX license expression:
+#15 30.32 
+#15 30.32         License :: OSI Approved :: BSD License
+#15 30.32 
+#15 30.32         See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+#15 30.32         ********************************************************************************
+#15 30.32 
+#15 30.32 !!
+#15 30.32   self._finalize_license_expression()
+#15 30.76   - Installing anthropic (0.39.0)
+#15 30.77   - Installing bashlex (0.18)
+#15 30.77   - Installing boto3 (1.35.57)
+#15 30.77   - Installing browsergym (0.10.2)
+#15 30.77   - Installing dirhash (0.5.0)
+#15 30.77   - Installing docker (7.1.0)
+#15 30.77   - Installing e2b (0.17.1)
+#15 30.77   - Installing flake8 (7.1.1)
+#15 30.77   - Installing gevent (24.2.1)
+#15 30.77   - Installing google-auth-oauthlib (1.2.1)
+#15 30.77   - Installing google-cloud-aiplatform (1.71.1)
+#15 30.77   - Installing google-generativeai (0.8.3)
+#15 30.83   - Installing html2text (2024.2.26)
+#15 30.85   - Installing json-repair (0.30.1)
+#15 30.91   - Installing jupyter-kernel-gateway (3.0.1)
+#15 31.06   - Installing minio (7.2.10)
+#15 31.12   - Installing modal (0.64.235)
+#15 31.15   - Installing notebook (7.0.7)
+#15 31.24   - Installing opencv-python (4.10.0.84)
+#15 31.30   - Installing openhands-aci (0.1.0)
+#15 31.33   - Installing opentelemetry-exporter-otlp-proto-grpc (1.25.0)
+#15 31.34   - Installing pygithub (2.5.0)
+#15 31.35   - Installing pylatexenc (2.10)
+#15 31.43   - Installing pylcs (0.1.1)
+#15 31.53   - Installing pypdf2 (3.0.1)
+#15 31.54   - Installing python-docx (1.1.2)
+#15 31.63   - Installing python-frontmatter (1.1.0)
+#15 31.87   - Installing python-multipart (0.0.17)
+#15 31.95   - Installing python-pptx (1.0.2)
+#15 32.08   - Installing runloop-api-client (0.7.0)
+#15 32.13   - Installing seaborn (0.13.2)
+#15 32.25   - Installing termcolor (2.5.0)
+#15 32.32   - Installing uvicorn (0.32.0)
+#15 32.48   - Installing whatthepatch (1.0.6)
+#15 33.50 /tmp/tmp72zkxbm1/.venv/lib/python3.12/site-packages/setuptools/dist.py:765: BuildBackendWarning: License classifiers are deprecated.
+#15 33.50 !!
+#15 33.50 
+#15 33.50         ********************************************************************************
+#15 33.50         Please consider removing the following classifiers in favor of a SPDX license expression:
+#15 33.50 
+#15 33.50         License :: OSI Approved :: MIT License
+#15 33.50 
+#15 33.50         See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+#15 33.50         ********************************************************************************
+#15 33.50 
+#15 33.50 !!
+#15 33.50   self._finalize_license_expression()
+#15 33.50 /tmp/tmpt95r7ndx/.venv/lib/python3.12/site-packages/setuptools/dist.py:765: BuildBackendWarning: License classifiers are deprecated.
+#15 33.50 !!
+#15 33.50 
+#15 33.50         ********************************************************************************
+#15 33.50         Please consider removing the following classifiers in favor of a SPDX license expression:
+#15 33.50 
+#15 33.50         License :: OSI Approved :: GNU General Public License (GPL)
+#15 33.50 
+#15 33.50         See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+#15 33.50         ********************************************************************************
+#15 33.50 
+#15 33.50 !!
+#15 33.50   self._finalize_license_expression()
+#15 33.81 /tmp/tmpt95r7ndx/.venv/lib/python3.12/site-packages/setuptools/dist.py:765: BuildBackendWarning: License classifiers are deprecated.
+#15 33.81 !!
+#15 33.81 
+#15 33.81         ********************************************************************************
+#15 33.81         Please consider removing the following classifiers in favor of a SPDX license expression:
+#15 33.81 
+#15 33.81         License :: OSI Approved :: GNU General Public License (GPL)
+#15 33.81 
+#15 33.81         See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+#15 33.81         ********************************************************************************
+#15 33.81 
+#15 33.81 !!
+#15 33.81   self._finalize_license_expression()
+#15 33.82 /tmp/tmp72zkxbm1/.venv/lib/python3.12/site-packages/setuptools/dist.py:765: BuildBackendWarning: License classifiers are deprecated.
+#15 33.82 !!
+#15 33.82 
+#15 33.82         ********************************************************************************
+#15 33.82         Please consider removing the following classifiers in favor of a SPDX license expression:
+#15 33.82 
+#15 33.82         License :: OSI Approved :: MIT License
+#15 33.82 
+#15 33.82         See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+#15 33.82         ********************************************************************************
+#15 33.82 
+#15 33.82 !!
+#15 33.82   self._finalize_license_expression()
+#15 79.35 Warning: The file chosen for install of e2b 0.17.1 (e2b-0.17.1-py3-none-any.whl) is yanked. Reason for being yanked: This version is deprecated. Please migrate to v1. Migration guide: https://e2b.dev/docs/quickstart/migrating-from-v0
+#15 79.61 Get:1 http://archive.ubuntu.com/ubuntu jammy InRelease [270 kB]
+#15 79.69 Get:2 http://archive.ubuntu.com/ubuntu jammy-updates InRelease [128 kB]
+#15 79.71 Get:3 http://archive.ubuntu.com/ubuntu jammy-backports InRelease [127 kB]
+#15 79.75 Get:4 http://security.ubuntu.com/ubuntu jammy-security InRelease [129 kB]
+#15 79.81 Get:5 http://archive.ubuntu.com/ubuntu jammy/multiverse amd64 Packages [266 kB]
+#15 79.84 Get:6 http://archive.ubuntu.com/ubuntu jammy/universe amd64 Packages [17.5 MB]
+#15 79.97 Get:7 http://archive.ubuntu.com/ubuntu jammy/main amd64 Packages [1792 kB]
+#15 79.98 Get:8 http://archive.ubuntu.com/ubuntu jammy/restricted amd64 Packages [164 kB]
+#15 79.99 Get:9 http://archive.ubuntu.com/ubuntu jammy-updates/universe amd64 Packages [1631 kB]
+#15 80.00 Get:10 http://archive.ubuntu.com/ubuntu jammy-updates/restricted amd64 Packages [8373 kB]
+#15 80.04 Get:11 http://archive.ubuntu.com/ubuntu jammy-updates/multiverse amd64 Packages [104 kB]
+#15 80.04 Get:12 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 Packages [4847 kB]
+#15 80.06 Get:13 http://archive.ubuntu.com/ubuntu jammy-backports/universe amd64 Packages [35.6 kB]
+#15 80.06 Get:14 http://archive.ubuntu.com/ubuntu jammy-backports/main amd64 Packages [82.9 kB]
+#15 80.20 Get:15 http://security.ubuntu.com/ubuntu jammy-security/restricted amd64 Packages [8086 kB]
+#15 80.80 Get:16 http://security.ubuntu.com/ubuntu jammy-security/main amd64 Packages [4521 kB]
+#15 80.84 Get:17 http://security.ubuntu.com/ubuntu jammy-security/multiverse amd64 Packages [96.7 kB]
+#15 80.84 Get:18 http://security.ubuntu.com/ubuntu jammy-security/universe amd64 Packages [1328 kB]
+#15 81.73 Fetched 49.5 MB in 2s (23.1 MB/s)
+#15 81.73 Reading package lists...
+#15 84.99 Requirement already satisfied: playwright in /openhands/poetry/openhands-ai-5O4_aCHf-py3.12/lib/python3.12/site-packages (1.39.0)
+#15 84.99 Requirement already satisfied: greenlet==3.0.0 in /openhands/poetry/openhands-ai-5O4_aCHf-py3.12/lib/python3.12/site-packages (from playwright) (3.0.0)
+#15 84.99 Requirement already satisfied: pyee==11.0.1 in /openhands/poetry/openhands-ai-5O4_aCHf-py3.12/lib/python3.12/site-packages (from playwright) (11.0.1)
+#15 84.99 Requirement already satisfied: typing-extensions in /openhands/poetry/openhands-ai-5O4_aCHf-py3.12/lib/python3.12/site-packages (from pyee==11.0.1->playwright) (4.12.2)
+#15 86.24 Installing dependencies...
+#15 86.33 Hit:1 http://archive.ubuntu.com/ubuntu jammy InRelease
+#15 86.33 Hit:2 http://security.ubuntu.com/ubuntu jammy-security InRelease
+#15 86.34 Hit:3 http://archive.ubuntu.com/ubuntu jammy-updates InRelease
+#15 86.35 Hit:4 http://archive.ubuntu.com/ubuntu jammy-backports InRelease
+#15 86.67 Reading package lists...
+#15 87.88 Reading package lists...
+#15 89.02 Building dependency tree...
+#15 89.26 Reading state information...
+#15 89.49 libfontconfig1 is already the newest version (2.13.1-4.2ubuntu5).
+#15 89.49 libfontconfig1 set to manually installed.
+#15 89.49 libxcb1 is already the newest version (1.14-3ubuntu3).
+#15 89.49 libxcb1 set to manually installed.
+#15 89.49 libxext6 is already the newest version (2:1.3.4-1build1).
+#15 89.49 libxext6 set to manually installed.
+#15 89.49 libxfixes3 is already the newest version (1:6.0.0-1).
+#15 89.49 libxfixes3 set to manually installed.
+#15 89.49 libasound2 is already the newest version (1.2.6.1-1ubuntu1.2).
+#15 89.49 libasound2 set to manually installed.
+#15 89.49 libdbus-1-3 is already the newest version (1.12.20-2ubuntu4.1).
+#15 89.49 libdbus-1-3 set to manually installed.
+#15 89.49 libdrm2 is already the newest version (2.4.113-2~ubuntu0.22.04.1).
+#15 89.49 libdrm2 set to manually installed.
+#15 89.49 libx11-6 is already the newest version (2:1.7.5-1ubuntu0.4).
+#15 89.49 libx11-6 set to manually installed.
+#15 89.49 The following additional packages will be installed:
+#15 89.49   fontconfig libatk1.0-data libavahi-client3 libavahi-common-data
+#15 89.49   libavahi-common3 libdatrie1 libfontenc1 libfribidi0 libgraphite2-3
+#15 89.49   libharfbuzz0b libice6 libpixman-1-0 libsm6 libthai-data libthai0 libunwind8
+#15 89.49   libwayland-server0 libxaw7 libxcb-render0 libxfont2 libxi6 libxkbfile1
+#15 89.49   libxmu6 libxrender1 libxt6 x11-common x11-xkb-utils xfonts-encodings
+#15 89.49   xfonts-utils xkb-data xserver-common
+#15 89.49 Suggested packages:
+#15 89.49   cups-common
+#15 89.49 Recommended packages:
+#15 89.49   fonts-ipafont-mincho fonts-tlwg-loma at-spi2-core libglib2.0-data
+#15 89.49   shared-mime-info xdg-user-dirs xfonts-base
+#15 89.61 The following NEW packages will be installed:
+#15 89.61   fontconfig fonts-freefont-ttf fonts-ipafont-gothic fonts-liberation
+#15 89.61   fonts-noto-color-emoji fonts-tlwg-loma-otf fonts-unifont fonts-wqy-zenhei
+#15 89.61   libatk-bridge2.0-0 libatk1.0-0 libatk1.0-data libatspi2.0-0 libavahi-client3
+#15 89.61   libavahi-common-data libavahi-common3 libcairo2 libcups2 libdatrie1
+#15 89.61   libfontenc1 libfribidi0 libgbm1 libglib2.0-0 libgraphite2-3 libharfbuzz0b
+#15 89.61   libice6 libnspr4 libnss3 libpango-1.0-0 libpixman-1-0 libsm6 libthai-data
+#15 89.61   libthai0 libunwind8 libwayland-client0 libwayland-server0 libxaw7
+#15 89.61   libxcb-render0 libxcomposite1 libxdamage1 libxfont2 libxi6 libxkbcommon0
+#15 89.61   libxkbfile1 libxmu6 libxrandr2 libxrender1 libxt6 x11-common x11-xkb-utils
+#15 89.61   xfonts-cyrillic xfonts-encodings xfonts-scalable xfonts-utils xkb-data
+#15 89.61   xserver-common xvfb
+#15 89.61 The following packages will be upgraded:
+#15 89.61   libfreetype6
+#15 89.66 1 upgraded, 56 newly installed, 0 to remove and 127 not upgraded.
+#15 89.66 Need to get 37.6 MB of archives.
+#15 89.66 After this operation, 96.4 MB of additional disk space will be used.
+#15 89.66 Get:1 http://archive.ubuntu.com/ubuntu jammy/universe amd64 fonts-ipafont-gothic all 00303-21ubuntu1 [3513 kB]
+#15 89.78 Get:2 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 libfribidi0 amd64 1.0.8-2ubuntu3.1 [26.1 kB]
+#15 89.78 Get:3 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 libglib2.0-0 amd64 2.72.4-0ubuntu2.11 [1469 kB]
+#15 89.79 Get:4 http://archive.ubuntu.com/ubuntu jammy/main amd64 xkb-data all 2.33-1 [394 kB]
+#15 89.79 Get:5 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 libfreetype6 amd64 2.11.1+dfsg-1ubuntu0.4 [388 kB]
+#15 89.79 Get:6 http://archive.ubuntu.com/ubuntu jammy/main amd64 fontconfig amd64 2.13.1-4.2ubuntu5 [177 kB]
+#15 89.80 Get:7 http://archive.ubuntu.com/ubuntu jammy/main amd64 fonts-freefont-ttf all 20120503-10build1 [2388 kB]
+#15 89.81 Get:8 http://archive.ubuntu.com/ubuntu jammy/main amd64 fonts-liberation all 1:1.07.4-11 [822 kB]
+#15 89.82 Get:9 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 fonts-noto-color-emoji all 2.047-0ubuntu0.22.04.1 [10.0 MB]
+#15 89.88 Get:10 http://archive.ubuntu.com/ubuntu jammy/universe amd64 fonts-tlwg-loma-otf all 1:0.7.3-1 [107 kB]
+#15 89.88 Get:11 http://archive.ubuntu.com/ubuntu jammy/universe amd64 fonts-unifont all 1:14.0.01-1 [3551 kB]
+#15 89.90 Get:12 http://archive.ubuntu.com/ubuntu jammy/universe amd64 fonts-wqy-zenhei all 0.9.45-8 [7472 kB]
+#15 89.95 Get:13 http://archive.ubuntu.com/ubuntu jammy/main amd64 libatk1.0-data all 2.36.0-3build1 [2824 B]
+#15 89.95 Get:14 http://archive.ubuntu.com/ubuntu jammy/main amd64 libatk1.0-0 amd64 2.36.0-3build1 [51.9 kB]
+#15 89.95 Get:15 http://archive.ubuntu.com/ubuntu jammy/main amd64 libxi6 amd64 2:1.8-1build1 [32.6 kB]
+#15 89.95 Get:16 http://archive.ubuntu.com/ubuntu jammy/main amd64 libatspi2.0-0 amd64 2.44.0-3 [80.9 kB]
+#15 89.95 Get:17 http://archive.ubuntu.com/ubuntu jammy/main amd64 libatk-bridge2.0-0 amd64 2.38.0-3 [66.6 kB]
+#15 89.95 Get:18 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 libavahi-common-data amd64 0.8-5ubuntu5.5 [24.0 kB]
+#15 89.95 Get:19 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 libavahi-common3 amd64 0.8-5ubuntu5.5 [23.9 kB]
+#15 89.96 Get:20 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 libavahi-client3 amd64 0.8-5ubuntu5.5 [28.1 kB]
+#15 89.96 Get:21 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 libpixman-1-0 amd64 0.40.0-1ubuntu0.22.04.1 [264 kB]
+#15 89.96 Get:22 http://archive.ubuntu.com/ubuntu jammy/main amd64 libxcb-render0 amd64 1.14-3ubuntu3 [16.4 kB]
+#15 89.97 Get:23 http://archive.ubuntu.com/ubuntu jammy/main amd64 libxrender1 amd64 1:0.9.10-1build4 [19.7 kB]
+#15 89.98 Get:24 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 libcairo2 amd64 1.16.0-5ubuntu2.1 [628 kB]
+#15 89.98 Get:25 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 libcups2 amd64 2.4.1op1-1ubuntu4.21 [266 kB]
+#15 89.98 Get:26 http://archive.ubuntu.com/ubuntu jammy/main amd64 libdatrie1 amd64 0.2.13-2 [19.9 kB]
+#15 89.98 Get:27 http://archive.ubuntu.com/ubuntu jammy/main amd64 libfontenc1 amd64 1:1.1.4-1build3 [14.7 kB]
+#15 89.98 Get:28 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 libwayland-server0 amd64 1.20.0-1ubuntu0.1 [34.3 kB]
+#15 89.99 Get:29 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 libgbm1 amd64 23.2.1-1ubuntu3.1~22.04.4 [33.7 kB]
+#15 89.99 Get:30 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 libgraphite2-3 amd64 1.3.14-1ubuntu0.1 [71.6 kB]
+#15 89.99 Get:31 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 libharfbuzz0b amd64 2.7.4-1ubuntu3.2 [353 kB]
+#15 89.99 Get:32 http://archive.ubuntu.com/ubuntu jammy/main amd64 x11-common all 1:7.7+23ubuntu2 [23.4 kB]
+#15 89.99 Get:33 http://archive.ubuntu.com/ubuntu jammy/main amd64 libice6 amd64 2:1.0.10-1build2 [42.6 kB]
+#15 90.00 Get:34 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 libnspr4 amd64 2:4.35-0ubuntu0.22.04.1 [119 kB]
+#15 90.00 Get:35 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 libnss3 amd64 2:3.98-0ubuntu0.22.04.5 [1346 kB]
+#15 90.01 Get:36 http://archive.ubuntu.com/ubuntu jammy/main amd64 libthai-data all 0.1.29-1build1 [162 kB]
+#15 90.01 Get:37 http://archive.ubuntu.com/ubuntu jammy/main amd64 libthai0 amd64 0.1.29-1build1 [19.2 kB]
+#15 90.01 Get:38 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 libpango-1.0-0 amd64 1.50.6+ds-2ubuntu1 [230 kB]
+#15 90.02 Get:39 http://archive.ubuntu.com/ubuntu jammy/main amd64 libsm6 amd64 2:1.2.3-1build2 [16.7 kB]
+#15 90.02 Get:40 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 libunwind8 amd64 1.3.2-2build2.1 [54.5 kB]
+#15 90.02 Get:41 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 libwayland-client0 amd64 1.20.0-1ubuntu0.1 [25.9 kB]
+#15 90.02 Get:42 http://archive.ubuntu.com/ubuntu jammy/main amd64 libxt6 amd64 1:1.2.1-1 [177 kB]
+#15 90.02 Get:43 http://archive.ubuntu.com/ubuntu jammy/main amd64 libxmu6 amd64 2:1.1.3-3 [49.6 kB]
+#15 90.03 Get:44 http://archive.ubuntu.com/ubuntu jammy/main amd64 libxaw7 amd64 2:1.0.14-1 [191 kB]
+#15 90.03 Get:45 http://archive.ubuntu.com/ubuntu jammy/main amd64 libxcomposite1 amd64 1:0.4.5-1build2 [7192 B]
+#15 90.04 Get:46 http://archive.ubuntu.com/ubuntu jammy/main amd64 libxdamage1 amd64 1:1.1.5-2build2 [7154 B]
+#15 90.04 Get:47 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 libxfont2 amd64 1:2.0.5-1ubuntu0.2 [95.6 kB]
+#15 90.04 Get:48 http://archive.ubuntu.com/ubuntu jammy/main amd64 libxkbcommon0 amd64 1.4.0-1 [125 kB]
+#15 90.04 Get:49 http://archive.ubuntu.com/ubuntu jammy/main amd64 libxkbfile1 amd64 1:1.1.0-1build3 [71.8 kB]
+#15 90.04 Get:50 http://archive.ubuntu.com/ubuntu jammy/main amd64 libxrandr2 amd64 2:1.5.2-1build1 [20.4 kB]
+#15 90.04 Get:51 http://archive.ubuntu.com/ubuntu jammy/main amd64 x11-xkb-utils amd64 7.7+5build4 [172 kB]
+#15 90.04 Get:52 http://archive.ubuntu.com/ubuntu jammy/main amd64 xfonts-encodings all 1:1.0.5-0ubuntu2 [578 kB]
+#15 90.05 Get:53 http://archive.ubuntu.com/ubuntu jammy/main amd64 xfonts-utils amd64 1:7.7+6build2 [94.6 kB]
+#15 90.05 Get:54 http://archive.ubuntu.com/ubuntu jammy/universe amd64 xfonts-cyrillic all 1:1.0.5 [386 kB]
+#15 90.05 Get:55 http://archive.ubuntu.com/ubuntu jammy/main amd64 xfonts-scalable all 1:1.0.3-1.2ubuntu1 [306 kB]
+#15 90.06 Get:56 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 xserver-common all 2:21.1.4-2ubuntu1.7~22.04.16 [29.5 kB]
+#15 90.06 Get:57 http://archive.ubuntu.com/ubuntu jammy-updates/universe amd64 xvfb amd64 2:21.1.4-2ubuntu1.7~22.04.16 [866 kB]
+#15 90.30 debconf: unable to initialize frontend: Dialog
+#15 90.30 debconf: (TERM is not set, so the dialog frontend is not usable.)
+#15 90.30 debconf: falling back to frontend: Readline
+#15 90.31 debconf: unable to initialize frontend: Readline
+#15 90.31 debconf: (This frontend requires a controlling tty.)
+#15 90.31 debconf: falling back to frontend: Teletype
+#15 90.32 dpkg-preconfigure: unable to re-open stdin: 
+#15 90.37 Fetched 37.6 MB in 0s (84.9 MB/s)
+#15 90.41 Selecting previously unselected package fonts-ipafont-gothic.
+#15 90.41 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 27602 files and directories currently installed.)
+#15 90.61 Preparing to unpack .../00-fonts-ipafont-gothic_00303-21ubuntu1_all.deb ...
+#15 90.62 Unpacking fonts-ipafont-gothic (00303-21ubuntu1) ...
+#15 90.92 Selecting previously unselected package libfribidi0:amd64.
+#15 90.92 Preparing to unpack .../01-libfribidi0_1.0.8-2ubuntu3.1_amd64.deb ...
+#15 90.93 Unpacking libfribidi0:amd64 (1.0.8-2ubuntu3.1) ...
+#15 90.96 Selecting previously unselected package libglib2.0-0:amd64.
+#15 90.96 Preparing to unpack .../02-libglib2.0-0_2.72.4-0ubuntu2.11_amd64.deb ...
+#15 90.96 Unpacking libglib2.0-0:amd64 (2.72.4-0ubuntu2.11) ...
+#15 91.01 Selecting previously unselected package xkb-data.
+#15 91.01 Preparing to unpack .../03-xkb-data_2.33-1_all.deb ...
+#15 91.01 Unpacking xkb-data (2.33-1) ...
+#15 91.10 Preparing to unpack .../04-libfreetype6_2.11.1+dfsg-1ubuntu0.4_amd64.deb ...
+#15 91.11 Unpacking libfreetype6:amd64 (2.11.1+dfsg-1ubuntu0.4) over (2.11.1+dfsg-1ubuntu0.2) ...
+#15 91.16 Selecting previously unselected package fontconfig.
+#15 91.16 Preparing to unpack .../05-fontconfig_2.13.1-4.2ubuntu5_amd64.deb ...
+#15 91.16 Unpacking fontconfig (2.13.1-4.2ubuntu5) ...
+#15 91.19 Selecting previously unselected package fonts-freefont-ttf.
+#15 91.19 Preparing to unpack .../06-fonts-freefont-ttf_20120503-10build1_all.deb ...
+#15 91.20 Unpacking fonts-freefont-ttf (20120503-10build1) ...
+#15 91.41 Selecting previously unselected package fonts-liberation.
+#15 91.41 Preparing to unpack .../07-fonts-liberation_1%3a1.07.4-11_all.deb ...
+#15 91.41 Unpacking fonts-liberation (1:1.07.4-11) ...
+#15 91.50 Selecting previously unselected package fonts-noto-color-emoji.
+#15 91.50 Preparing to unpack .../08-fonts-noto-color-emoji_2.047-0ubuntu0.22.04.1_all.deb ...
+#15 91.50 Unpacking fonts-noto-color-emoji (2.047-0ubuntu0.22.04.1) ...
+#15 91.56 Selecting previously unselected package fonts-tlwg-loma-otf.
+#15 91.56 Preparing to unpack .../09-fonts-tlwg-loma-otf_1%3a0.7.3-1_all.deb ...
+#15 91.57 Unpacking fonts-tlwg-loma-otf (1:0.7.3-1) ...
+#15 91.59 Selecting previously unselected package fonts-unifont.
+#15 91.59 Preparing to unpack .../10-fonts-unifont_1%3a14.0.01-1_all.deb ...
+#15 91.60 Unpacking fonts-unifont (1:14.0.01-1) ...
+#15 91.68 Selecting previously unselected package fonts-wqy-zenhei.
+#15 91.69 Preparing to unpack .../11-fonts-wqy-zenhei_0.9.45-8_all.deb ...
+#15 91.70 Unpacking fonts-wqy-zenhei (0.9.45-8) ...
+#15 92.25 Selecting previously unselected package libatk1.0-data.
+#15 92.25 Preparing to unpack .../12-libatk1.0-data_2.36.0-3build1_all.deb ...
+#15 92.25 Unpacking libatk1.0-data (2.36.0-3build1) ...
+#15 92.28 Selecting previously unselected package libatk1.0-0:amd64.
+#15 92.28 Preparing to unpack .../13-libatk1.0-0_2.36.0-3build1_amd64.deb ...
+#15 92.28 Unpacking libatk1.0-0:amd64 (2.36.0-3build1) ...
+#15 92.31 Selecting previously unselected package libxi6:amd64.
+#15 92.32 Preparing to unpack .../14-libxi6_2%3a1.8-1build1_amd64.deb ...
+#15 92.32 Unpacking libxi6:amd64 (2:1.8-1build1) ...
+#15 92.35 Selecting previously unselected package libatspi2.0-0:amd64.
+#15 92.36 Preparing to unpack .../15-libatspi2.0-0_2.44.0-3_amd64.deb ...
+#15 92.36 Unpacking libatspi2.0-0:amd64 (2.44.0-3) ...
+#15 92.41 Selecting previously unselected package libatk-bridge2.0-0:amd64.
+#15 92.41 Preparing to unpack .../16-libatk-bridge2.0-0_2.38.0-3_amd64.deb ...
+#15 92.42 Unpacking libatk-bridge2.0-0:amd64 (2.38.0-3) ...
+#15 92.45 Selecting previously unselected package libavahi-common-data:amd64.
+#15 92.46 Preparing to unpack .../17-libavahi-common-data_0.8-5ubuntu5.5_amd64.deb ...
+#15 92.46 Unpacking libavahi-common-data:amd64 (0.8-5ubuntu5.5) ...
+#15 92.51 Selecting previously unselected package libavahi-common3:amd64.
+#15 92.51 Preparing to unpack .../18-libavahi-common3_0.8-5ubuntu5.5_amd64.deb ...
+#15 92.51 Unpacking libavahi-common3:amd64 (0.8-5ubuntu5.5) ...
+#15 92.56 Selecting previously unselected package libavahi-client3:amd64.
+#15 92.56 Preparing to unpack .../19-libavahi-client3_0.8-5ubuntu5.5_amd64.deb ...
+#15 92.57 Unpacking libavahi-client3:amd64 (0.8-5ubuntu5.5) ...
+#15 92.62 Selecting previously unselected package libpixman-1-0:amd64.
+#15 92.62 Preparing to unpack .../20-libpixman-1-0_0.40.0-1ubuntu0.22.04.1_amd64.deb ...
+#15 92.63 Unpacking libpixman-1-0:amd64 (0.40.0-1ubuntu0.22.04.1) ...
+#15 92.67 Selecting previously unselected package libxcb-render0:amd64.
+#15 92.68 Preparing to unpack .../21-libxcb-render0_1.14-3ubuntu3_amd64.deb ...
+#15 92.68 Unpacking libxcb-render0:amd64 (1.14-3ubuntu3) ...
+#15 92.72 Selecting previously unselected package libxrender1:amd64.
+#15 92.73 Preparing to unpack .../22-libxrender1_1%3a0.9.10-1build4_amd64.deb ...
+#15 92.73 Unpacking libxrender1:amd64 (1:0.9.10-1build4) ...
+#15 92.78 Selecting previously unselected package libcairo2:amd64.
+#15 92.78 Preparing to unpack .../23-libcairo2_1.16.0-5ubuntu2.1_amd64.deb ...
+#15 92.79 Unpacking libcairo2:amd64 (1.16.0-5ubuntu2.1) ...
+#15 92.84 Selecting previously unselected package libcups2:amd64.
+#15 92.84 Preparing to unpack .../24-libcups2_2.4.1op1-1ubuntu4.21_amd64.deb ...
+#15 92.85 Unpacking libcups2:amd64 (2.4.1op1-1ubuntu4.21) ...
+#15 92.89 Selecting previously unselected package libdatrie1:amd64.
+#15 92.90 Preparing to unpack .../25-libdatrie1_0.2.13-2_amd64.deb ...
+#15 92.90 Unpacking libdatrie1:amd64 (0.2.13-2) ...
+#15 92.95 Selecting previously unselected package libfontenc1:amd64.
+#15 92.95 Preparing to unpack .../26-libfontenc1_1%3a1.1.4-1build3_amd64.deb ...
+#15 92.95 Unpacking libfontenc1:amd64 (1:1.1.4-1build3) ...
+#15 93.00 Selecting previously unselected package libwayland-server0:amd64.
+#15 93.00 Preparing to unpack .../27-libwayland-server0_1.20.0-1ubuntu0.1_amd64.deb ...
+#15 93.01 Unpacking libwayland-server0:amd64 (1.20.0-1ubuntu0.1) ...
+#15 93.05 Selecting previously unselected package libgbm1:amd64.
+#15 93.06 Preparing to unpack .../28-libgbm1_23.2.1-1ubuntu3.1~22.04.4_amd64.deb ...
+#15 93.06 Unpacking libgbm1:amd64 (23.2.1-1ubuntu3.1~22.04.4) ...
+#15 93.11 Selecting previously unselected package libgraphite2-3:amd64.
+#15 93.11 Preparing to unpack .../29-libgraphite2-3_1.3.14-1ubuntu0.1_amd64.deb ...
+#15 93.11 Unpacking libgraphite2-3:amd64 (1.3.14-1ubuntu0.1) ...
+#15 93.16 Selecting previously unselected package libharfbuzz0b:amd64.
+#15 93.16 Preparing to unpack .../30-libharfbuzz0b_2.7.4-1ubuntu3.2_amd64.deb ...
+#15 93.17 Unpacking libharfbuzz0b:amd64 (2.7.4-1ubuntu3.2) ...
+#15 93.22 Selecting previously unselected package x11-common.
+#15 93.22 Preparing to unpack .../31-x11-common_1%3a7.7+23ubuntu2_all.deb ...
+#15 93.23 Unpacking x11-common (1:7.7+23ubuntu2) ...
+#15 93.28 Selecting previously unselected package libice6:amd64.
+#15 93.28 Preparing to unpack .../32-libice6_2%3a1.0.10-1build2_amd64.deb ...
+#15 93.29 Unpacking libice6:amd64 (2:1.0.10-1build2) ...
+#15 93.33 Selecting previously unselected package libnspr4:amd64.
+#15 93.33 Preparing to unpack .../33-libnspr4_2%3a4.35-0ubuntu0.22.04.1_amd64.deb ...
+#15 93.34 Unpacking libnspr4:amd64 (2:4.35-0ubuntu0.22.04.1) ...
+#15 93.38 Selecting previously unselected package libnss3:amd64.
+#15 93.38 Preparing to unpack .../34-libnss3_2%3a3.98-0ubuntu0.22.04.5_amd64.deb ...
+#15 93.39 Unpacking libnss3:amd64 (2:3.98-0ubuntu0.22.04.5) ...
+#15 93.53 Selecting previously unselected package libthai-data.
+#15 93.53 Preparing to unpack .../35-libthai-data_0.1.29-1build1_all.deb ...
+#15 93.53 Unpacking libthai-data (0.1.29-1build1) ...
+#15 93.58 Selecting previously unselected package libthai0:amd64.
+#15 93.59 Preparing to unpack .../36-libthai0_0.1.29-1build1_amd64.deb ...
+#15 93.59 Unpacking libthai0:amd64 (0.1.29-1build1) ...
+#15 93.64 Selecting previously unselected package libpango-1.0-0:amd64.
+#15 93.64 Preparing to unpack .../37-libpango-1.0-0_1.50.6+ds-2ubuntu1_amd64.deb ...
+#15 93.65 Unpacking libpango-1.0-0:amd64 (1.50.6+ds-2ubuntu1) ...
+#15 93.69 Selecting previously unselected package libsm6:amd64.
+#15 93.69 Preparing to unpack .../38-libsm6_2%3a1.2.3-1build2_amd64.deb ...
+#15 93.70 Unpacking libsm6:amd64 (2:1.2.3-1build2) ...
+#15 93.74 Selecting previously unselected package libunwind8:amd64.
+#15 93.74 Preparing to unpack .../39-libunwind8_1.3.2-2build2.1_amd64.deb ...
+#15 93.75 Unpacking libunwind8:amd64 (1.3.2-2build2.1) ...
+#15 93.80 Selecting previously unselected package libwayland-client0:amd64.
+#15 93.80 Preparing to unpack .../40-libwayland-client0_1.20.0-1ubuntu0.1_amd64.deb ...
+#15 93.81 Unpacking libwayland-client0:amd64 (1.20.0-1ubuntu0.1) ...
+#15 93.85 Selecting previously unselected package libxt6:amd64.
+#15 93.86 Preparing to unpack .../41-libxt6_1%3a1.2.1-1_amd64.deb ...
+#15 93.86 Unpacking libxt6:amd64 (1:1.2.1-1) ...
+#15 93.90 Selecting previously unselected package libxmu6:amd64.
+#15 93.91 Preparing to unpack .../42-libxmu6_2%3a1.1.3-3_amd64.deb ...
+#15 93.91 Unpacking libxmu6:amd64 (2:1.1.3-3) ...
+#15 93.96 Selecting previously unselected package libxaw7:amd64.
+#15 93.96 Preparing to unpack .../43-libxaw7_2%3a1.0.14-1_amd64.deb ...
+#15 93.96 Unpacking libxaw7:amd64 (2:1.0.14-1) ...
+#15 94.01 Selecting previously unselected package libxcomposite1:amd64.
+#15 94.01 Preparing to unpack .../44-libxcomposite1_1%3a0.4.5-1build2_amd64.deb ...
+#15 94.02 Unpacking libxcomposite1:amd64 (1:0.4.5-1build2) ...
+#15 94.06 Selecting previously unselected package libxdamage1:amd64.
+#15 94.06 Preparing to unpack .../45-libxdamage1_1%3a1.1.5-2build2_amd64.deb ...
+#15 94.07 Unpacking libxdamage1:amd64 (1:1.1.5-2build2) ...
+#15 94.11 Selecting previously unselected package libxfont2:amd64.
+#15 94.11 Preparing to unpack .../46-libxfont2_1%3a2.0.5-1ubuntu0.2_amd64.deb ...
+#15 94.12 Unpacking libxfont2:amd64 (1:2.0.5-1ubuntu0.2) ...
+#15 94.17 Selecting previously unselected package libxkbcommon0:amd64.
+#15 94.17 Preparing to unpack .../47-libxkbcommon0_1.4.0-1_amd64.deb ...
+#15 94.17 Unpacking libxkbcommon0:amd64 (1.4.0-1) ...
+#15 94.22 Selecting previously unselected package libxkbfile1:amd64.
+#15 94.22 Preparing to unpack .../48-libxkbfile1_1%3a1.1.0-1build3_amd64.deb ...
+#15 94.23 Unpacking libxkbfile1:amd64 (1:1.1.0-1build3) ...
+#15 94.27 Selecting previously unselected package libxrandr2:amd64.
+#15 94.28 Preparing to unpack .../49-libxrandr2_2%3a1.5.2-1build1_amd64.deb ...
+#15 94.28 Unpacking libxrandr2:amd64 (2:1.5.2-1build1) ...
+#15 94.32 Selecting previously unselected package x11-xkb-utils.
+#15 94.32 Preparing to unpack .../50-x11-xkb-utils_7.7+5build4_amd64.deb ...
+#15 94.33 Unpacking x11-xkb-utils (7.7+5build4) ...
+#15 94.37 Selecting previously unselected package xfonts-encodings.
+#15 94.37 Preparing to unpack .../51-xfonts-encodings_1%3a1.0.5-0ubuntu2_all.deb ...
+#15 94.38 Unpacking xfonts-encodings (1:1.0.5-0ubuntu2) ...
+#15 94.43 Selecting previously unselected package xfonts-utils.
+#15 94.43 Preparing to unpack .../52-xfonts-utils_1%3a7.7+6build2_amd64.deb ...
+#15 94.44 Unpacking xfonts-utils (1:7.7+6build2) ...
+#15 94.49 Selecting previously unselected package xfonts-cyrillic.
+#15 94.50 Preparing to unpack .../53-xfonts-cyrillic_1%3a1.0.5_all.deb ...
+#15 94.50 Unpacking xfonts-cyrillic (1:1.0.5) ...
+#15 94.58 Selecting previously unselected package xfonts-scalable.
+#15 94.58 Preparing to unpack .../54-xfonts-scalable_1%3a1.0.3-1.2ubuntu1_all.deb ...
+#15 94.58 Unpacking xfonts-scalable (1:1.0.3-1.2ubuntu1) ...
+#15 94.63 Selecting previously unselected package xserver-common.
+#15 94.63 Preparing to unpack .../55-xserver-common_2%3a21.1.4-2ubuntu1.7~22.04.16_all.deb ...
+#15 94.63 Unpacking xserver-common (2:21.1.4-2ubuntu1.7~22.04.16) ...
+#15 94.67 Selecting previously unselected package xvfb.
+#15 94.68 Preparing to unpack .../56-xvfb_2%3a21.1.4-2ubuntu1.7~22.04.16_amd64.deb ...
+#15 94.68 Unpacking xvfb (2:21.1.4-2ubuntu1.7~22.04.16) ...
+#15 94.75 Setting up libgraphite2-3:amd64 (1.3.14-1ubuntu0.1) ...
+#15 94.77 Setting up libpixman-1-0:amd64 (0.40.0-1ubuntu0.22.04.1) ...
+#15 94.79 Setting up libwayland-server0:amd64 (1.20.0-1ubuntu0.1) ...
+#15 94.80 Setting up libxdamage1:amd64 (1:1.1.5-2build2) ...
+#15 94.82 Setting up libxi6:amd64 (2:1.8-1build1) ...
+#15 94.83 Setting up libxrender1:amd64 (1:0.9.10-1build4) ...
+#15 94.85 Setting up libdatrie1:amd64 (0.2.13-2) ...
+#15 94.86 Setting up libgbm1:amd64 (23.2.1-1ubuntu3.1~22.04.4) ...
+#15 94.88 Setting up fonts-noto-color-emoji (2.047-0ubuntu0.22.04.1) ...
+#15 94.90 Setting up libxcb-render0:amd64 (1.14-3ubuntu3) ...
+#15 94.91 Setting up libglib2.0-0:amd64 (2.72.4-0ubuntu2.11) ...
+#15 94.93 No schema files found: doing nothing.
+#15 94.94 Setting up x11-common (1:7.7+23ubuntu2) ...
+#15 95.10 debconf: unable to initialize frontend: Dialog
+#15 95.10 debconf: (TERM is not set, so the dialog frontend is not usable.)
+#15 95.10 debconf: falling back to frontend: Readline
+#15 95.14 invoke-rc.d: could not determine current runlevel
+#15 95.14 invoke-rc.d: policy-rc.d denied execution of start.
+#15 95.15 Setting up fonts-freefont-ttf (20120503-10build1) ...
+#15 95.17 Setting up xkb-data (2.33-1) ...
+#15 95.18 Setting up libatspi2.0-0:amd64 (2.44.0-3) ...
+#15 95.20 Setting up libunwind8:amd64 (1.3.2-2build2.1) ...
+#15 95.21 Setting up libfontenc1:amd64 (1:1.1.4-1build3) ...
+#15 95.23 Setting up fonts-tlwg-loma-otf (1:0.7.3-1) ...
+#15 95.24 Setting up libfreetype6:amd64 (2.11.1+dfsg-1ubuntu0.4) ...
+#15 95.26 Setting up libnspr4:amd64 (2:4.35-0ubuntu0.22.04.1) ...
+#15 95.28 Setting up libavahi-common-data:amd64 (0.8-5ubuntu5.5) ...
+#15 95.29 Setting up xfonts-encodings (1:1.0.5-0ubuntu2) ...
+#15 95.31 Setting up libfribidi0:amd64 (1.0.8-2ubuntu3.1) ...
+#15 95.32 Setting up libxrandr2:amd64 (2:1.5.2-1build1) ...
+#15 95.34 Setting up libatk1.0-data (2.36.0-3build1) ...
+#15 95.35 Setting up fonts-ipafont-gothic (00303-21ubuntu1) ...
+#15 95.39 update-alternatives: using /usr/share/fonts/opentype/ipafont-gothic/ipag.ttf to provide /usr/share/fonts/truetype/fonts-japanese-gothic.ttf (fonts-japanese-gothic.ttf) in auto mode
+#15 95.40 Setting up fonts-liberation (1:1.07.4-11) ...
+#15 95.41 Setting up libharfbuzz0b:amd64 (2.7.4-1ubuntu3.2) ...
+#15 95.43 Setting up libthai-data (0.1.29-1build1) ...
+#15 95.44 Setting up libatk1.0-0:amd64 (2.36.0-3build1) ...
+#15 95.46 Setting up libxkbfile1:amd64 (1:1.1.0-1build3) ...
+#15 95.47 Setting up libxcomposite1:amd64 (1:0.4.5-1build2) ...
+#15 95.49 Setting up libxfont2:amd64 (1:2.0.5-1ubuntu0.2) ...
+#15 95.51 Setting up fonts-unifont (1:14.0.01-1) ...
+#15 95.52 Setting up libxkbcommon0:amd64 (1.4.0-1) ...
+#15 95.54 Setting up libwayland-client0:amd64 (1.20.0-1ubuntu0.1) ...
+#15 95.55 Setting up libice6:amd64 (2:1.0.10-1build2) ...
+#15 95.57 Setting up fontconfig (2.13.1-4.2ubuntu5) ...
+#15 95.58 Regenerating fonts cache... done.
+#15 97.75 Setting up libavahi-common3:amd64 (0.8-5ubuntu5.5) ...
+#15 97.76 Setting up fonts-wqy-zenhei (0.9.45-8) ...
+#15 97.80 Setting up libnss3:amd64 (2:3.98-0ubuntu0.22.04.5) ...
+#15 97.82 Setting up xfonts-utils (1:7.7+6build2) ...
+#15 97.84 Setting up libcairo2:amd64 (1.16.0-5ubuntu2.1) ...
+#15 97.85 Setting up libatk-bridge2.0-0:amd64 (2.38.0-3) ...
+#15 97.87 Setting up libthai0:amd64 (0.1.29-1build1) ...
+#15 97.89 Setting up xfonts-cyrillic (1:1.0.5) ...
+#15 97.94 Setting up libsm6:amd64 (2:1.2.3-1build2) ...
+#15 97.96 Setting up libavahi-client3:amd64 (0.8-5ubuntu5.5) ...
+#15 97.97 Setting up xfonts-scalable (1:1.0.3-1.2ubuntu1) ...
+#15 98.02 Setting up libpango-1.0-0:amd64 (1.50.6+ds-2ubuntu1) ...
+#15 98.04 Setting up libxt6:amd64 (1:1.2.1-1) ...
+#15 98.06 Setting up libcups2:amd64 (2.4.1op1-1ubuntu4.21) ...
+#15 98.08 Setting up libxmu6:amd64 (2:1.1.3-3) ...
+#15 98.10 Setting up libxaw7:amd64 (2:1.0.14-1) ...
+#15 98.11 Setting up x11-xkb-utils (7.7+5build4) ...
+#15 98.13 Setting up xserver-common (2:21.1.4-2ubuntu1.7~22.04.16) ...
+#15 98.14 Setting up xvfb (2:21.1.4-2ubuntu1.7~22.04.16) ...
+#15 98.16 Processing triggers for libc-bin (2.35-0ubuntu3.8) ...
+#15 98.27 Downloading Chromium 119.0.6045.9 (playwright build v1084) from https://playwright.azureedge.net/builds/chromium/1084/chromium-linux.zip
+#15 98.51 |                                                                                |   0% of 155.8 Mb
+#15 98.74 |■■■■■■■■                                                                        |  10% of 155.8 Mb
+#15 98.86 |■■■■■■■■■■■■■■■■                                                                |  20% of 155.8 Mb
+#15 98.97 |■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 155.8 Mb
+#15 99.07 |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 155.8 Mb
+#15 99.18 |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 155.8 Mb
+#15 99.26 |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 155.8 Mb
+#15 99.36 |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 155.8 Mb
+#15 99.45 |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 155.8 Mb
+#15 99.53 |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 155.8 Mb
+#15 99.61 |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 155.8 Mb
+#15 103.3 Chromium 119.0.6045.9 (playwright build v1084) downloaded to /root/.cache/ms-playwright/chromium-1084
+#15 103.3 Downloading FFMPEG playwright build v1009 from https://playwright.azureedge.net/builds/ffmpeg/1009/ffmpeg-linux.zip
+#15 103.6 |                                                                                |   0% of 2.6 Mb
+#15 103.6 |■■■■■■■■                                                                        |  10% of 2.6 Mb
+#15 103.6 |■■■■■■■■■■■■■■■■                                                                |  20% of 2.6 Mb
+#15 103.7 |■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 2.6 Mb
+#15 103.7 |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 2.6 Mb
+#15 103.7 |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 2.6 Mb
+#15 103.7 |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 2.6 Mb
+#15 103.7 |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 2.6 Mb
+#15 103.7 |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 2.6 Mb
+#15 103.7 |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 2.6 Mb
+#15 103.7 |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 2.6 Mb
+#15 103.8 FFMPEG playwright build v1009 downloaded to /root/.cache/ms-playwright/ffmpeg-1009
+#15 105.6 Collect information..
+#15 105.6 Cleaning index cache..
+#15 105.6 Cleaning lock files..
+#15 105.6   Package file                                              Size
+#15 105.6 ──────────────────────────────────────────────────────────────────
+#15 105.6   /openhands/micromamba/pkgs
+#15 105.6 ──────────────────────────────────────────────────────────────────
+#15 105.6 
+#15 105.6   _openmp_mutex-4.5-20_gnu.conda                            29kB
+#15 105.6   _python_abi3_support-1.0-hd8ed1ab_3.conda                  8kB
+#15 105.6   anyio-4.16.0-pyh5ded981_1.conda                          186kB
+#15 105.6   backports-1.0-pyhd8ed1ab_5.conda                           7kB
+#15 105.6   backports.tarfile-1.2.0-pyhcf101f3_2.conda                36kB
+#15 105.6   bzip2-1.0.8-hda65f42_10.conda                            258kB
+#15 105.6   ca-certificates-2026.10.23-hbd8a1cb_0.conda              130kB
+#15 105.6   cachecontrol-0.14.4-pyha770c72_0.conda                    25kB
+#15 105.6   cachecontrol-with-filecache-0.14.4-pyhd8ed1ab_0.conda      8kB
+#15 105.6   certifi-2026.10.23-pyhd8ed1ab_3.conda                     14kB
+#15 105.6   cffi-2.1.1-py312h703531f_3.conda                         303kB
+#15 105.6   charset-normalizer-3.5.2-h1114479_0.conda                217kB
+#15 105.6   cleo-2.1.0-pyhd8ed1ab_1.conda                             61kB
+#15 105.6   colorama-0.4.6-pyhd8ed1ab_1.conda                         27kB
+#15 105.6   cpython-3.12.16-py312hd8ed1ab_0.conda                     47kB
+#15 105.6   crashtest-0.4.1-pyhd8ed1ab_1.conda                        12kB
+#15 105.6   cryptography-50.0.2-py311hc91d8b8_0.conda                  2MB
+#15 105.6   dbus-1.16.2-he8c428d_2.conda                             450kB
+#15 105.6   distlib-0.4.4-pyh5ded981_0.conda                         305kB
+#15 105.6   dulwich-1.2.21-py312hc767a74_0.conda                       3MB
+#15 105.6   filelock-4.2.9-pyh5ded981_0.conda                        133kB
+#15 105.6   findpython-0.8.0-pyhcf101f3_1.conda                       24kB
+#15 105.6   h11-0.16.0-pyhcf101f3_1.conda                             39kB
+#15 105.6   h2-4.4.1-pyhcf101f3_0.conda                              101kB
+#15 105.6   hpack-4.2.0-pyhd8ed1ab_0.conda                            33kB
+#15 105.6   httpcore-1.0.9-pyh29332c3_0.conda                         49kB
+#15 105.6   httpx-0.28.1-pyhd8ed1ab_0.conda                           63kB
+#15 105.6   hyperframe-6.1.0-pyhd8ed1ab_0.conda                       17kB
+#15 105.6   idna-3.20-pyh5ded981_0.conda                             179kB
+#15 105.6   importlib-metadata-10.0.0-pyh5ded981_0.conda              38kB
+#15 105.6   importlib_resources-7.1.0-pyhd8ed1ab_0.conda              35kB
+#15 105.6   jaraco.classes-3.4.0-pyhcf101f3_3.conda                   15kB
+#15 105.6   jaraco.context-6.1.2-pyhcf101f3_0.conda                   16kB
+#15 105.6   jaraco.functools-4.6.0-pyhcf101f3_0.conda                 19kB
+#15 105.6   jeepney-0.9.0-pyhd8ed1ab_0.conda                          40kB
+#15 105.6   keyring-25.7.0-pyha804496_0.conda                         38kB
+#15 105.6   ld_impl_linux-64-2.46.1-default_hbd61a6d_103.conda       742kB
+#15 105.6   libblas-3.11.0-12_h4a7cf45_openblas.conda                 18kB
+#15 105.6   libcblas-3.11.0-12_h0358290_openblas.conda                18kB
+#15 105.6   libexpat-2.9.0-hd2095e1_0.conda                           79kB
+#15 105.6   libffi-3.7.0-h81df57d_1.conda                             68kB
+#15 105.6   libgcc-16.2.0-ha9f2e26_7.conda                             1MB
+#15 105.6   libgfortran-16.2.0-h69a702a_7.conda                       29kB
+#15 105.6   libgfortran5-16.2.0-h6b99dfc_7.conda                       3MB
+#15 105.6   libglib-2.90.1-hb382ddc_3.conda                            5MB
+#15 105.6   libgomp-16.2.0-he0feb66_7.conda                          641kB
+#15 105.6   libiconv-1.18-h0cb94f2_3.conda                           789kB
+#15 105.6   liblapack-3.11.0-12_h47877c9_openblas.conda               18kB
+#15 105.6   liblzma-5.8.3-hb03c661_1.conda                           113kB
+#15 105.6   libnsl-2.0.1-hb9d3cd8_1.conda                             34kB
+#15 105.6   libopenblas-0.3.34-pthreads_hf13c14d_2.conda               7MB
+#15 105.6   libpython-3.12.16-ha57cdbe_0_cpython.conda                 9MB
+#15 105.6   libsqlite-3.54.1-h0737f62_101.conda                      980kB
+#15 105.6   libstdcxx-16.2.0-h934c35e_7.conda                          7MB
+#15 105.6   libuuid-2.42.4-hcfc3c73_1.conda                           36kB
+#15 105.6   libxcrypt-4.4.38-h280c20c_0.conda                        102kB
+#15 105.6   libzlib-1.3.2-h25fd6f3_3.conda                            64kB
+#15 105.6   more-itertools-11.2.1-pyh5ded981_0.conda                  73kB
+#15 105.6   msgpack-python-1.2.4-py312h9be0db6_0.conda               121kB
+#15 105.6   ncurses-6.6-hdb14827_1.conda                             911kB
+#15 105.6   numpy-2.5.4-py312he827f4e_0.conda                          9MB
+#15 105.6   openssl-3.6.5-h781a0a9_0.conda                             3MB
+#15 105.6   packaging-26.3-pyhc364b38_0.conda                        116kB
+#15 105.6   pbs-installer-2026.10.25-pyhd8ed1ab_0.conda               95kB
+#15 105.6   pcre2-10.49-h8b3dc9c_0.conda                               1MB
+#15 105.6   pip-26.2.2-pyh8b19718_2.conda                              1MB
+#15 105.6   pkginfo-1.13.3-pyhd8ed1ab_0.conda                         35kB
+#15 105.6   platformdirs-4.14.5-pyh5ded981_0.conda                    36kB
+#15 105.6   poetry-2.5.1-pyhc9edb4d_0.conda                          216kB
+#15 105.6   poetry-core-2.5.0-pyh5ded981_0.conda                     320kB
+#15 105.6   pycparser-3.12-pyh5ded981_1.conda                         68kB
+#15 105.6   pyproject_hooks-1.3.3-pyhd8ed1ab_0.conda                  17kB
+#15 105.6   python-3.12.16-h5f976f7_0_cpython.conda                   23MB
+#15 105.6   python-build-1.6.1-pyhc364b38_0.conda                     33kB
+#15 105.6   python-discovery-1.9.5-pyh5ded981_0.conda                 44kB
+#15 105.6   python-fastjsonschema-2.22.3-pyh5ded981_0.conda          257kB
+#15 105.6   python-gil-3.12.16-hd8ed1ab_0.conda                       47kB
+#15 105.6   python-installer-1.1.0-pyhe730653_0.conda                240kB
+#15 105.6   python_abi-3.12-9_cp312.conda                              7kB
+#15 105.6   rapidfuzz-3.14.6-py312h80505a6_3.conda                     2MB
+#15 105.6   readline-8.3-hd6e31c0_1.conda                            349kB
+#15 105.6   requests-2.34.2-pyhcf101f3_0.conda                        69kB
+#15 105.6   requests-toolbelt-1.0.0-pyhd8ed1ab_1.conda                44kB
+#15 105.6   secretstorage-3.5.0-pyhc9edb4d_3.conda                    20kB
+#15 105.6   setuptools-84.2.1-pyhe730653_0.conda                     567kB
+#15 105.6   shellingham-1.5.4-pyhd8ed1ab_2.conda                      15kB
+#15 105.6   sniffio-1.3.1-pyhd8ed1ab_2.conda                          16kB
+#15 105.6   tk-8.6.13-noxft_h1df4ec4_4.conda                           4MB
+#15 105.6   tomli-2.5.0-pyh5ded981_0.conda                            22kB
+#15 105.6   tomlkit-0.15.2-pyh5ded981_0.conda                         51kB
+#15 105.6   trove-classifiers-2026.9.21.13-pyh5ded981_0.conda         25kB
+#15 105.6   typing_extensions-4.16.0-pyhcf101f3_0.conda               53kB
+#15 105.6   tzdata-2026e-h5d301ff_0.conda                            119kB
+#15 105.6   urllib3-2.8.0-pyh5ded981_1.conda                         113kB
+#15 105.6   virtualenv-21.15.6-pyh5ded981_0.conda                      4MB
+#15 105.6   wheel-0.48.0-pyhd8ed1ab_0.conda                           35kB
+#15 105.6   zipp-4.1.2-pyh5ded981_0.conda                             25kB
+#15 105.6   zstandard-0.25.0-py312h1b36aeb_4.conda                   467kB
+#15 105.6   zstd-1.5.7-hb78ec9c_7.conda                              601kB
+#15 105.6 
+#15 105.6   /root/.mamba/pkgs
+#15 105.6 ──────────────────────────────────────────────────────────────────
+#15 105.6 
+#15 105.6 
+#15 105.6   
+#15 105.6 ──────────────────────────────────────────────────────────────────
+#15 105.6 
+#15 105.6   Total size:                                               96MB
+#15 105.6 Cleaning tarballs..
+#15 107.0 Cleaning packages..
+#15 DONE 112.6s
+
+#16 [12/17] RUN if [ -d /openhands/code/openhands ]; then rm -rf /openhands/code/openhands; fi
+#16 DONE 0.4s
+
+#17 [13/17] COPY ./code/pyproject.toml ./code/poetry.lock /openhands/code/
+#17 DONE 0.0s
+
+#18 [14/17] COPY ./code/openhands /openhands/code/openhands
+#18 DONE 0.1s
+
+#19 [15/17] RUN chmod a+rwx /openhands/code/openhands/__init__.py
+#19 DONE 0.2s
+
+#20 [16/17] COPY patch_runtime_editor.py /tmp/gate3-patch-runtime-editor.py
+#20 DONE 0.0s
+
+#21 [17/17] RUN /openhands/micromamba/bin/micromamba run -n openhands poetry run python /tmp/gate3-patch-runtime-editor.py && rm /tmp/gate3-patch-runtime-editor.py
+#21 0.740 PASS: editor lists workspace symlink contents; hidden and nested-link contents excluded
+#21 DONE 0.8s
+
+#22 exporting to image
+#22 exporting layers
+#22 exporting layers 84.5s done
+#22 exporting manifest sha256:482c9843dd1752d919919f8f4581bd0a2b9833293391ad2483c71e5e5f86cbba 0.0s done
+#22 exporting config sha256:6597f22e9292f963400251bf17118a90a6e8aff32671392759e6a4173ae24718 done
+#22 exporting attestation manifest sha256:1b845a28f07e99bac18ae45ff0cf4828a78d74eddb69760dc719868ee14e0dd8 done
+#22 exporting manifest list sha256:59708b28351f92687bde553e89a5964f41c432d4f0e417c90b0ff85afd6bff1b done
+#22 naming to docker.io/role-specialized/openhands-runtime-litellm1531-v3:oh_v0.13.1_r8nt6hv1eki7y37w_y766p9z6jyxsud5c done
+#22 unpacking to docker.io/role-specialized/openhands-runtime-litellm1531-v3:oh_v0.13.1_r8nt6hv1eki7y37w_y766p9z6jyxsud5c
+#22 unpacking to docker.io/role-specialized/openhands-runtime-litellm1531-v3:oh_v0.13.1_r8nt6hv1eki7y37w_y766p9z6jyxsud5c 24.3s done
+#22 DONE 108.9s
+
+ [33m1 warning found (use docker --debug to expand):
+[0m - NoEmptyContinuation: Empty continuation line (line 37)

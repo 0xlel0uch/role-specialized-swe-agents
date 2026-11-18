@@ -36,6 +36,56 @@ This is a wiring check. Do not cite it as R2 or as a SWE-Gym replica.
 
 This is one shared adapter on the official 491 trajectories. Not role-split R4. Not a SWE-bench number.
 
+## 2026-11-14 — Django 3-issue GPU pilot (B0 0/3, B1 1/3)
+
+| | |
+|---|---|
+| Experiment | `django-pilot3-30turns` |
+| Host | AWS `us-east-1` `g5.2xlarge` A10G, first IP `44.192.13.117` (stopped after) |
+| Dataset | `princeton-nlp/SWE-bench_Verified` `test` @ `c104f840cc67f8b6eec6f759ebc8b2693d585d4a` |
+| IDs | `django__django-15731`, `15732`, `15741` (Django 4.2; locked before outcomes) |
+| Protocol | OpenHands CodeAct 2.2, 30 turns, prebuilt grading, temp 0, 32K |
+| B0 | Qwen2.5-Coder-7B-Instruct @ `c03e6d…`, 8.0 min wall, 0/3 resolved |
+| B1 | SWE-Gym/OpenHands-7B-Agent @ `97054e…`, 14.2 min wall, 1/3 resolved (`15731`) |
+| Cost | ~$0.16 B0 + ~$0.29 B1 GPU-hours at $1.212/h, plus B1 weight download and idle |
+
+Not a Verified number. n=3.
+
+## 2026-11-14 — B0 started on 230 Verified Django issues (dropped 10097)
+
+| | |
+|---|---|
+| Experiment | `django-verified231-30turns-v3` (v1 Python 3.5 probe; v2 10097 already-passing F2P) |
+| experiment_id | `80ee337e90f8f75c1f3b5f665ec439068430feeb1eb227626c31ae5b99e9017b` |
+| Host | AWS `us-east-1` `g5.2xlarge` A10G, **current IP `100.48.58.117`**, instance `i-0deb392e437bfc0a4` |
+| Dataset | SWE-bench Verified `test`, **230 of 231 `django/django` issues**. Dropped `django__django-10097` (prebuilt image already passes all 438 FAIL_TO_PASS tests, so unrelated control also resolves). |
+| Protocol | same as the 3-issue pilot: 30 turns, prebuilt grading, greedy, 32K, OpenHands fork `e644a2ca` |
+| Arm | Paired B0/B1 on one A10G. Host loop in `scripts/host/paired_django_loop.sh` (not a new freeze). |
+| Disk | 193G root, frozen `min_free_gib=15`. OpenHands runtime images (~9.5G) plus ~70G build cache filled the volume at 7 issues. |
+| Status | **Paused 2026-11-15 ~07:10 UTC (instance Stop).** B0 7/230, B1 6/230. Remaining B1: `django__django-11087` (prepare done). Next B0: `django__django-11095`. |
+
+Stopped because: (1) B1 ran 7 issues without evicting until the end, hit the 15G floor on `11087`; (2) official cache evict then crashed (`Cache receipt differs from preserved preparation evidence` after B1 re-prepare) and `set -e` killed the loop; (3) vLLM sometimes bound :8002 after a restart.
+
+Fixed in `scripts/host/`: one issue per call, evict after each B1 grade, builder prune after each B0, live-tag evict if receipts differ, loop continues on a single failure, vLLM must come up on :8000. Pair size 3.
+
+This is still a Django subset, not the paper’s 500-issue Verified score.
+
+## 2026-11-18 — Django 230 B0/B1 paired eval finished
+
+| | |
+|---|---|
+| Experiment | `experiments/django-verified231-30turns-v3/` |
+| Scores | `experiments/django-verified231-30turns-v3/scores.json` |
+| Host logs | `experiments/django-verified231-30turns-v3/host-logs/` (paired loop, prefetch, prepare-control failures, vLLM tails/errors) |
+| Host | AWS `us-east-1` `g5.2xlarge` A10G `i-0deb392e437bfc0a4`, last IP `100.48.58.117` |
+| Driver | Paired slices, pair size 8, prefetch on, evict after each B1. Loop `2026-11-15T23:07Z` → `2026-11-18T04:53Z` (three restarts). |
+| B0 | **3/230** (1.3%). Resolved: `12419`, `16527`, `16569` |
+| B1 | **24/230** (10.4%). 23 B1-only + overlap `12419`. Full list in `scores.json`. |
+| Excl. 5 prepare-control fails | B0 3/225, B1 24/225. Failed control: `7530`, `11532`, `11728`, `14238`, `14349` (closed unresolved so the loop would not spin). |
+| Cost | ~54h of the paired driver after resume × $1.212/h ≈ **$65**, plus earlier v1/v2 attempts, weight downloads, and idle while stopped/restarted. Not a 500-issue Verified bill. |
+
+Not the paper’s 500-issue Verified number (paper 7B: 1.8% / 10.6% on all Verified). This is Django-only, 30 turns.
+
 ## Next run
 
-Role-split R4 is blocked on Member C role labels. Do not start another GPU job without `scripts/train_lora_gpu.sh`.
+Artifacts are in git. **Stop `i-0deb392e437bfc0a4` (do not Terminate).** Role-split R4 remains blocked on Member C role labels. Do not start R2 SWE-bench eval or B2–B4 until asked.

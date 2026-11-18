@@ -1,0 +1,34 @@
+diff --git a/django/templates/base.html b/django/templates/base.html
+new file mode 100644
+index 0000000000..fb3fc30170
+--- /dev/null
++++ b/django/templates/base.html
+@@ -0,0 +1,12 @@
++{% load %} {% load escapeseq %}
++
++<!DOCTYPE html>
++<html>
++<head>
++    <title>Escapeseq Example</title>
++</head>
++<body>
++    <h1>Escapeseq Example</h1>
++    <p>{{ some_list|escapeseq|join:"," }}</p>
++</body>
++</html>
+\ No newline at end of file
+diff --git a/django/templatetags/escapeseq.py b/django/templatetags/escapeseq.py
+new file mode 100644
+index 0000000000..40c49ba82e
+--- /dev/null
++++ b/django/templatetags/escapeseq.py
+@@ -0,0 +1,8 @@
++from django import template
++import re
++
++register = template.Library()
++
++@register.filter(name='escapeseq')
++def escapeseq(value):
++    return re.escape(value)
+\ No newline at end of file

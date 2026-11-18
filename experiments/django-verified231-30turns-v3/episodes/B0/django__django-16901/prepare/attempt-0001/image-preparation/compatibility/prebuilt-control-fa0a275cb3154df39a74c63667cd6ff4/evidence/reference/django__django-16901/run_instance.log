@@ -1,0 +1,80 @@
+2026-11-18 01:43:31,730 - INFO - Reuse verified immutable prebuilt image; image building disabled
+2026-11-18 01:43:31,730 - INFO - Creating container for django__django-16901...
+2026-11-18 01:43:31,762 - INFO - Container for django__django-16901 created: b4782b43d9070e9fa0ae70444a90e157648f93ca5153de54c63a0fa4cae1d178
+2026-11-18 01:43:31,877 - INFO - Container for django__django-16901 started: b4782b43d9070e9fa0ae70444a90e157648f93ca5153de54c63a0fa4cae1d178
+2026-11-18 01:43:31,877 - INFO - Intermediate patch for django__django-16901 written to logs/run_evaluation/prebuilt-control-fa0a275cb3154df39a74c63667cd6ff4/reference/django__django-16901/patch.diff, now applying to container...
+2026-11-18 01:43:32,046 - INFO - Failed to apply patch to container, trying again...
+2026-11-18 01:43:32,093 - INFO - >>>>> Applied Patch:
+patching file django/db/models/sql/where.py
+
+2026-11-18 01:43:37,324 - INFO - Git diff before:
+diff --git a/django/db/models/sql/where.py b/django/db/models/sql/where.py
+index aaab1730b7..2f23a2932c 100644
+--- a/django/db/models/sql/where.py
++++ b/django/db/models/sql/where.py
+@@ -6,6 +6,7 @@ from functools import reduce
+ 
+ from django.core.exceptions import EmptyResultSet, FullResultSet
+ from django.db.models.expressions import Case, When
++from django.db.models.functions import Mod
+ from django.db.models.lookups import Exact
+ from django.utils import tree
+ from django.utils.functional import cached_property
+@@ -129,12 +130,16 @@ class WhereNode(tree.Node):
+             # Convert if the database doesn't support XOR:
+             #   a XOR b XOR c XOR ...
+             # to:
+-            #   (a OR b OR c OR ...) AND (a + b + c + ...) == 1
++            #   (a OR b OR c OR ...) AND MOD(a + b + c + ..., 2) == 1
++            # The result of an n-ary XOR is true when an odd number of operands
++            # are true.
+             lhs = self.__class__(self.children, OR)
+             rhs_sum = reduce(
+                 operator.add,
+                 (Case(When(c, then=1), default=0) for c in self.children),
+             )
++            if len(self.children) > 2:
++                rhs_sum = Mod(rhs_sum, 2)
+             rhs = Exact(1, rhs_sum)
+             return self.__class__([lhs, rhs], AND, self.negated).as_sql(
+                 compiler, connection
+2026-11-18 01:43:37,324 - INFO - Eval script for django__django-16901 written to logs/run_evaluation/prebuilt-control-fa0a275cb3154df39a74c63667cd6ff4/reference/django__django-16901/eval.sh; copying to container...
+2026-11-18 01:43:44,747 - INFO - Test runtime: 7.30 seconds
+2026-11-18 01:43:44,748 - INFO - Test output for django__django-16901 written to logs/run_evaluation/prebuilt-control-fa0a275cb3154df39a74c63667cd6ff4/reference/django__django-16901/test_output.txt
+2026-11-18 01:43:44,799 - INFO - Git diff after:
+diff --git a/django/db/models/sql/where.py b/django/db/models/sql/where.py
+index aaab1730b7..2f23a2932c 100644
+--- a/django/db/models/sql/where.py
++++ b/django/db/models/sql/where.py
+@@ -6,6 +6,7 @@ from functools import reduce
+ 
+ from django.core.exceptions import EmptyResultSet, FullResultSet
+ from django.db.models.expressions import Case, When
++from django.db.models.functions import Mod
+ from django.db.models.lookups import Exact
+ from django.utils import tree
+ from django.utils.functional import cached_property
+@@ -129,12 +130,16 @@ class WhereNode(tree.Node):
+             # Convert if the database doesn't support XOR:
+             #   a XOR b XOR c XOR ...
+             # to:
+-            #   (a OR b OR c OR ...) AND (a + b + c + ...) == 1
++            #   (a OR b OR c OR ...) AND MOD(a + b + c + ..., 2) == 1
++            # The result of an n-ary XOR is true when an odd number of operands
++            # are true.
+             lhs = self.__class__(self.children, OR)
+             rhs_sum = reduce(
+                 operator.add,
+                 (Case(When(c, then=1), default=0) for c in self.children),
+             )
++            if len(self.children) > 2:
++                rhs_sum = Mod(rhs_sum, 2)
+             rhs = Exact(1, rhs_sum)
+             return self.__class__([lhs, rhs], AND, self.negated).as_sql(
+                 compiler, connection
+2026-11-18 01:43:44,799 - INFO - Grading answer for django__django-16901...
+2026-11-18 01:43:44,802 - INFO - report: {'django__django-16901': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': True, 'tests_status': {'FAIL_TO_PASS': {'success': ['test_filter_multiple (xor_lookups.tests.XorLookupsTests.test_filter_multiple)'], 'failure': []}, 'PASS_TO_PASS': {'success': ['test_empty_in (xor_lookups.tests.XorLookupsTests.test_empty_in)', 'test_exclude (xor_lookups.tests.XorLookupsTests.test_exclude)', 'test_filter (xor_lookups.tests.XorLookupsTests.test_filter)', 'test_filter_negated (xor_lookups.tests.XorLookupsTests.test_filter_negated)', 'test_pk_q (xor_lookups.tests.XorLookupsTests.test_pk_q)', 'test_stages (xor_lookups.tests.XorLookupsTests.test_stages)'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for django__django-16901: resolved: True
+2026-11-18 01:43:44,802 - INFO - Attempting to stop container sweb.eval.django__django-16901.prebuilt-control-fa0a275cb3154df39a74c63667cd6ff4...
+2026-11-18 01:43:59,954 - INFO - Attempting to remove container sweb.eval.django__django-16901.prebuilt-control-fa0a275cb3154df39a74c63667cd6ff4...
+2026-11-18 01:43:59,990 - INFO - Container sweb.eval.django__django-16901.prebuilt-control-fa0a275cb3154df39a74c63667cd6ff4 removed.

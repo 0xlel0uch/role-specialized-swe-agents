@@ -1,0 +1,20 @@
+diff --git a/django/template/engine.py b/django/template/engine.py
+index dfaa67ba12..789222f05e 100644
+--- a/django/template/engine.py
++++ b/django/template/engine.py
+@@ -157,10 +157,11 @@ class Engine:
+             t = self.get_template(template_name)
+         # Django < 1.8 accepted a Context in `context` even though that's
+         # unintended. Preserve this ability but don't rewrap `context`.
+-        if isinstance(context, Context):
+-            return t.render(context)
+-        else:
+-            return t.render(Context(context))
++        context_instance = Context(context) if not isinstance(context, Context) else context
++        # Apply autoescape if the engine is set to autoescape and the context is a dict
++        if self.autoescape and isinstance(context, dict):
++            context_instance.autoescape = True
++        return t.render(context_instance)
+ 
+     def select_template(self, template_name_list):
+         """

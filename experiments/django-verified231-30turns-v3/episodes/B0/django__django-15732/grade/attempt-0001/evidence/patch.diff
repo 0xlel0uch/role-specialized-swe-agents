@@ -1,0 +1,124 @@
+diff --git a/configure_settings.py b/configure_settings.py
+new file mode 100644
+index 0000000000..fa7b0a461e
+--- /dev/null
++++ b/configure_settings.py
+@@ -0,0 +1,36 @@
++import os
++import django
++
++os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'django.settings')
++django.setup()
++
++from django.db import models
++
++class FooBar(models.Model):
++    id = models.AutoField(primary_key=True)
++    name = models.CharField(max_length=100, unique=True)
++
++    class Meta:
++        unique_together = (('id',),)
++
++# Create a migration to apply the model
++from django.db import migrations, models
++
++class Migration(migrations.Migration):
++
++    dependencies = [
++        ('django', '0001_initial'),
++    ]
++
++    operations = [
++        migrations.CreateModel(
++            name='FooBar',
++            fields=[
++                ('id', models.AutoField(primary_key=True, serialize=False)),
++                ('name', models.CharField(max_length=100, unique=True)),
++            ],
++            options={
++                'unique_together': {('id',)},
++            },
++        ),
++    ]
+\ No newline at end of file
+diff --git a/django/myapp b/django/myapp
+new file mode 100644
+index 0000000000..158bab01f2
+--- /dev/null
++++ b/django/myapp
+@@ -0,0 +1,15 @@
++from django.apps import AppConfig
++from django.db import models
++
++class FooBar(models.Model):
++    id = models.AutoField(primary_key=True)
++    name = models.CharField(max_length=100, unique=True)
++
++    class Meta:
++        unique_together = (('id',),)
++
++class MyAppConfig(AppConfig):
++    name = 'myapp'
++
++class MyAppConfig(AppConfig):
++    name = 'myapp'
+\ No newline at end of file
+diff --git a/django/settings.py b/django/settings.py
+new file mode 100644
+index 0000000000..8a6c914cc3
+--- /dev/null
++++ b/django/settings.py
+@@ -0,0 +1,15 @@
++from django.conf import settings
++
++settings.configure(
++    DEBUG=True,
++    DATABASES={
++        'default': {
++            'ENGINE': 'django.db.backends.sqlite3',
++            'NAME': 'db.sqlite3',
++        }
++    },
++    INSTALLED_APPS=[
++        'django',
++    ],
++    LOGGING_CONFIG=None,
++)
+\ No newline at end of file
+diff --git a/reproduce_error.py b/reproduce_error.py
+new file mode 100644
+index 0000000000..0f00a7fd98
+--- /dev/null
++++ b/reproduce_error.py
+@@ -0,0 +1,30 @@
++from django.db import models
++
++class FooBar(models.Model):
++    id = models.AutoField(primary_key=True)
++    name = models.CharField(max_length=100, unique=True)
++
++    class Meta:
++        unique_together = (('id',),)
++
++# Create a migration to apply the model
++from django.db import migrations, models
++
++class Migration(migrations.Migration):
++
++    dependencies = [
++        ('django', '0001_initial'),
++    ]
++
++    operations = [
++        migrations.CreateModel(
++            name='FooBar',
++            fields=[
++                ('id', models.AutoField(primary_key=True, serialize=False)),
++                ('name', models.CharField(max_length=100, unique=True)),
++            ],
++            options={
++                'unique_together': {('id',)},
++            },
++        ),
++    ]
+\ No newline at end of file

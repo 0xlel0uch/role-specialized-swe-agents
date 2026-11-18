@@ -1,0 +1,23 @@
+diff --git a/tests/regex_formset_test.py b/tests/regex_formset_test.py
+new file mode 100644
+index 0000000000..6b2488874f
+--- /dev/null
++++ b/tests/regex_formset_test.py
+@@ -0,0 +1,16 @@
++import re
++from django import forms
++from django.forms import formset_factory
++
++class MyForm(forms.Form):
++    name = forms.CharField()
++
++MyFormSet = formset_factory(MyForm, prefix='my-prefix-[]{}()')
++
++def test_regex_formset():
++    formset = MyFormSet()
++    assert len(formset.forms) == 1
++    assert formset.forms[0].prefix == 'my-prefix-[]{}()'
++
++if __name__ == '__main__':
++    test_regex_formset()
+\ No newline at end of file

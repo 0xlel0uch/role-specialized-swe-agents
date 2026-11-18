@@ -1,0 +1,60 @@
+2026-11-15 19:54:06,519 - INFO - Reuse verified immutable prebuilt image; image building disabled
+2026-11-15 19:54:06,519 - INFO - Creating container for django__django-11119...
+2026-11-15 19:54:06,583 - INFO - Container for django__django-11119 created: 31453cc9e102e8fa8da44a26b8a40dc798e9c597a8a215646338c6743c91a104
+2026-11-15 19:54:06,711 - INFO - Container for django__django-11119 started: 31453cc9e102e8fa8da44a26b8a40dc798e9c597a8a215646338c6743c91a104
+2026-11-15 19:54:06,711 - INFO - Intermediate patch for django__django-11119 written to logs/run_evaluation/batch-02250a903b524e789527315cf215e9fc/batch-80ee337e90f8-B1-django__django-11119/django__django-11119/patch.diff, now applying to container...
+2026-11-15 19:54:06,876 - INFO - Failed to apply patch to container, trying again...
+2026-11-15 19:54:06,916 - INFO - >>>>> Applied Patch:
+patching file django/template/engine.py
+
+2026-11-15 19:54:10,811 - INFO - Git diff before:
+diff --git a/django/template/engine.py b/django/template/engine.py
+index dfaa67ba12..789222f05e 100644
+--- a/django/template/engine.py
++++ b/django/template/engine.py
+@@ -157,10 +157,11 @@ class Engine:
+             t = self.get_template(template_name)
+         # Django < 1.8 accepted a Context in `context` even though that's
+         # unintended. Preserve this ability but don't rewrap `context`.
+-        if isinstance(context, Context):
+-            return t.render(context)
+-        else:
+-            return t.render(Context(context))
++        context_instance = Context(context) if not isinstance(context, Context) else context
++        # Apply autoescape if the engine is set to autoescape and the context is a dict
++        if self.autoescape and isinstance(context, dict):
++            context_instance.autoescape = True
++        return t.render(context_instance)
+ 
+     def select_template(self, template_name_list):
+         """
+2026-11-15 19:54:10,812 - INFO - Eval script for django__django-11119 written to logs/run_evaluation/batch-02250a903b524e789527315cf215e9fc/batch-80ee337e90f8-B1-django__django-11119/django__django-11119/eval.sh; copying to container...
+2026-11-15 19:54:16,108 - INFO - Test runtime: 5.17 seconds
+2026-11-15 19:54:16,108 - INFO - Test output for django__django-11119 written to logs/run_evaluation/batch-02250a903b524e789527315cf215e9fc/batch-80ee337e90f8-B1-django__django-11119/django__django-11119/test_output.txt
+2026-11-15 19:54:16,159 - INFO - Git diff after:
+diff --git a/django/template/engine.py b/django/template/engine.py
+index dfaa67ba12..789222f05e 100644
+--- a/django/template/engine.py
++++ b/django/template/engine.py
+@@ -157,10 +157,11 @@ class Engine:
+             t = self.get_template(template_name)
+         # Django < 1.8 accepted a Context in `context` even though that's
+         # unintended. Preserve this ability but don't rewrap `context`.
+-        if isinstance(context, Context):
+-            return t.render(context)
+-        else:
+-            return t.render(Context(context))
++        context_instance = Context(context) if not isinstance(context, Context) else context
++        # Apply autoescape if the engine is set to autoescape and the context is a dict
++        if self.autoescape and isinstance(context, dict):
++            context_instance.autoescape = True
++        return t.render(context_instance)
+ 
+     def select_template(self, template_name_list):
+         """
+2026-11-15 19:54:16,159 - INFO - Grading answer for django__django-11119...
+2026-11-15 19:54:16,162 - INFO - report: {'django__django-11119': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': False, 'tests_status': {'FAIL_TO_PASS': {'success': [], 'failure': ['test_autoescape_off (template_tests.test_engine.RenderToStringTest)']}, 'PASS_TO_PASS': {'success': ['test_cached_loader_priority (template_tests.test_engine.LoaderTests)', 'test_loader_priority (template_tests.test_engine.LoaderTests)', 'test_origin (template_tests.test_engine.LoaderTests)', 'test_basic_context (template_tests.test_engine.RenderToStringTest)', 'test_multiple_engines_configured (template_tests.test_engine.GetDefaultTests)', 'test_no_engines_configured (template_tests.test_engine.GetDefaultTests)', 'test_single_engine_configured (template_tests.test_engine.GetDefaultTests)'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for django__django-11119: resolved: False
+2026-11-15 19:54:16,162 - INFO - Attempting to stop container sweb.eval.django__django-11119.batch-02250a903b524e789527315cf215e9fc...
+2026-11-15 19:54:31,323 - INFO - Attempting to remove container sweb.eval.django__django-11119.batch-02250a903b524e789527315cf215e9fc...
+2026-11-15 19:54:31,360 - INFO - Container sweb.eval.django__django-11119.batch-02250a903b524e789527315cf215e9fc removed.

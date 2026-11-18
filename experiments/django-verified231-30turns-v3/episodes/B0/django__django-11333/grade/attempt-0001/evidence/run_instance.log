@@ -1,0 +1,54 @@
+2026-11-15 23:35:18,840 - INFO - Reuse verified immutable prebuilt image; image building disabled
+2026-11-15 23:35:18,840 - INFO - Creating container for django__django-11333...
+2026-11-15 23:35:18,918 - INFO - Container for django__django-11333 created: f4b14e68890bd914d108dd766751f209b97f2d7fe26440937a4102b58eb7892b
+2026-11-15 23:35:19,046 - INFO - Container for django__django-11333 started: f4b14e68890bd914d108dd766751f209b97f2d7fe26440937a4102b58eb7892b
+2026-11-15 23:35:19,047 - INFO - Intermediate patch for django__django-11333 written to logs/run_evaluation/batch-2b3abb6d872245b38c0dc2cb214d63ae/batch-80ee337e90f8-B0-django__django-11333/django__django-11333/patch.diff, now applying to container...
+2026-11-15 23:35:19,215 - INFO - Failed to apply patch to container, trying again...
+2026-11-15 23:35:19,258 - INFO - >>>>> Applied Patch:
+patching file django/urls/resolvers.py
+
+2026-11-15 23:35:23,292 - INFO - Git diff before:
+diff --git a/django/urls/resolvers.py b/django/urls/resolvers.py
+index 247e3680c0..5fec748f9a 100644
+--- a/django/urls/resolvers.py
++++ b/django/urls/resolvers.py
+@@ -64,7 +64,11 @@ class ResolverMatch:
+ 
+ 
+ @functools.lru_cache(maxsize=None)
+-def get_resolver(urlconf=None):
++def get_resolver(urlconf=None):
++    if urlconf is None:
++        from django.conf import settings
++        urlconf = settings.ROOT_URLCONF
++    return _get_resolver(urlconf)
+     if urlconf is None:
+         urlconf = settings.ROOT_URLCONF
+     return URLResolver(RegexPattern(r'^/'), urlconf)
+2026-11-15 23:35:23,292 - INFO - Eval script for django__django-11333 written to logs/run_evaluation/batch-2b3abb6d872245b38c0dc2cb214d63ae/batch-80ee337e90f8-B0-django__django-11333/django__django-11333/eval.sh; copying to container...
+2026-11-15 23:35:29,362 - INFO - Test runtime: 5.95 seconds
+2026-11-15 23:35:29,362 - INFO - Test output for django__django-11333 written to logs/run_evaluation/batch-2b3abb6d872245b38c0dc2cb214d63ae/batch-80ee337e90f8-B0-django__django-11333/django__django-11333/test_output.txt
+2026-11-15 23:35:29,414 - INFO - Git diff after:
+diff --git a/django/urls/resolvers.py b/django/urls/resolvers.py
+index 247e3680c0..5fec748f9a 100644
+--- a/django/urls/resolvers.py
++++ b/django/urls/resolvers.py
+@@ -64,7 +64,11 @@ class ResolverMatch:
+ 
+ 
+ @functools.lru_cache(maxsize=None)
+-def get_resolver(urlconf=None):
++def get_resolver(urlconf=None):
++    if urlconf is None:
++        from django.conf import settings
++        urlconf = settings.ROOT_URLCONF
++    return _get_resolver(urlconf)
+     if urlconf is None:
+         urlconf = settings.ROOT_URLCONF
+     return URLResolver(RegexPattern(r'^/'), urlconf)
+2026-11-15 23:35:29,414 - INFO - Grading answer for django__django-11333...
+2026-11-15 23:35:29,416 - INFO - report: {'django__django-11333': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': False, 'tests_status': {'FAIL_TO_PASS': {'success': [], 'failure': ['test_resolver_cache_default__root_urlconf (urlpatterns.test_resolvers.ResolverCacheTests)']}, 'PASS_TO_PASS': {'success': [], 'failure': ['test_str (urlpatterns.test_resolvers.RegexPatternTests)', 'test_str (urlpatterns.test_resolvers.RoutePatternTests)']}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for django__django-11333: resolved: False
+2026-11-15 23:35:29,417 - INFO - Attempting to stop container sweb.eval.django__django-11333.batch-2b3abb6d872245b38c0dc2cb214d63ae...
+2026-11-15 23:35:44,581 - INFO - Attempting to remove container sweb.eval.django__django-11333.batch-2b3abb6d872245b38c0dc2cb214d63ae...
+2026-11-15 23:35:44,624 - INFO - Container sweb.eval.django__django-11333.batch-2b3abb6d872245b38c0dc2cb214d63ae removed.

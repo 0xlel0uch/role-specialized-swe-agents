@@ -1,0 +1,26 @@
+diff --git a/reproduce_error.py b/reproduce_error.py
+new file mode 100644
+index 0000000000..6e3873f1ec
+--- /dev/null
++++ b/reproduce_error.py
+@@ -0,0 +1,19 @@
++from django.db import models
++
++class Profile(models.Model):
++    class Capability(models.TextChoices):
++        BASIC = ("BASIC", "Basic")
++        PROFESSIONAL = ("PROFESSIONAL", "Professional")
++        
++        @classmethod
++        def default(cls) -> list[str]:
++            return [cls.BASIC]
++    capabilities = models.ArrayField(
++        models.CharField(choices=Capability.choices, max_length=30, blank=True),
++        null=True,
++        default=Profile.Capability.default
++    )
++
++# Create an instance of Profile and save it
++profile = Profile()
++profile.save()
+\ No newline at end of file

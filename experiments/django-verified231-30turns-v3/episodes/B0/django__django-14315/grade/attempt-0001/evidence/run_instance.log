@@ -1,0 +1,74 @@
+2026-11-17 00:31:43,429 - INFO - Reuse verified immutable prebuilt image; image building disabled
+2026-11-17 00:31:43,429 - INFO - Creating container for django__django-14315...
+2026-11-17 00:31:43,509 - INFO - Container for django__django-14315 created: 0e1551cb5e548b49d8324346a4c4f1f68737ed0f39ebbb559de08318bc57d79c
+2026-11-17 00:31:43,638 - INFO - Container for django__django-14315 started: 0e1551cb5e548b49d8324346a4c4f1f68737ed0f39ebbb559de08318bc57d79c
+2026-11-17 00:31:43,638 - INFO - Intermediate patch for django__django-14315 written to logs/run_evaluation/batch-a24ced3b2ce6417faad62ced6a625b27/batch-80ee337e90f8-B0-django__django-14315/django__django-14315/patch.diff, now applying to container...
+2026-11-17 00:31:43,808 - INFO - Failed to apply patch to container, trying again...
+2026-11-17 00:31:43,852 - INFO - >>>>> Applied Patch:
+patching file django/db/backends/postgresql/base.py
+patching file django/db/backends/postgresql/client.py
+patching file reproduce_error.log
+
+2026-11-17 00:31:48,111 - INFO - Git diff before:
+diff --git a/django/db/backends/postgresql/base.py b/django/db/backends/postgresql/base.py
+index ad8d85da29..3f6a6b5733 100644
+--- a/django/db/backends/postgresql/base.py
++++ b/django/db/backends/postgresql/base.py
+@@ -150,7 +150,7 @@ class DatabaseWrapper(BaseDatabaseWrapper):
+     _named_cursor_idx = 0
+ 
+     def get_connection_params(self):
+-        settings_dict = self.settings_dict
++        settings_dict = {**os.environ, **self.settings_dict}
+         # None may be used to connect to the default 'postgres' db
+         if (
+             settings_dict['NAME'] == '' and
+diff --git a/django/db/backends/postgresql/client.py b/django/db/backends/postgresql/client.py
+index 3effab65a8..e49a246f81 100644
+--- a/django/db/backends/postgresql/client.py
++++ b/django/db/backends/postgresql/client.py
+@@ -36,7 +36,7 @@ class DatabaseClient(BaseDatabaseClient):
+             args += [dbname]
+         args.extend(parameters)
+ 
+-        env = {}
++        env = os.environ.copy()
+         if passwd:
+             env['PGPASSWORD'] = str(passwd)
+         if service:
+2026-11-17 00:31:48,111 - INFO - Eval script for django__django-14315 written to logs/run_evaluation/batch-a24ced3b2ce6417faad62ced6a625b27/batch-80ee337e90f8-B0-django__django-14315/django__django-14315/eval.sh; copying to container...
+2026-11-17 00:31:55,826 - INFO - Test runtime: 7.59 seconds
+2026-11-17 00:31:55,826 - INFO - Test output for django__django-14315 written to logs/run_evaluation/batch-a24ced3b2ce6417faad62ced6a625b27/batch-80ee337e90f8-B0-django__django-14315/django__django-14315/test_output.txt
+2026-11-17 00:31:55,880 - INFO - Git diff after:
+diff --git a/django/db/backends/postgresql/base.py b/django/db/backends/postgresql/base.py
+index ad8d85da29..3f6a6b5733 100644
+--- a/django/db/backends/postgresql/base.py
++++ b/django/db/backends/postgresql/base.py
+@@ -150,7 +150,7 @@ class DatabaseWrapper(BaseDatabaseWrapper):
+     _named_cursor_idx = 0
+ 
+     def get_connection_params(self):
+-        settings_dict = self.settings_dict
++        settings_dict = {**os.environ, **self.settings_dict}
+         # None may be used to connect to the default 'postgres' db
+         if (
+             settings_dict['NAME'] == '' and
+diff --git a/django/db/backends/postgresql/client.py b/django/db/backends/postgresql/client.py
+index 3effab65a8..e49a246f81 100644
+--- a/django/db/backends/postgresql/client.py
++++ b/django/db/backends/postgresql/client.py
+@@ -36,7 +36,7 @@ class DatabaseClient(BaseDatabaseClient):
+             args += [dbname]
+         args.extend(parameters)
+ 
+-        env = {}
++        env = os.environ.copy()
+         if passwd:
+             env['PGPASSWORD'] = str(passwd)
+         if service:
+2026-11-17 00:31:55,880 - INFO - Grading answer for django__django-14315...
+2026-11-17 00:31:55,884 - INFO - report: {'django__django-14315': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': False, 'tests_status': {'FAIL_TO_PASS': {'success': [], 'failure': ['test_runshell_use_environ (backends.base.test_client.SimpleDatabaseClientTests)', 'test_settings_to_cmd_args_env (backends.base.test_client.SimpleDatabaseClientTests)', 'test_accent (dbshell.test_postgresql.PostgreSqlDbshellCommandTestCase)', 'test_basic (dbshell.test_postgresql.PostgreSqlDbshellCommandTestCase)', 'test_column (dbshell.test_postgresql.PostgreSqlDbshellCommandTestCase)', 'test_crash_password_does_not_leak (dbshell.test_postgresql.PostgreSqlDbshellCommandTestCase)', 'test_nopass (dbshell.test_postgresql.PostgreSqlDbshellCommandTestCase)', 'test_parameters (dbshell.test_postgresql.PostgreSqlDbshellCommandTestCase)', 'test_passfile (dbshell.test_postgresql.PostgreSqlDbshellCommandTestCase)', 'test_service (dbshell.test_postgresql.PostgreSqlDbshellCommandTestCase)', 'test_ssl_certificate (dbshell.test_postgresql.PostgreSqlDbshellCommandTestCase)']}, 'PASS_TO_PASS': {'success': [], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for django__django-14315: resolved: False
+2026-11-17 00:31:55,884 - INFO - Attempting to stop container sweb.eval.django__django-14315.batch-a24ced3b2ce6417faad62ced6a625b27...
+2026-11-17 00:32:11,050 - INFO - Attempting to remove container sweb.eval.django__django-14315.batch-a24ced3b2ce6417faad62ced6a625b27...
+2026-11-17 00:32:11,096 - INFO - Container sweb.eval.django__django-14315.batch-a24ced3b2ce6417faad62ced6a625b27 removed.

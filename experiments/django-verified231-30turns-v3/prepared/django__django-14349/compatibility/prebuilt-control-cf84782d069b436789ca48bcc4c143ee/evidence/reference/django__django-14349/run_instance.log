@@ -1,0 +1,62 @@
+2026-11-17 01:10:42,632 - INFO - Reuse verified immutable prebuilt image; image building disabled
+2026-11-17 01:10:42,632 - INFO - Creating container for django__django-14349...
+2026-11-17 01:10:42,664 - INFO - Container for django__django-14349 created: 6cc8318f2231747652cf5ab3e8a0e4be2e8d9381ec4add7630e46d0f7bd8ce4f
+2026-11-17 01:10:42,783 - INFO - Container for django__django-14349 started: 6cc8318f2231747652cf5ab3e8a0e4be2e8d9381ec4add7630e46d0f7bd8ce4f
+2026-11-17 01:10:42,783 - INFO - Intermediate patch for django__django-14349 written to logs/run_evaluation/prebuilt-control-cf84782d069b436789ca48bcc4c143ee/reference/django__django-14349/patch.diff, now applying to container...
+2026-11-17 01:10:42,960 - INFO - Failed to apply patch to container, trying again...
+2026-11-17 01:10:43,006 - INFO - >>>>> Applied Patch:
+patching file django/core/validators.py
+
+2026-11-17 01:10:48,083 - INFO - Git diff before:
+diff --git a/django/core/validators.py b/django/core/validators.py
+index a385819510..f9abec602c 100644
+--- a/django/core/validators.py
++++ b/django/core/validators.py
+@@ -92,6 +92,7 @@ class URLValidator(RegexValidator):
+         r'\Z', re.IGNORECASE)
+     message = _('Enter a valid URL.')
+     schemes = ['http', 'https', 'ftp', 'ftps']
++    unsafe_chars = frozenset('\t\r\n')
+ 
+     def __init__(self, schemes=None, **kwargs):
+         super().__init__(**kwargs)
+@@ -101,6 +102,8 @@ class URLValidator(RegexValidator):
+     def __call__(self, value):
+         if not isinstance(value, str):
+             raise ValidationError(self.message, code=self.code, params={'value': value})
++        if self.unsafe_chars.intersection(value):
++            raise ValidationError(self.message, code=self.code, params={'value': value})
+         # Check if the scheme is valid.
+         scheme = value.split('://')[0].lower()
+         if scheme not in self.schemes:
+2026-11-17 01:10:48,083 - INFO - Eval script for django__django-14349 written to logs/run_evaluation/prebuilt-control-cf84782d069b436789ca48bcc4c143ee/reference/django__django-14349/eval.sh; copying to container...
+2026-11-17 01:10:56,404 - INFO - Test runtime: 8.20 seconds
+2026-11-17 01:10:56,404 - INFO - Test output for django__django-14349 written to logs/run_evaluation/prebuilt-control-cf84782d069b436789ca48bcc4c143ee/reference/django__django-14349/test_output.txt
+2026-11-17 01:10:56,456 - INFO - Git diff after:
+diff --git a/django/core/validators.py b/django/core/validators.py
+index a385819510..f9abec602c 100644
+--- a/django/core/validators.py
++++ b/django/core/validators.py
+@@ -92,6 +92,7 @@ class URLValidator(RegexValidator):
+         r'\Z', re.IGNORECASE)
+     message = _('Enter a valid URL.')
+     schemes = ['http', 'https', 'ftp', 'ftps']
++    unsafe_chars = frozenset('\t\r\n')
+ 
+     def __init__(self, schemes=None, **kwargs):
+         super().__init__(**kwargs)
+@@ -101,6 +102,8 @@ class URLValidator(RegexValidator):
+     def __call__(self, value):
+         if not isinstance(value, str):
+             raise ValidationError(self.message, code=self.code, params={'value': value})
++        if self.unsafe_chars.intersection(value):
++            raise ValidationError(self.message, code=self.code, params={'value': value})
+         # Check if the scheme is valid.
+         scheme = value.split('://')[0].lower()
+         if scheme not in self.schemes:
+2026-11-17 01:10:56,456 - INFO - Grading answer for django__django-14349...
+2026-11-17 01:10:56,458 - INFO - report: {'django__django-14349': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': True, 'tests_status': {'FAIL_TO_PASS': {'success': ['test_validators (validators.tests.TestValidators)'], 'failure': []}, 'PASS_TO_PASS': {'success': ['test_domain_whitelist (validators.tests.DeprecationTests)', 'test_domain_whitelist_access_warning (validators.tests.DeprecationTests)', 'test_domain_whitelist_set_warning (validators.tests.DeprecationTests)', 'test_whitelist (validators.tests.DeprecationTests)', 'test_whitelist_warning (validators.tests.DeprecationTests)', 'test_basic_equality (validators.tests.TestValidatorEquality)', 'test_decimal_equality (validators.tests.TestValidatorEquality)', 'test_email_equality (validators.tests.TestValidatorEquality)', 'test_file_extension_equality (validators.tests.TestValidatorEquality)', 'test_prohibit_null_characters_validator_equality (validators.tests.TestValidatorEquality)', 'test_regex_equality (validators.tests.TestValidatorEquality)', 'test_regex_equality_blank (validators.tests.TestValidatorEquality)', 'test_regex_equality_nocache (validators.tests.TestValidatorEquality)', 'test_max_length_validator_message (validators.tests.TestValidators)', 'test_message_dict (validators.tests.TestValidators)', 'test_message_list (validators.tests.TestValidators)', 'test_regex_validator_flags (validators.tests.TestValidators)', 'test_single_message (validators.tests.TestValidators)'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for django__django-14349: resolved: True
+2026-11-17 01:10:56,458 - INFO - Attempting to stop container sweb.eval.django__django-14349.prebuilt-control-cf84782d069b436789ca48bcc4c143ee...
+2026-11-17 01:11:11,650 - INFO - Attempting to remove container sweb.eval.django__django-14349.prebuilt-control-cf84782d069b436789ca48bcc4c143ee...
+2026-11-17 01:11:11,694 - INFO - Container sweb.eval.django__django-14349.prebuilt-control-cf84782d069b436789ca48bcc4c143ee removed.

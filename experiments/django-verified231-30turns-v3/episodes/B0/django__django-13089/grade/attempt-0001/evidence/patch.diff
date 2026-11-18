@@ -1,0 +1,76 @@
+diff --git a/configure_django.log b/configure_django.log
+new file mode 100644
+index 0000000000..4f28a05340
+--- /dev/null
++++ b/configure_django.log
+@@ -0,0 +1,17 @@
++Traceback (most recent call last):
++  File "/workspace/django__django__3.2/configure_django.py", line 8, in <module>
++    django.setup()
++  File "/testbed/django/__init__.py", line 19, in setup
++    configure_logging(settings.LOGGING_CONFIG, settings.LOGGING)
++  File "/testbed/django/conf/__init__.py", line 77, in __getattr__
++    self._setup(name)
++  File "/testbed/django/conf/__init__.py", line 64, in _setup
++    self._wrapped = Settings(settings_module)
++  File "/testbed/django/conf/__init__.py", line 171, in __init__
++    mod = importlib.import_module(self.SETTINGS_MODULE)
++  File "/opt/miniconda3/envs/testbed/lib/python3.6/importlib/__init__.py", line 126, in import_module
++    return _bootstrap._gcd_import(name[level:], package, level)
++  File "<frozen importlib._bootstrap>", line 994, in _gcd_import
++  File "<frozen importlib._bootstrap>", line 971, in _find_and_load
++  File "<frozen importlib._bootstrap>", line 953, in _find_and_load_unlocked
++ModuleNotFoundError: No module named 'django.settings'
+diff --git a/configure_django.py b/configure_django.py
+new file mode 100644
+index 0000000000..a3080e7bd7
+--- /dev/null
++++ b/configure_django.py
+@@ -0,0 +1,11 @@
++import os
++import django
++
++# Set the Django settings module
++os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'django.settings')
++
++# Configure Django settings
++django.setup()
++
++# Now run the reproduce script
++from reproduce_error import *
+\ No newline at end of file
+diff --git a/reproduce_error.log b/reproduce_error.log
+new file mode 100644
+index 0000000000..a6519116af
+--- /dev/null
++++ b/reproduce_error.log
+@@ -0,0 +1,12 @@
++Traceback (most recent call last):
++  File "/workspace/django__django__3.2/reproduce_error.py", line 4, in <module>
++    cache.set('test_key', 'test_value')
++  File "/testbed/django/core/cache/__init__.py", line 98, in __getattr__
++    return getattr(caches[DEFAULT_CACHE_ALIAS], name)
++  File "/testbed/django/core/cache/__init__.py", line 74, in __getitem__
++    if alias not in settings.CACHES:
++  File "/testbed/django/conf/__init__.py", line 77, in __getattr__
++    self._setup(name)
++  File "/testbed/django/conf/__init__.py", line 62, in _setup
++    % (desc, ENVIRONMENT_VARIABLE))
++django.core.exceptions.ImproperlyConfigured: Requested setting CACHES, but settings are not configured. You must either define the environment variable DJANGO_SETTINGS_MODULE or call settings.configure() before accessing settings.
+diff --git a/reproduce_error.py b/reproduce_error.py
+new file mode 100644
+index 0000000000..6d8104ba7b
+--- /dev/null
++++ b/reproduce_error.py
+@@ -0,0 +1,10 @@
++from django.core.cache import cache
++
++# Set a cache value
++cache.set('test_key', 'test_value')
++
++# Get the cache value
++value = cache.get('test_key')
++
++# Print the cache value
++print(value)
+\ No newline at end of file

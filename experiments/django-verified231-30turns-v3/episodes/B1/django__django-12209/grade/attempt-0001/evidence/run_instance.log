@@ -1,0 +1,58 @@
+2026-11-16 06:18:13,156 - INFO - Reuse verified immutable prebuilt image; image building disabled
+2026-11-16 06:18:13,156 - INFO - Creating container for django__django-12209...
+2026-11-16 06:18:13,226 - INFO - Container for django__django-12209 created: 07cc757f92abf546ffbdd7f4b3a0b01b0df841abd414131af7530c9f7dbc5f6e
+2026-11-16 06:18:13,359 - INFO - Container for django__django-12209 started: 07cc757f92abf546ffbdd7f4b3a0b01b0df841abd414131af7530c9f7dbc5f6e
+2026-11-16 06:18:13,359 - INFO - Intermediate patch for django__django-12209 written to logs/run_evaluation/batch-df5615701b414b489b04ab2a20d1afb4/batch-80ee337e90f8-B1-django__django-12209/django__django-12209/patch.diff, now applying to container...
+2026-11-16 06:18:13,531 - INFO - Failed to apply patch to container, trying again...
+2026-11-16 06:18:13,572 - INFO - >>>>> Applied Patch:
+patching file django/db/models/base.py
+patching file reproduce_error.py
+patching file temp_settings.py
+
+2026-11-16 06:18:17,829 - INFO - Git diff before:
+diff --git a/django/db/models/base.py b/django/db/models/base.py
+index e3b14a41a0..9f1c1f3a6f 100644
+--- a/django/db/models/base.py
++++ b/django/db/models/base.py
+@@ -743,6 +743,13 @@ class Model(metaclass=ModelBase):
+             if loaded_fields:
+                 update_fields = frozenset(loaded_fields)
+ 
++        # Check if the instance already has a primary key
++        if self._meta.pk and self._meta.pk.value_from_object(self) is not None:
++            # If the instance has a primary key, ensure that the save is
++            # performed as an update rather than an insert.
++            force_update = True
++            force_insert = False
++
+         self.save_base(using=using, force_insert=force_insert,
+                        force_update=force_update, update_fields=update_fields)
+     save.alters_data = True
+2026-11-16 06:18:17,829 - INFO - Eval script for django__django-12209 written to logs/run_evaluation/batch-df5615701b414b489b04ab2a20d1afb4/batch-80ee337e90f8-B1-django__django-12209/django__django-12209/eval.sh; copying to container...
+2026-11-16 06:18:24,726 - INFO - Test runtime: 6.78 seconds
+2026-11-16 06:18:24,726 - INFO - Test output for django__django-12209 written to logs/run_evaluation/batch-df5615701b414b489b04ab2a20d1afb4/batch-80ee337e90f8-B1-django__django-12209/django__django-12209/test_output.txt
+2026-11-16 06:18:24,779 - INFO - Git diff after:
+diff --git a/django/db/models/base.py b/django/db/models/base.py
+index e3b14a41a0..9f1c1f3a6f 100644
+--- a/django/db/models/base.py
++++ b/django/db/models/base.py
+@@ -743,6 +743,13 @@ class Model(metaclass=ModelBase):
+             if loaded_fields:
+                 update_fields = frozenset(loaded_fields)
+ 
++        # Check if the instance already has a primary key
++        if self._meta.pk and self._meta.pk.value_from_object(self) is not None:
++            # If the instance has a primary key, ensure that the save is
++            # performed as an update rather than an insert.
++            force_update = True
++            force_insert = False
++
+         self.save_base(using=using, force_insert=force_insert,
+                        force_update=force_update, update_fields=update_fields)
+     save.alters_data = True
+2026-11-16 06:18:24,779 - INFO - Grading answer for django__django-12209...
+2026-11-16 06:18:24,781 - INFO - report: {'django__django-12209': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': False, 'tests_status': {'FAIL_TO_PASS': {'success': [], 'failure': ['partial(func, *args, **keywords) - new function with partial application']}, 'PASS_TO_PASS': {'success': [], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for django__django-12209: resolved: False
+2026-11-16 06:18:24,782 - INFO - Attempting to stop container sweb.eval.django__django-12209.batch-df5615701b414b489b04ab2a20d1afb4...
+2026-11-16 06:18:39,954 - INFO - Attempting to remove container sweb.eval.django__django-12209.batch-df5615701b414b489b04ab2a20d1afb4...
+2026-11-16 06:18:39,999 - INFO - Container sweb.eval.django__django-12209.batch-df5615701b414b489b04ab2a20d1afb4 removed.

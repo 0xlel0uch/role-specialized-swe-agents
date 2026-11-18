@@ -1,0 +1,46 @@
+2026-11-17 23:09:38,942 - INFO - Reuse verified immutable prebuilt image; image building disabled
+2026-11-17 23:09:38,942 - INFO - Creating container for django__django-16502...
+2026-11-17 23:09:39,009 - INFO - Container for django__django-16502 created: 0ce25734886a3eeb70793b1e5eb2e996bdac3e2f6ddd5e8e1c2e1486b7ac6bd0
+2026-11-17 23:09:39,136 - INFO - Container for django__django-16502 started: 0ce25734886a3eeb70793b1e5eb2e996bdac3e2f6ddd5e8e1c2e1486b7ac6bd0
+2026-11-17 23:09:39,136 - INFO - Intermediate patch for django__django-16502 written to logs/run_evaluation/batch-d1671415e2594f86ac6913914ee09eaa/batch-80ee337e90f8-B1-django__django-16502/django__django-16502/patch.diff, now applying to container...
+2026-11-17 23:09:39,305 - INFO - Failed to apply patch to container, trying again...
+2026-11-17 23:09:39,347 - INFO - >>>>> Applied Patch:
+patching file django/http/response.py
+
+2026-11-17 23:09:43,709 - INFO - Git diff before:
+diff --git a/django/http/response.py b/django/http/response.py
+index f62dec8ce9..cb3a3b5f36 100644
+--- a/django/http/response.py
++++ b/django/http/response.py
+@@ -401,6 +401,8 @@ class HttpResponse(HttpResponseBase):
+ 
+     def serialize(self):
+         """Full HTTP message, including headers, as a bytestring."""
++        if self.request.method == 'HEAD':
++            return self.serialize_headers() + b"\r\n\r\n"
+         return self.serialize_headers() + b"\r\n\r\n" + self.content
+ 
+     __bytes__ = serialize
+2026-11-17 23:09:43,709 - INFO - Eval script for django__django-16502 written to logs/run_evaluation/batch-d1671415e2594f86ac6913914ee09eaa/batch-80ee337e90f8-B1-django__django-16502/django__django-16502/eval.sh; copying to container...
+2026-11-17 23:09:51,031 - INFO - Test runtime: 7.20 seconds
+2026-11-17 23:09:51,031 - INFO - Test output for django__django-16502 written to logs/run_evaluation/batch-d1671415e2594f86ac6913914ee09eaa/batch-80ee337e90f8-B1-django__django-16502/django__django-16502/test_output.txt
+2026-11-17 23:09:51,082 - INFO - Git diff after:
+diff --git a/django/http/response.py b/django/http/response.py
+index f62dec8ce9..cb3a3b5f36 100644
+--- a/django/http/response.py
++++ b/django/http/response.py
+@@ -401,6 +401,8 @@ class HttpResponse(HttpResponseBase):
+ 
+     def serialize(self):
+         """Full HTTP message, including headers, as a bytestring."""
++        if self.request.method == 'HEAD':
++            return self.serialize_headers() + b"\r\n\r\n"
+         return self.serialize_headers() + b"\r\n\r\n" + self.content
+ 
+     __bytes__ = serialize
+2026-11-17 23:09:51,082 - INFO - Grading answer for django__django-16502...
+2026-11-17 23:09:51,084 - INFO - report: {'django__django-16502': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': False, 'tests_status': {'FAIL_TO_PASS': {'success': [], 'failure': ['test_no_body_returned_for_head_requests (servers.test_basehttp.WSGIRequestHandlerTestCase.test_no_body_returned_for_head_requests)']}, 'PASS_TO_PASS': {'success': ['test_https (servers.test_basehttp.WSGIRequestHandlerTestCase.test_https)', 'test_log_message (servers.test_basehttp.WSGIRequestHandlerTestCase.test_log_message)', 'WSGIRequestHandler ignores headers containing underscores.', 'WSGIServer handles broken pipe errors.'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for django__django-16502: resolved: False
+2026-11-17 23:09:51,085 - INFO - Attempting to stop container sweb.eval.django__django-16502.batch-d1671415e2594f86ac6913914ee09eaa...
+2026-11-17 23:10:06,265 - INFO - Attempting to remove container sweb.eval.django__django-16502.batch-d1671415e2594f86ac6913914ee09eaa...
+2026-11-17 23:10:06,310 - INFO - Container sweb.eval.django__django-16502.batch-d1671415e2594f86ac6913914ee09eaa removed.

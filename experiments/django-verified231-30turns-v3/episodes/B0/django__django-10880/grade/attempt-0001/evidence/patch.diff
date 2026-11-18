@@ -1,0 +1,31 @@
+diff --git a/reproduce_error.py b/reproduce_error.py
+new file mode 100644
+index 0000000000..aab2518b3d
+--- /dev/null
++++ b/reproduce_error.py
+@@ -0,0 +1,24 @@
++from django.db.models import Count, Case, When
++from django.db.models.functions import Cast
++from django.db.models import IntegerField
++
++# Assuming you have a model named MyModel
++# from django.db import models
++
++class MyModel(models.Model):
++    name = models.CharField(max_length=100)
++
++# Example query
++query = MyModel.objects.annotate(
++    count=Count(
++        Case(
++            When(condition=True, then=Cast(1, IntegerField())),
++            default=None,
++            output_field=IntegerField()
++        ),
++        distinct=True
++    )
++).values('count')
++
++# Print the query
++print(query.query)
+\ No newline at end of file

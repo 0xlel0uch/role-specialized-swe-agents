@@ -1,0 +1,30 @@
+diff --git a/django/core/management/commands/migrate.py b/django/core/management/commands/migrate.py
+index a65500d76a..884d163956 100644
+--- a/django/core/management/commands/migrate.py
++++ b/django/core/management/commands/migrate.py
+@@ -203,6 +203,8 @@ class Command(BaseCommand):
+         emit_pre_migrate_signal(
+             self.verbosity, self.interactive, connection.alias, apps=pre_migrate_apps, plan=plan,
+         )
++        # Ensure the output buffer is flushed before the migration starts
++        self.stdout.flush()
+ 
+         # Run the syncdb phase.
+         if run_syncdb:
+diff --git a/test_migrate_flush.py b/test_migrate_flush.py
+new file mode 100644
+index 0000000000..2a7167db31
+--- /dev/null
++++ b/test_migrate_flush.py
+@@ -0,0 +1,10 @@
++import os
++import sys
++from django.core.management import call_command
++from myproject.settings import settings
++
++# Configure the Django settings
++settings.configure()
++
++# Simulate the migrate command
++call_command('migrate')
+\ No newline at end of file

@@ -1,0 +1,36 @@
+diff --git a/tests/related_manager_test.py b/tests/related_manager_test.py
+new file mode 100644
+index 0000000000..c6ec0b9180
+--- /dev/null
++++ b/tests/related_manager_test.py
+@@ -0,0 +1,29 @@
++from django.db import models
++
++class Author(models.Model):
++    name = models.CharField(max_length=100)
++
++class Book(models.Model):
++    title = models.CharField(max_length=100)
++    author = models.ForeignKey(Author, on_delete=models.CASCADE, related_name='books')
++
++def test_related_manager():
++    author = Author.objects.create(name='John Doe')
++    book = Book.objects.create(title='Django for Beginners', author=author)
++    
++    # Test acreate()
++    new_book = author.books.acreate(title='Advanced Django')
++    assert new_book.title == 'Advanced Django'
++    
++    # Test aget_or_create()
++    existing_book, created = author.books.aget_or_create(title='Django for Beginners')
++    assert existing_book.title == 'Django for Beginners'
++    assert not created
++    
++    # Test aupdate_or_create()
++    updated_book, created = author.books.aupdate_or_create(title='Django for Beginners', defaults={'title': 'Updated Django for Beginners'})
++    assert updated_book.title == 'Updated Django for Beginners'
++    assert not created
++
++if __name__ == '__main__':
++    test_related_manager()
+\ No newline at end of file

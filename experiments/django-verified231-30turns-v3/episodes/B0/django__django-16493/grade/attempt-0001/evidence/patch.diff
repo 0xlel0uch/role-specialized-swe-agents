@@ -1,0 +1,65 @@
+diff --git a/configure_settings.py b/configure_settings.py
+new file mode 100644
+index 0000000000..9399ebafc8
+--- /dev/null
++++ b/configure_settings.py
+@@ -0,0 +1,16 @@
++import os
++os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'django.settings')
++
++import django
++django.setup()
++
++from django.core.files.storage import default_storage
++from django.db import models
++import random
++
++class MyModel(models.Model):
++    my_file = models.FileField(storage=lambda: default_storage)
++
++if __name__ == '__main__':
++    model = MyModel()
++    print(model.my_file.storage)
+\ No newline at end of file
+diff --git a/django/settings.py b/django/settings.py
+new file mode 100644
+index 0000000000..c203671bcd
+--- /dev/null
++++ b/django/settings.py
+@@ -0,0 +1,18 @@
++from django.core.files.storage import default_storage
++from django.db import models
++import random
++
++DEFAULT_STORAGE_ALIAS = 'default'
++
++STORAGES = {
++    DEFAULT_STORAGE_ALIAS: {
++        'BACKEND': 'django.core.files.storage.DefaultStorage',
++    },
++}
++
++class MyModel(models.Model):
++    my_file = models.FileField(storage=lambda: default_storage)
++
++if __name__ == '__main__':
++    model = MyModel()
++    print(model.my_file.storage)
+\ No newline at end of file
+diff --git a/reproduce_error.py b/reproduce_error.py
+new file mode 100644
+index 0000000000..e0fb6cbe95
+--- /dev/null
++++ b/reproduce_error.py
+@@ -0,0 +1,10 @@
++from django.core.files.storage import default_storage
++from django.db import models
++import random
++
++class MyModel(models.Model):
++    my_file = models.FileField(storage=lambda: default_storage)
++
++if __name__ == '__main__':
++    model = MyModel()
++    print(model.my_file.storage)
+\ No newline at end of file

@@ -1,0 +1,38 @@
+diff --git a/myproject b/myproject
+new file mode 100644
+index 0000000000..b3af8cb7ff
+--- /dev/null
++++ b/myproject
+@@ -0,0 +1,31 @@
++# myproject/settings.py
++TEMPLATES = [
++    {
++        'BACKEND': 'django.template.backends.django.DjangoTemplates',
++        'DIRS': [os.getenv("TEMPLATES_DIRS", "").split(",")],  # This line is problematic
++        'APP_DIRS': True,
++        'OPTIONS': {
++            'context_processors': [
++                'django.template.context_processors.debug',
++                'django.template.context_processors.request',
++                'django.contrib.auth.context_processors.auth',
++                'django.contrib.messages.context_processors.messages',
++            ],
++        },
++    },
++]
++
++# myproject/urls.py
++from django.contrib import admin
++from django.urls import path
++
++urlpatterns = [
++    path('admin/', admin.site.urls),
++]
++
++# myproject/wsgi.py
++import os
++from django.core.wsgi import get_wsgi_application
++
++os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'myproject.settings')
++application = get_wsgi_application()
+\ No newline at end of file

@@ -1,0 +1,77 @@
+2026-11-17 07:31:18,908 - INFO - Reuse verified immutable prebuilt image; image building disabled
+2026-11-17 07:31:18,908 - INFO - Creating container for django__django-15103...
+2026-11-17 07:31:18,974 - INFO - Container for django__django-15103 created: 154e30a2c0654d90a8ef024cafefe8e868cb105a5488d28e4e2eecf003b46626
+2026-11-17 07:31:19,104 - INFO - Container for django__django-15103 started: 154e30a2c0654d90a8ef024cafefe8e868cb105a5488d28e4e2eecf003b46626
+2026-11-17 07:31:19,105 - INFO - Intermediate patch for django__django-15103 written to logs/run_evaluation/batch-17e076bf422a425bb86268f18f5009f9/batch-80ee337e90f8-B1-django__django-15103/django__django-15103/patch.diff, now applying to container...
+2026-11-17 07:31:19,268 - INFO - Failed to apply patch to container, trying again...
+2026-11-17 07:31:19,309 - INFO - >>>>> Applied Patch:
+patching file django/template/defaultfilters.py
+patching file django/utils/html.py
+
+2026-11-17 07:31:20,168 - INFO - Git diff before:
+diff --git a/django/template/defaultfilters.py b/django/template/defaultfilters.py
+index 5ccef38048..b59bf87661 100644
+--- a/django/template/defaultfilters.py
++++ b/django/template/defaultfilters.py
+@@ -88,7 +88,9 @@ def json_script(value, element_id):
+     Output value JSON-encoded, wrapped in a <script type="application/json">
+     tag.
+     """
+-    return _json_script(value, element_id)
++    if element_id:
++        return _json_script(value, element_id)
++    return _json_script(value)
+ 
+ 
+ @register.filter(is_safe=True)
+diff --git a/django/utils/html.py b/django/utils/html.py
+index da1b5675ec..1a7611c812 100644
+--- a/django/utils/html.py
++++ b/django/utils/html.py
+@@ -61,7 +61,7 @@ _json_script_escapes = {
+ }
+ 
+ 
+-def json_script(value, element_id):
++def json_script(value, element_id=None):
+     """
+     Escape all the HTML/XML special characters with their unicode escapes, so
+     value is safe to be output anywhere except for inside a tag attribute. Wrap
+2026-11-17 07:31:20,168 - INFO - Eval script for django__django-15103 written to logs/run_evaluation/batch-17e076bf422a425bb86268f18f5009f9/batch-80ee337e90f8-B1-django__django-15103/django__django-15103/eval.sh; copying to container...
+2026-11-17 07:31:26,569 - INFO - Test runtime: 6.28 seconds
+2026-11-17 07:31:26,570 - INFO - Test output for django__django-15103 written to logs/run_evaluation/batch-17e076bf422a425bb86268f18f5009f9/batch-80ee337e90f8-B1-django__django-15103/django__django-15103/test_output.txt
+2026-11-17 07:31:26,623 - INFO - Git diff after:
+diff --git a/django/template/defaultfilters.py b/django/template/defaultfilters.py
+index 5ccef38048..b59bf87661 100644
+--- a/django/template/defaultfilters.py
++++ b/django/template/defaultfilters.py
+@@ -88,7 +88,9 @@ def json_script(value, element_id):
+     Output value JSON-encoded, wrapped in a <script type="application/json">
+     tag.
+     """
+-    return _json_script(value, element_id)
++    if element_id:
++        return _json_script(value, element_id)
++    return _json_script(value)
+ 
+ 
+ @register.filter(is_safe=True)
+diff --git a/django/utils/html.py b/django/utils/html.py
+index da1b5675ec..1a7611c812 100644
+--- a/django/utils/html.py
++++ b/django/utils/html.py
+@@ -61,7 +61,7 @@ _json_script_escapes = {
+ }
+ 
+ 
+-def json_script(value, element_id):
++def json_script(value, element_id=None):
+     """
+     Escape all the HTML/XML special characters with their unicode escapes, so
+     value is safe to be output anywhere except for inside a tag attribute. Wrap
+2026-11-17 07:31:26,623 - INFO - Grading answer for django__django-15103...
+2026-11-17 07:31:26,626 - INFO - report: {'django__django-15103': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': False, 'tests_status': {'FAIL_TO_PASS': {'success': [], 'failure': ['test_without_id (template_tests.filter_tests.test_json_script.JsonScriptTests)', 'test_json_script_without_id (utils_tests.test_html.TestUtilsHtml)']}, 'PASS_TO_PASS': {'success': ['test_basic (template_tests.filter_tests.test_json_script.JsonScriptTests)', 'test_conditional_escape (utils_tests.test_html.TestUtilsHtml)', 'test_escape (utils_tests.test_html.TestUtilsHtml)', 'test_escapejs (utils_tests.test_html.TestUtilsHtml)', 'test_format_html (utils_tests.test_html.TestUtilsHtml)', 'test_html_safe (utils_tests.test_html.TestUtilsHtml)', 'test_html_safe_defines_html_error (utils_tests.test_html.TestUtilsHtml)', 'test_html_safe_doesnt_define_str (utils_tests.test_html.TestUtilsHtml)', 'test_html_safe_subclass (utils_tests.test_html.TestUtilsHtml)', 'test_json_script (utils_tests.test_html.TestUtilsHtml)', 'test_linebreaks (utils_tests.test_html.TestUtilsHtml)', 'test_smart_urlquote (utils_tests.test_html.TestUtilsHtml)', 'test_strip_spaces_between_tags (utils_tests.test_html.TestUtilsHtml)', 'test_strip_tags (utils_tests.test_html.TestUtilsHtml)', 'test_strip_tags_files (utils_tests.test_html.TestUtilsHtml)', 'test_urlize (utils_tests.test_html.TestUtilsHtml)', 'test_urlize_unchanged_inputs (utils_tests.test_html.TestUtilsHtml)'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for django__django-15103: resolved: False
+2026-11-17 07:31:26,626 - INFO - Attempting to stop container sweb.eval.django__django-15103.batch-17e076bf422a425bb86268f18f5009f9...
+2026-11-17 07:31:41,798 - INFO - Attempting to remove container sweb.eval.django__django-15103.batch-17e076bf422a425bb86268f18f5009f9...
+2026-11-17 07:31:41,838 - INFO - Container sweb.eval.django__django-15103.batch-17e076bf422a425bb86268f18f5009f9 removed.

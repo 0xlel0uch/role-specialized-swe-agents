@@ -1,0 +1,28 @@
+diff --git a/reproduce_error.py b/reproduce_error.py
+new file mode 100644
+index 0000000000..499d21df5d
+--- /dev/null
++++ b/reproduce_error.py
+@@ -0,0 +1,21 @@
++from django.db import models, F
++from django.db.models import bulk_update
++
++class SelfRef(models.Model):
++    name = models.CharField(max_length=100)
++    c8 = models.CharField(max_length=100)
++
++# Create an instance of SelfRef
++o = SelfRef.objects.create(name='example')
++
++# Assign a plain F expression to the c8 field
++o.c8 = F('name')
++
++# Save the instance using bulk_update
++bulk_update([o], ['c8'])
++
++# Refresh the instance from the database
++o.refresh_from_db()
++
++# Print the value of c8
++print(o.c8)
+\ No newline at end of file

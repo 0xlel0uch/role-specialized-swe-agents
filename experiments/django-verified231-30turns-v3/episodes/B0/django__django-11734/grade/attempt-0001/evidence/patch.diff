@@ -1,0 +1,40 @@
+diff --git a/reproduce_error.py b/reproduce_error.py
+new file mode 100644
+index 0000000000..808907fde2
+--- /dev/null
++++ b/reproduce_error.py
+@@ -0,0 +1,33 @@
++from django.db.models import OuterRef, Exists
++from django.db.models.query import QuerySet
++from django.test import TestCase
++
++class Number(models.Model):
++    value = models.IntegerField()
++
++class Item(models.Model):
++    category_id = models.IntegerField()
++    number = models.ForeignKey(Number, on_delete=models.CASCADE)
++
++class TestQSCombinators(TestCase):
++    def test_exists_exclude(self):
++        qs = Number.objects.annotate(
++            foo=Exists(
++                Item.objects.filter(tags__category_id=OuterRef('pk'))
++            )
++        ).filter(foo=True)
++        print(qs)  # works
++        # exclude()
++        qs = Number.objects.annotate(
++            foo=Exists(
++                Item.objects.exclude(tags__category_id=OuterRef('pk'))
++            )
++        ).filter(foo=True)
++        print(qs)  # crashes
++        # filter(~Q())
++        qs = Number.objects.annotate(
++            foo=Exists(
++                Item.objects.filter(~Q(tags__category_id=OuterRef('pk')))
++            )
++        ).filter(foo=True)
++        print(qs)  # crashes
+\ No newline at end of file

@@ -1,0 +1,46 @@
+2026-11-17 05:15:07,847 - INFO - Reuse verified immutable prebuilt image; image building disabled
+2026-11-17 05:15:07,847 - INFO - Creating container for django__django-14787...
+2026-11-17 05:15:07,878 - INFO - Container for django__django-14787 created: f13aa2609c559ec6ccdeec002d0b96f7c7da66074d024dbf723cc0bb36092c1a
+2026-11-17 05:15:07,989 - INFO - Container for django__django-14787 started: f13aa2609c559ec6ccdeec002d0b96f7c7da66074d024dbf723cc0bb36092c1a
+2026-11-17 05:15:07,990 - INFO - Intermediate patch for django__django-14787 written to logs/run_evaluation/prebuilt-control-65c2bec00dd6489e876036ade447ac9a/reference/django__django-14787/patch.diff, now applying to container...
+2026-11-17 05:15:08,159 - INFO - Failed to apply patch to container, trying again...
+2026-11-17 05:15:08,200 - INFO - >>>>> Applied Patch:
+patching file django/utils/decorators.py
+
+2026-11-17 05:15:09,030 - INFO - Git diff before:
+diff --git a/django/utils/decorators.py b/django/utils/decorators.py
+index 5c9a5d01c7..69aca10a4d 100644
+--- a/django/utils/decorators.py
++++ b/django/utils/decorators.py
+@@ -37,7 +37,7 @@ def _multi_decorate(decorators, method):
+         # 'self' argument, but it's a closure over self so it can call
+         # 'func'. Also, wrap method.__get__() in a function because new
+         # attributes can't be set on bound method objects, only on functions.
+-        bound_method = partial(method.__get__(self, type(self)))
++        bound_method = wraps(method)(partial(method.__get__(self, type(self))))
+         for dec in decorators:
+             bound_method = dec(bound_method)
+         return bound_method(*args, **kwargs)
+2026-11-17 05:15:09,031 - INFO - Eval script for django__django-14787 written to logs/run_evaluation/prebuilt-control-65c2bec00dd6489e876036ade447ac9a/reference/django__django-14787/eval.sh; copying to container...
+2026-11-17 05:15:16,870 - INFO - Test runtime: 7.72 seconds
+2026-11-17 05:15:16,870 - INFO - Test output for django__django-14787 written to logs/run_evaluation/prebuilt-control-65c2bec00dd6489e876036ade447ac9a/reference/django__django-14787/test_output.txt
+2026-11-17 05:15:16,922 - INFO - Git diff after:
+diff --git a/django/utils/decorators.py b/django/utils/decorators.py
+index 5c9a5d01c7..69aca10a4d 100644
+--- a/django/utils/decorators.py
++++ b/django/utils/decorators.py
+@@ -37,7 +37,7 @@ def _multi_decorate(decorators, method):
+         # 'self' argument, but it's a closure over self so it can call
+         # 'func'. Also, wrap method.__get__() in a function because new
+         # attributes can't be set on bound method objects, only on functions.
+-        bound_method = partial(method.__get__(self, type(self)))
++        bound_method = wraps(method)(partial(method.__get__(self, type(self))))
+         for dec in decorators:
+             bound_method = dec(bound_method)
+         return bound_method(*args, **kwargs)
+2026-11-17 05:15:16,922 - INFO - Grading answer for django__django-14787...
+2026-11-17 05:15:16,926 - INFO - report: {'django__django-14787': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': True, 'tests_status': {'FAIL_TO_PASS': {'success': ['@method_decorator preserves wrapper assignments.'], 'failure': []}, 'PASS_TO_PASS': {'success': ['test_cache_control_decorator_http_request (decorators.tests.CacheControlDecoratorTest)', 'Ensures @xframe_options_deny properly sets the X-Frame-Options header.', 'Ensures @xframe_options_exempt properly instructs the', 'Ensures @xframe_options_sameorigin properly sets the X-Frame-Options', 'Built-in decorators set certain attributes of the wrapped function.', 'test_cache_page (decorators.tests.DecoratorsTest)', 'Test for the require_safe decorator.', 'The user_passes_test decorator can be applied multiple times (#9474).', 'test_never_cache_decorator (decorators.tests.NeverCacheDecoratorTest)', 'test_never_cache_decorator_http_request (decorators.tests.NeverCacheDecoratorTest)', 'test_argumented (decorators.tests.MethodDecoratorTests)', 'test_bad_iterable (decorators.tests.MethodDecoratorTests)', '@method_decorator can be used to decorate a class and its methods.', 'test_descriptors (decorators.tests.MethodDecoratorTests)', '@method_decorator on a nonexistent method raises an error.', '@method_decorator on a non-callable attribute raises an error.', 'A decorator that sets a new attribute on the method.', 'test_preserve_attributes (decorators.tests.MethodDecoratorTests)', 'test_preserve_signature (decorators.tests.MethodDecoratorTests)', '@method_decorator can accept a tuple of decorators.'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for django__django-14787: resolved: True
+2026-11-17 05:15:16,926 - INFO - Attempting to stop container sweb.eval.django__django-14787.prebuilt-control-65c2bec00dd6489e876036ade447ac9a...
+2026-11-17 05:15:32,070 - INFO - Attempting to remove container sweb.eval.django__django-14787.prebuilt-control-65c2bec00dd6489e876036ade447ac9a...
+2026-11-17 05:15:32,104 - INFO - Container sweb.eval.django__django-14787.prebuilt-control-65c2bec00dd6489e876036ade447ac9a removed.

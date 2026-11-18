@@ -1,0 +1,58 @@
+2026-11-18 02:23:27,112 - INFO - Reuse verified immutable prebuilt image; image building disabled
+2026-11-18 02:23:27,112 - INFO - Creating container for django__django-16950...
+2026-11-18 02:23:27,142 - INFO - Container for django__django-16950 created: 9d45b84d82fe7d6f9c9a979c04534590c6e4a778931209c675f09b70716791be
+2026-11-18 02:23:27,252 - INFO - Container for django__django-16950 started: 9d45b84d82fe7d6f9c9a979c04534590c6e4a778931209c675f09b70716791be
+2026-11-18 02:23:27,253 - INFO - Intermediate patch for django__django-16950 written to logs/run_evaluation/prebuilt-control-93a0b0f00d684522a0aac8135b7e0ba1/reference/django__django-16950/patch.diff, now applying to container...
+2026-11-18 02:23:27,420 - INFO - Failed to apply patch to container, trying again...
+2026-11-18 02:23:27,464 - INFO - >>>>> Applied Patch:
+patching file django/forms/models.py
+
+2026-11-18 02:23:32,694 - INFO - Git diff before:
+diff --git a/django/forms/models.py b/django/forms/models.py
+index 3fa04b821f..dc30d79b5d 100644
+--- a/django/forms/models.py
++++ b/django/forms/models.py
+@@ -1177,7 +1177,13 @@ class BaseInlineFormSet(BaseModelFormSet):
+                 to_field = self.instance._meta.get_field(kwargs["to_field"])
+             else:
+                 to_field = self.instance._meta.pk
+-            if to_field.has_default():
++
++            if to_field.has_default() and (
++                # Don't ignore a parent's auto-generated key if it's not the
++                # parent model's pk and form data is provided.
++                to_field.attname == self.fk.remote_field.model._meta.pk.name
++                or not form.data
++            ):
+                 setattr(self.instance, to_field.attname, None)
+ 
+         form.fields[name] = InlineForeignKeyField(self.instance, **kwargs)
+2026-11-18 02:23:32,694 - INFO - Eval script for django__django-16950 written to logs/run_evaluation/prebuilt-control-93a0b0f00d684522a0aac8135b7e0ba1/reference/django__django-16950/eval.sh; copying to container...
+2026-11-18 02:23:39,352 - INFO - Test runtime: 6.54 seconds
+2026-11-18 02:23:39,353 - INFO - Test output for django__django-16950 written to logs/run_evaluation/prebuilt-control-93a0b0f00d684522a0aac8135b7e0ba1/reference/django__django-16950/test_output.txt
+2026-11-18 02:23:39,406 - INFO - Git diff after:
+diff --git a/django/forms/models.py b/django/forms/models.py
+index 3fa04b821f..dc30d79b5d 100644
+--- a/django/forms/models.py
++++ b/django/forms/models.py
+@@ -1177,7 +1177,13 @@ class BaseInlineFormSet(BaseModelFormSet):
+                 to_field = self.instance._meta.get_field(kwargs["to_field"])
+             else:
+                 to_field = self.instance._meta.pk
+-            if to_field.has_default():
++
++            if to_field.has_default() and (
++                # Don't ignore a parent's auto-generated key if it's not the
++                # parent model's pk and form data is provided.
++                to_field.attname == self.fk.remote_field.model._meta.pk.name
++                or not form.data
++            ):
+                 setattr(self.instance, to_field.attname, None)
+ 
+         form.fields[name] = InlineForeignKeyField(self.instance, **kwargs)
+2026-11-18 02:23:39,406 - INFO - Grading answer for django__django-16950...
+2026-11-18 02:23:39,410 - INFO - report: {'django__django-16950': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': True, 'tests_status': {'FAIL_TO_PASS': {'success': ["If form data is provided, a parent's auto-generated alternate key is"], 'failure': []}, 'PASS_TO_PASS': {'success': ['#24377 - Inlines with a model field default should ignore that default', "#24377 - If we're adding a new object, a parent's auto-generated pk", '#24958 - Variant of test_inlineformset_factory_nulls_default_pks for'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for django__django-16950: resolved: True
+2026-11-18 02:23:39,410 - INFO - Attempting to stop container sweb.eval.django__django-16950.prebuilt-control-93a0b0f00d684522a0aac8135b7e0ba1...
+2026-11-18 02:23:54,572 - INFO - Attempting to remove container sweb.eval.django__django-16950.prebuilt-control-93a0b0f00d684522a0aac8135b7e0ba1...
+2026-11-18 02:23:54,607 - INFO - Container sweb.eval.django__django-16950.prebuilt-control-93a0b0f00d684522a0aac8135b7e0ba1 removed.

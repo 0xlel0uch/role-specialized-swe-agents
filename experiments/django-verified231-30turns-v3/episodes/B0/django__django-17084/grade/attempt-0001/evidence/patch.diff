@@ -1,0 +1,22 @@
+diff --git a/scripts/reproduce_error.py b/scripts/reproduce_error.py
+new file mode 100644
+index 0000000000..ea962ebc92
+--- /dev/null
++++ b/scripts/reproduce_error.py
+@@ -0,0 +1,15 @@
++from django.db.models import Sum, Window, F, Coalesce
++from django.db.models.functions import Aggregate
++
++class MyAggregate(Aggregate):
++    function = 'SUM'
++    template = '%(function)s(%(expressions)s)'
++
++queryset = MyAggregate('DJR', order_by=F('date').asc()).over()
++queryset = queryset.annotate(
++    cumul_DJR=Coalesce(queryset, 0.0, output_field=FloatField())
++)
++aggregate = queryset.aggregate(
++    DJR_total=Sum('DJR'),
++    cumul_DJR_total=Sum('cumul_DJR')
++)
+\ No newline at end of file
