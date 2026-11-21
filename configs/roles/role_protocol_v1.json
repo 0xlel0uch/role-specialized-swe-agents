@@ -1,0 +1,10 @@
+{
+  "version": "role_protocol_v1",
+  "comment": "Single source of truth for the navigator -> coder protocol. Read by src/data/role_split.py (training data) and must be read verbatim by the R3-R7 inference scaffold. Changing any text here requires regenerating the split and retraining.",
+  "handoff_function": "handoff_to_coder",
+  "handoff_parameter": "handoff",
+  "handoff_tool_description": "Finish the NAVIGATOR phase and hand the task to the CODER. Call this once, when you have located where the fix belongs and before editing any source file.",
+  "handoff_parameter_description": "JSON object {\"files\": [{\"path\": repo-relative path, \"functions\": [{\"name\": function or class name, \"line\": line number}], \"line_ranges\": [[start, end], ...]}]}, most relevant file first.",
+  "handoff_observation": "Handoff accepted. Continue as coder using the preceding conversation and handoff.",
+  "system_role_note": "\n\nThis task has two phases.\nNAVIGATOR: explore the repository, read code, and reproduce the issue if useful. Do not edit source files. When you know where the fix belongs, call handoff_to_coder with the locations.\nCODER: after the handoff is accepted, make the fix, inspect more code if needed, validate it, and call finish."
+}

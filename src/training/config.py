@@ -34,6 +34,8 @@ class LoraTrainConfig:
     train_on_input: bool
     roles: tuple[str, ...]
     raw: Mapping[str, Any] = field(repr=False)
+    # "tail" (original R2 behavior) or "head_preserving" (keeps system prompt + issue).
+    truncation: str = "tail"
 
     @property
     def config_hash(self) -> str:
@@ -78,6 +80,9 @@ def load_lora_config(path: Path) -> LoraTrainConfig:
         "down_proj",
     ]
     roles = tuple(raw.get("roles") or ())
+    truncation = str(raw.get("truncation") or "tail")
+    if truncation not in {"tail", "head_preserving"}:
+        raise ValueError(f"truncation must be 'tail' or 'head_preserving', got {truncation!r}")
     return LoraTrainConfig(
         experiment_id=str(raw["experiment_id"]),
         description=str(raw.get("description") or ""),
@@ -101,4 +106,5 @@ def load_lora_config(path: Path) -> LoraTrainConfig:
         train_on_input=bool(raw.get("train_on_input") or False),
         roles=roles,
         raw=raw,
+        truncation=truncation,
     )
