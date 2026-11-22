@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import hashlib
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Mapping
@@ -28,11 +29,20 @@ def write_provenance(
         "quantization": plan.quantization,
         "max_seq_len": config.max_seq_len,
         "train_on_input": config.train_on_input,
+        "gradient_checkpointing": config.gradient_checkpointing,
+        "loss_normalization": config.loss_normalization,
+        "truncation": config.truncation,
         "roles": list(config.roles),
         "seed": config.seed,
         "config_hash": config.config_hash,
         "created_at": datetime.now(timezone.utc).isoformat(),
     }
+    if config.data_path.is_file():
+        payload["data_sha256"] = hashlib.sha256(config.data_path.read_bytes()).hexdigest()
+        with config.data_path.open() as handle:
+            first = next((json.loads(line) for line in handle if line.strip()), {})
+        payload["role_protocol_sha256"] = first.get("protocol_sha256")
+        payload["trajectory_source_sha256"] = first.get("source_sha256")
     if extra:
         payload.update(extra)
     path = output_dir / "provenance.json"
