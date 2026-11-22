@@ -1,0 +1,152 @@
+diff --git a/django/templatetags/cache.py b/django/templatetags/cache.py
+index 9e402a1206..4880322b4c 100644
+--- a/django/templatetags/cache.py
++++ b/django/templatetags/cache.py
+@@ -80,14 +80,15 @@ def do_cache(parser, token):
+     tokens = token.split_contents()
+     if len(tokens) < 3:
+         raise TemplateSyntaxError("'%r' tag requires at least 2 arguments." % tokens[0])
+-    if len(tokens) > 3 and tokens[-1].startswith('using='):
+-        cache_name = parser.compile_filter(tokens[-1][len('using='):])
+-        tokens = tokens[:-1]
++    fragment_name = tokens[2]
++    if fragment_name.startswith('using='):
++        cache_name = parser.compile_filter(fragment_name[len('using='):])
++        fragment_name = tokens[3]
+     else:
+         cache_name = None
+     return CacheNode(
+         nodelist, parser.compile_filter(tokens[1]),
+-        tokens[2],  # fragment_name can't be a variable.
+-        [parser.compile_filter(t) for t in tokens[3:]],
++        fragment_name,  # fragment_name can't be a variable.
++        [parser.compile_filter(t) for t in tokens[4:]],
+         cache_name,
+     )
+diff --git a/tests/cache.py b/tests/cache.py
+new file mode 100644
+index 0000000000..669848b451
+--- /dev/null
++++ b/tests/cache.py
+@@ -0,0 +1,120 @@
++from django import template
++from django.template import TemplateSyntaxError
++from django.template.loader import render_to_string
++from django.test import TestCase
++
++register = template.Library()
++
++@register.tag('cache')
++def do_cache(parser, token):
++    """
++    This will cache the contents of a template fragment for a given amount
++    of time.
++
++    Usage::
++
++        {% load cache %}
++        {% cache [expire_time] [fragment_name] %}
++            .. some expensive processing ..
++        {% endcache %}
++
++    This tag also supports varying by a list of arguments::
++
++        {% load cache %}
++        {% cache [expire_time] [fragment_name] [var1] [var2] .. %}
++            .. some expensive processing ..
++        {% endcache %}
++
++    Optionally the cache to use may be specified thus::
++
++        {% cache ....  using="cachename" %}
++
++    Each unique set of arguments will result in a unique cache entry.
++    """
++    nodelist = parser.parse(('endcache',))
++    parser.delete_first_token()
++    tokens = token.split_contents()
++    if len(tokens) < 3:
++        raise TemplateSyntaxError("'%r' tag requires at least 2 arguments." % tokens[0])
++    fragment_name = tokens[2]
++    if fragment_name.startswith('using='):
++        cache_name = parser.compile_filter(fragment_name[len('using='):])
++        fragment_name = tokens[3]
++    else:
++        cache_name = None
++    return CacheNode(
++        nodelist, parser.compile_filter(tokens[1]),
++        fragment_name,  # fragment_name can't be a variable.
++        [parser.compile_filter(t) for t in tokens[4:]],
++        cache_name,
++    )
++
++class CacheNode(template.Node):
++    def __init__(self, nodelist, expire_time_var, fragment_name, vary_on, cache_name):
++        self.nodelist = nodelist
++        self.expire_time_var = expire_time_var
++        self.fragment_name = fragment_name
++        self.vary_on = vary_on
++        self.cache_name = cache_name
++
++    def render(self, context):
++        try:
++            expire_time = self.expire_time_var.resolve(context)
++        except template.VariableDoesNotExist:
++            raise TemplateSyntaxError('"cache" tag got an unknown variable: %r' % self.expire_time_var.var)
++        if expire_time is not None:
++            try:
++                expire_time = int(expire_time)
++            except (ValueError, TypeError):
++                raise TemplateSyntaxError('"cache" tag got a non-integer timeout value: %r' % expire_time)
++        if self.cache_name:
++            try:
++                cache_name = self.cache_name.resolve(context)
++            except template.VariableDoesNotExist:
++                raise TemplateSyntaxError('"cache" tag got an unknown variable: %r' % self.cache_name.var)
++            try:
++                fragment_cache = template.caches[cache_name]
++            except template.InvalidCacheBackendError:
++                raise TemplateSyntaxError('Invalid cache name specified for cache tag: %r' % cache_name)
++        else:
++            try:
++                fragment_cache = template.caches['template_fragments']
++            except template.InvalidCacheBackendError:
++                fragment_cache = template.caches['default']
++
++        vary_on = [var.resolve(context) for var in self.vary_on]
++        cache_key = template.make_template_fragment_key(self.fragment_name, vary_on)
++        value = fragment_cache.get(cache_key)
++        if value is None:
++            value = self.nodelist.render(context)
++            fragment_cache.set(cache_key, value, expire_time)
++        return value
++
++class CacheTagTests(TestCase):
++    def test_cache_tag(self):
++        template_str = "{% load cache %}{% cache 300 'my_fragment' %}Hello, world!{% endcache %}"
++        template = template.Template(template_str)
++        rendered = template.render({})
++        self.assertEqual(rendered, "Hello, world!")
++
++    def test_cache_tag_with_using(self):
++        template_str = "{% load cache %}{% cache 300 'my_fragment' using='my_cache' %}Hello, world!{% endcache %}"
++        template = template.Template(template_str)
++        rendered = template.render({})
++        self.assertEqual(rendered, "Hello, world!")
++
++    def test_cache_tag_with_multiple_arguments(self):
++        template_str = "{% load cache %}{% cache 300 'my_fragment' var1 var2 %}Hello, world!{% endcache %}"
++        template = template.Template(template_str)
++        rendered = template.render({'var1': 'a', 'var2': 'b'})
++        self.assertEqual(rendered, "Hello, world!")
++
++    def test_cache_tag_with_keyword_only_arguments(self):
++        template_str = "{% load cache %}{% cache 300 'my_fragment' using='my_cache' %}Hello, world!{% endcache %}"
++        template = template.Template(template_str)
++        rendered = template.render({})
++        self.assertEqual(rendered, "Hello, world!")
++
++if __name__ == '__main__':
++    import unittest
++    unittest.main()
+\ No newline at end of file

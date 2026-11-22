@@ -1,0 +1,44 @@
+2026-11-22 01:14:38,683 - INFO - Reuse verified immutable prebuilt image; image building disabled
+2026-11-22 01:14:38,684 - INFO - Creating container for django__django-16667...
+2026-11-22 01:14:38,731 - INFO - Container for django__django-16667 created: 94f8bfdd83f3dbfc8eff4385b0edd8605a3040cd1ab944e5347b4aa8fcb7ced4
+2026-11-22 01:14:38,857 - INFO - Container for django__django-16667 started: 94f8bfdd83f3dbfc8eff4385b0edd8605a3040cd1ab944e5347b4aa8fcb7ced4
+2026-11-22 01:14:38,857 - INFO - Intermediate patch for django__django-16667 written to logs/run_evaluation/prebuilt-control-0c2156c17d9d4bbc96f981f96940f7c3/reference/django__django-16667/patch.diff, now applying to container...
+2026-11-22 01:14:39,021 - INFO - Failed to apply patch to container, trying again...
+2026-11-22 01:14:39,061 - INFO - >>>>> Applied Patch:
+patching file django/forms/widgets.py
+
+2026-11-22 01:14:43,945 - INFO - Git diff before:
+diff --git a/django/forms/widgets.py b/django/forms/widgets.py
+index 842b73e95c..3d6091c250 100644
+--- a/django/forms/widgets.py
++++ b/django/forms/widgets.py
+@@ -1161,6 +1161,8 @@ class SelectDateWidget(Widget):
+                 # Return pseudo-ISO dates with zeros for any unselected values,
+                 # e.g. '2017-0-23'.
+                 return "%s-%s-%s" % (y or 0, m or 0, d or 0)
++            except OverflowError:
++                return "0-0-0"
+             return date_value.strftime(input_format)
+         return data.get(name)
+2026-11-22 01:14:43,945 - INFO - Eval script for django__django-16667 written to logs/run_evaluation/prebuilt-control-0c2156c17d9d4bbc96f981f96940f7c3/reference/django__django-16667/eval.sh; copying to container...
+2026-11-22 01:14:50,055 - INFO - Test runtime: 5.99 seconds
+2026-11-22 01:14:50,056 - INFO - Test output for django__django-16667 written to logs/run_evaluation/prebuilt-control-0c2156c17d9d4bbc96f981f96940f7c3/reference/django__django-16667/test_output.txt
+2026-11-22 01:14:50,109 - INFO - Git diff after:
+diff --git a/django/forms/widgets.py b/django/forms/widgets.py
+index 842b73e95c..3d6091c250 100644
+--- a/django/forms/widgets.py
++++ b/django/forms/widgets.py
+@@ -1161,6 +1161,8 @@ class SelectDateWidget(Widget):
+                 # Return pseudo-ISO dates with zeros for any unselected values,
+                 # e.g. '2017-0-23'.
+                 return "%s-%s-%s" % (y or 0, m or 0, d or 0)
++            except OverflowError:
++                return "0-0-0"
+             return date_value.strftime(input_format)
+         return data.get(name)
+2026-11-22 01:14:50,109 - INFO - Grading answer for django__django-16667...
+2026-11-22 01:14:50,111 - INFO - report: {'django__django-16667': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': True, 'tests_status': {'FAIL_TO_PASS': {'success': ['test_form_field (forms_tests.field_tests.test_datefield.DateFieldTest.test_form_field)', 'test_value_from_datadict (forms_tests.widget_tests.test_selectdatewidget.SelectDateWidgetTest.test_value_from_datadict)'], 'failure': []}, 'PASS_TO_PASS': {'success': ['test_datefield_1 (forms_tests.field_tests.test_datefield.DateFieldTest.test_datefield_1)', 'test_datefield_2 (forms_tests.field_tests.test_datefield.DateFieldTest.test_datefield_2)', 'test_datefield_3 (forms_tests.field_tests.test_datefield.DateFieldTest.test_datefield_3)', 'test_datefield_4 (forms_tests.field_tests.test_datefield.DateFieldTest.test_datefield_4)', 'test_datefield_5 (forms_tests.field_tests.test_datefield.DateFieldTest.test_datefield_5)', 'test_datefield_changed (forms_tests.field_tests.test_datefield.DateFieldTest.test_datefield_changed)', "field.strptime() doesn't raise a UnicodeEncodeError (#16123)", 'test_form_label_association (forms_tests.field_tests.test_datefield.DateFieldTest.test_form_label_association)', 'DateField.has_changed() with SelectDateWidget works with a localized', 'test_l10n_invalid_date_in (forms_tests.field_tests.test_datefield.DateFieldTest.test_l10n_invalid_date_in)', 'test_custom_input_format (forms_tests.widget_tests.test_selectdatewidget.SelectDateWidgetTest.test_custom_input_format)', 'test_custom_months (forms_tests.widget_tests.test_selectdatewidget.SelectDateWidgetTest.test_custom_months)', 'test_fieldset (forms_tests.widget_tests.test_selectdatewidget.SelectDateWidgetTest.test_fieldset)', 'test_format_value (forms_tests.widget_tests.test_selectdatewidget.SelectDateWidgetTest.test_format_value)', 'test_l10n (forms_tests.widget_tests.test_selectdatewidget.SelectDateWidgetTest.test_l10n)', 'test_render_datetime (forms_tests.widget_tests.test_selectdatewidget.SelectDateWidgetTest.test_render_datetime)', 'test_render_empty (forms_tests.widget_tests.test_selectdatewidget.SelectDateWidgetTest.test_render_empty)', 'Invalid dates should still render the failed date.', "Rendering the None or '' values should yield the same output.", 'test_render_string (forms_tests.widget_tests.test_selectdatewidget.SelectDateWidgetTest.test_render_string)', 'test_selectdate_empty_label (forms_tests.widget_tests.test_selectdatewidget.SelectDateWidgetTest.test_selectdate_empty_label)', 'test_selectdate_required (forms_tests.widget_tests.test_selectdatewidget.SelectDateWidgetTest.test_selectdate_required)', 'test_value_omitted_from_data (forms_tests.widget_tests.test_selectdatewidget.SelectDateWidgetTest.test_value_omitted_from_data)', 'test_years_rendered_without_separator (forms_tests.widget_tests.test_selectdatewidget.SelectDateWidgetTest.test_years_rendered_without_separator)'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for django__django-16667: resolved: True
+2026-11-22 01:14:50,111 - INFO - Attempting to stop container sweb.eval.django__django-16667.prebuilt-control-0c2156c17d9d4bbc96f981f96940f7c3...
+2026-11-22 01:15:05,297 - INFO - Attempting to remove container sweb.eval.django__django-16667.prebuilt-control-0c2156c17d9d4bbc96f981f96940f7c3...
+2026-11-22 01:15:05,341 - INFO - Container sweb.eval.django__django-16667.prebuilt-control-0c2156c17d9d4bbc96f981f96940f7c3 removed.

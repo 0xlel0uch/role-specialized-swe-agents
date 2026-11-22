@@ -86,6 +86,37 @@ This is still a Django subset, not the paper’s 500-issue Verified score.
 
 Not the paper’s 500-issue Verified number (paper 7B: 1.8% / 10.6% on all Verified). This is Django-only, 30 turns.
 
+## 2026-11-19 — B1 LiteLLM timeout retry (4 IDs, attempt-0002)
+
+| | |
+|---|---|
+| IDs | `django__django-15930`, `15957`, `15973`, `15987` (original B1 LiteLLM timeouts). Did not retry the five prepare-control IDs. |
+| Host | same instance `i-0deb392e437bfc0a4`, IP `100.48.42.25` |
+| Result | **0/4 resolved.** B1 stays **24/230**. Evidence in `episodes/B1/.../attempt-0002/`. |
+| 15930 | unresolved; patch applied; F2P still failing; LiteLLM connection error after GPU worker drop |
+| 15957 | empty-patch; hit 30-turn cap |
+| 15973 | empty-patch; agent stuck in a loop |
+| 15987 | patch produced; grade did not apply (DNS to `raw.githubusercontent.com`) |
+| GPU | idle after the four grades; loop not running |
+
+Timeout attempt-0001 is kept on disk. Scores `experiments/django-verified231-30turns-v3/scores.json` use attempt-0002 for these four.
+
+## 2026-11-22 — Django 230 R2 shared QLoRA eval finished
+
+| | |
+|---|---|
+| Experiment | `experiments/django-verified231-30turns-r2/` |
+| Scores | `experiments/django-verified231-30turns-r2/scores.json` |
+| Host logs | `experiments/django-verified231-30turns-r2/host-logs/` (loop scripts, vLLM tail/errors). Full `vllm-R2.log` is 231MB, not in git. |
+| Host | AWS `us-east-1` `g5.2xlarge` A10G `i-0deb392e437bfc0a4`, eval IP `3.235.77.57`, archive IP `44.220.173.24` |
+| Serve | `Qwen/Qwen2.5-Coder-7B-Instruct` @ `c03e6d` + `--enable-lora` `qwen25-coder-7b-r2` ← `adapters/shared-qlora-sft` (r=16 α=32, one 491-example pass) |
+| Driver | Single-arm prepare/infer/grade/evict. Loop `2026-11-20T22:34Z` → `STOP` `2026-11-22T03:19Z` (~29h). Autostop Stopped the instance. |
+| R2 | **15/230 (6.5%)**. Excl. 5 prepare-control fails: **15/225 (6.7%)**. Resolved: `11066`, `11451`, `11603`, `12143`, `12419`, `13809`, `14089`, `14373`, `14752`, `14915`, `15368`, `15569`, `16255`, `16527`, `16569`. |
+| vs B0 / B1 | B0 3/230 (1.3%), B1 24/230 (10.4%). R2 includes all 3 B0 hits. 180 empty-patch, 30 unresolved, 5 control (`7530`, `11532`, `11728`, `14238`, `14349`). |
+| Cost | ~29h × $1.212/h ≈ **$35**. Not a 500-issue Verified bill. |
+
+Not the paper’s 500-issue Verified number. Django-only, 30 turns, unsplit shared LoRA (not role-split R4).
+
 ## Next run
 
-Artifacts are in git. **Stop `i-0deb392e437bfc0a4` (do not Terminate).** Role-split R4 remains blocked on Member C role labels. Do not start R2 SWE-bench eval or B2–B4 until asked.
+R2 Django 230 is archived. **Stop `i-0deb392e437bfc0a4` (do not Terminate).** Role-split R4 remains blocked on a frozen `role_split_v1.jsonl`. Do not start R3–R7 until the split file and two-role scaffold are locked.

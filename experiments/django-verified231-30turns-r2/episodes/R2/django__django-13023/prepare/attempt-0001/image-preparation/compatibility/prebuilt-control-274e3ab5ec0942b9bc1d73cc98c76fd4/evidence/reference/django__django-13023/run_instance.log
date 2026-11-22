@@ -1,0 +1,46 @@
+2026-11-21 06:51:45,939 - INFO - Reuse verified immutable prebuilt image; image building disabled
+2026-11-21 06:51:45,939 - INFO - Creating container for django__django-13023...
+2026-11-21 06:51:45,972 - INFO - Container for django__django-13023 created: 28384047b11a9625fc0c7d1479d3a0a309fb3c5c657cb7e0840bb2be71f6812d
+2026-11-21 06:51:46,088 - INFO - Container for django__django-13023 started: 28384047b11a9625fc0c7d1479d3a0a309fb3c5c657cb7e0840bb2be71f6812d
+2026-11-21 06:51:46,088 - INFO - Intermediate patch for django__django-13023 written to logs/run_evaluation/prebuilt-control-274e3ab5ec0942b9bc1d73cc98c76fd4/reference/django__django-13023/patch.diff, now applying to container...
+2026-11-21 06:51:46,253 - INFO - Failed to apply patch to container, trying again...
+2026-11-21 06:51:46,295 - INFO - >>>>> Applied Patch:
+patching file django/db/models/fields/__init__.py
+
+2026-11-21 06:51:51,055 - INFO - Git diff before:
+diff --git a/django/db/models/fields/__init__.py b/django/db/models/fields/__init__.py
+index 0fd69059ee..28374272f4 100644
+--- a/django/db/models/fields/__init__.py
++++ b/django/db/models/fields/__init__.py
+@@ -1501,7 +1501,7 @@ class DecimalField(Field):
+             return self.context.create_decimal_from_float(value)
+         try:
+             return decimal.Decimal(value)
+-        except decimal.InvalidOperation:
++        except (decimal.InvalidOperation, TypeError, ValueError):
+             raise exceptions.ValidationError(
+                 self.error_messages['invalid'],
+                 code='invalid',
+2026-11-21 06:51:51,056 - INFO - Eval script for django__django-13023 written to logs/run_evaluation/prebuilt-control-274e3ab5ec0942b9bc1d73cc98c76fd4/reference/django__django-13023/eval.sh; copying to container...
+2026-11-21 06:51:57,387 - INFO - Test runtime: 6.20 seconds
+2026-11-21 06:51:57,387 - INFO - Test output for django__django-13023 written to logs/run_evaluation/prebuilt-control-274e3ab5ec0942b9bc1d73cc98c76fd4/reference/django__django-13023/test_output.txt
+2026-11-21 06:51:57,441 - INFO - Git diff after:
+diff --git a/django/db/models/fields/__init__.py b/django/db/models/fields/__init__.py
+index 0fd69059ee..28374272f4 100644
+--- a/django/db/models/fields/__init__.py
++++ b/django/db/models/fields/__init__.py
+@@ -1501,7 +1501,7 @@ class DecimalField(Field):
+             return self.context.create_decimal_from_float(value)
+         try:
+             return decimal.Decimal(value)
+-        except decimal.InvalidOperation:
++        except (decimal.InvalidOperation, TypeError, ValueError):
+             raise exceptions.ValidationError(
+                 self.error_messages['invalid'],
+                 code='invalid',
+2026-11-21 06:51:57,441 - INFO - Grading answer for django__django-13023...
+2026-11-21 06:51:57,444 - INFO - report: {'django__django-13023': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': True, 'tests_status': {'FAIL_TO_PASS': {'success': ['test_invalid_value (model_fields.test_decimalfield.DecimalFieldTests)', 'test_lookup_really_big_value (model_fields.test_decimalfield.DecimalFieldTests)'], 'failure': []}, 'PASS_TO_PASS': {'success': ['test_default (model_fields.test_decimalfield.DecimalFieldTests)', 'test_filter_with_strings (model_fields.test_decimalfield.DecimalFieldTests)', 'test_get_prep_value (model_fields.test_decimalfield.DecimalFieldTests)', 'test_max_decimal_places_validation (model_fields.test_decimalfield.DecimalFieldTests)', 'test_max_digits_validation (model_fields.test_decimalfield.DecimalFieldTests)', 'test_max_whole_digits_validation (model_fields.test_decimalfield.DecimalFieldTests)', "Trailing zeros in the fractional part aren't truncated.", 'test_save_without_float_conversion (model_fields.test_decimalfield.DecimalFieldTests)', 'test_to_python (model_fields.test_decimalfield.DecimalFieldTests)'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for django__django-13023: resolved: True
+2026-11-21 06:51:57,444 - INFO - Attempting to stop container sweb.eval.django__django-13023.prebuilt-control-274e3ab5ec0942b9bc1d73cc98c76fd4...
+2026-11-21 06:52:12,596 - INFO - Attempting to remove container sweb.eval.django__django-13023.prebuilt-control-274e3ab5ec0942b9bc1d73cc98c76fd4...
+2026-11-21 06:52:12,630 - INFO - Container sweb.eval.django__django-13023.prebuilt-control-274e3ab5ec0942b9bc1d73cc98c76fd4 removed.
