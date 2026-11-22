@@ -1,0 +1,54 @@
+2026-11-21 12:10:56,376 - INFO - Reuse verified immutable prebuilt image; image building disabled
+2026-11-21 12:10:56,376 - INFO - Creating container for django__django-13933...
+2026-11-21 12:10:56,407 - INFO - Container for django__django-13933 created: c61dd5e42d2318f0cebef02c75399468d79b5b9f1f78a14dbe275da925b7f850
+2026-11-21 12:10:56,521 - INFO - Container for django__django-13933 started: c61dd5e42d2318f0cebef02c75399468d79b5b9f1f78a14dbe275da925b7f850
+2026-11-21 12:10:56,522 - INFO - Intermediate patch for django__django-13933 written to logs/run_evaluation/prebuilt-control-5e9da8cc743f433f9c671bf2b603e498/reference/django__django-13933/patch.diff, now applying to container...
+2026-11-21 12:10:56,686 - INFO - Failed to apply patch to container, trying again...
+2026-11-21 12:10:56,726 - INFO - >>>>> Applied Patch:
+patching file django/forms/models.py
+
+2026-11-21 12:11:01,539 - INFO - Git diff before:
+diff --git a/django/forms/models.py b/django/forms/models.py
+index 422bc5d178..a88c384841 100644
+--- a/django/forms/models.py
++++ b/django/forms/models.py
+@@ -1284,7 +1284,11 @@ class ModelChoiceField(ChoiceField):
+                 value = getattr(value, key)
+             value = self.queryset.get(**{key: value})
+         except (ValueError, TypeError, self.queryset.model.DoesNotExist):
+-            raise ValidationError(self.error_messages['invalid_choice'], code='invalid_choice')
++            raise ValidationError(
++                self.error_messages['invalid_choice'],
++                code='invalid_choice',
++                params={'value': value},
++            )
+         return value
+ 
+     def validate(self, value):
+2026-11-21 12:11:01,540 - INFO - Eval script for django__django-13933 written to logs/run_evaluation/prebuilt-control-5e9da8cc743f433f9c671bf2b603e498/reference/django__django-13933/eval.sh; copying to container...
+2026-11-21 12:11:06,109 - INFO - Test runtime: 4.45 seconds
+2026-11-21 12:11:06,109 - INFO - Test output for django__django-13933 written to logs/run_evaluation/prebuilt-control-5e9da8cc743f433f9c671bf2b603e498/reference/django__django-13933/test_output.txt
+2026-11-21 12:11:06,162 - INFO - Git diff after:
+diff --git a/django/forms/models.py b/django/forms/models.py
+index 422bc5d178..a88c384841 100644
+--- a/django/forms/models.py
++++ b/django/forms/models.py
+@@ -1284,7 +1284,11 @@ class ModelChoiceField(ChoiceField):
+                 value = getattr(value, key)
+             value = self.queryset.get(**{key: value})
+         except (ValueError, TypeError, self.queryset.model.DoesNotExist):
+-            raise ValidationError(self.error_messages['invalid_choice'], code='invalid_choice')
++            raise ValidationError(
++                self.error_messages['invalid_choice'],
++                code='invalid_choice',
++                params={'value': value},
++            )
+         return value
+ 
+     def validate(self, value):
+2026-11-21 12:11:06,162 - INFO - Grading answer for django__django-13933...
+2026-11-21 12:11:06,164 - INFO - report: {'django__django-13933': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': True, 'tests_status': {'FAIL_TO_PASS': {'success': ['test_modelchoicefield_value_placeholder (forms_tests.tests.test_error_messages.ModelChoiceFieldErrorMessagesTestCase)'], 'failure': []}, 'PASS_TO_PASS': {'success': ['test_modelchoicefield (forms_tests.tests.test_error_messages.ModelChoiceFieldErrorMessagesTestCase)', 'test_booleanfield (forms_tests.tests.test_error_messages.FormsErrorMessagesTestCase)', 'test_charfield (forms_tests.tests.test_error_messages.FormsErrorMessagesTestCase)', 'test_choicefield (forms_tests.tests.test_error_messages.FormsErrorMessagesTestCase)', 'test_datefield (forms_tests.tests.test_error_messages.FormsErrorMessagesTestCase)', 'test_datetimefield (forms_tests.tests.test_error_messages.FormsErrorMessagesTestCase)', 'test_decimalfield (forms_tests.tests.test_error_messages.FormsErrorMessagesTestCase)', 'test_emailfield (forms_tests.tests.test_error_messages.FormsErrorMessagesTestCase)', 'test_error_messages_escaping (forms_tests.tests.test_error_messages.FormsErrorMessagesTestCase)', 'test_filefield (forms_tests.tests.test_error_messages.FormsErrorMessagesTestCase)', 'test_floatfield (forms_tests.tests.test_error_messages.FormsErrorMessagesTestCase)', 'test_generic_ipaddressfield (forms_tests.tests.test_error_messages.FormsErrorMessagesTestCase)', 'test_integerfield (forms_tests.tests.test_error_messages.FormsErrorMessagesTestCase)', 'test_multiplechoicefield (forms_tests.tests.test_error_messages.FormsErrorMessagesTestCase)', 'test_regexfield (forms_tests.tests.test_error_messages.FormsErrorMessagesTestCase)', 'test_splitdatetimefield (forms_tests.tests.test_error_messages.FormsErrorMessagesTestCase)', 'test_subclassing_errorlist (forms_tests.tests.test_error_messages.FormsErrorMessagesTestCase)', 'test_timefield (forms_tests.tests.test_error_messages.FormsErrorMessagesTestCase)', 'test_urlfield (forms_tests.tests.test_error_messages.FormsErrorMessagesTestCase)'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for django__django-13933: resolved: True
+2026-11-21 12:11:06,165 - INFO - Attempting to stop container sweb.eval.django__django-13933.prebuilt-control-5e9da8cc743f433f9c671bf2b603e498...
+2026-11-21 12:11:21,310 - INFO - Attempting to remove container sweb.eval.django__django-13933.prebuilt-control-5e9da8cc743f433f9c671bf2b603e498...
+2026-11-21 12:11:21,340 - INFO - Container sweb.eval.django__django-13933.prebuilt-control-5e9da8cc743f433f9c671bf2b603e498 removed.

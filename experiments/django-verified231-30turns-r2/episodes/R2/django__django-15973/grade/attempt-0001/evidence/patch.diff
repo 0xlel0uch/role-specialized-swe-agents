@@ -1,0 +1,20 @@
+diff --git a/django/db/models/fields/related.py b/django/db/models/fields/related.py
+index 32085daf18..feff48d575 100644
+--- a/django/db/models/fields/related.py
++++ b/django/db/models/fields/related.py
+@@ -1448,13 +1448,13 @@ class ManyToManyField(RelatedField):
+         return warnings
+ 
+     def _check_relationship_model(self, from_model=None, **kwargs):
+-        if hasattr(self.remote_field.through, "_meta"):
++        if isinstance(self.remote_field.through, str):
++            qualified_model_name = self.remote_field.through
++        else:
+             qualified_model_name = "%s.%s" % (
+                 self.remote_field.through._meta.app_label,
+                 self.remote_field.through.__name__,
+             )
+-        else:
+-            qualified_model_name = self.remote_field.through
+ 
+         errors = []

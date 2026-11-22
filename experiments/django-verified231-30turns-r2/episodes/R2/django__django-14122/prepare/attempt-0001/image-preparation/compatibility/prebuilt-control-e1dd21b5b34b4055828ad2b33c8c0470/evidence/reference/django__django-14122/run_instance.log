@@ -1,0 +1,64 @@
+2026-11-21 13:09:51,287 - INFO - Reuse verified immutable prebuilt image; image building disabled
+2026-11-21 13:09:51,287 - INFO - Creating container for django__django-14122...
+2026-11-21 13:09:51,318 - INFO - Container for django__django-14122 created: 64ee4524ecb6472a09f959d4147959ca7ac9a5183f0be2c9c92c8f91e0746244
+2026-11-21 13:09:51,433 - INFO - Container for django__django-14122 started: 64ee4524ecb6472a09f959d4147959ca7ac9a5183f0be2c9c92c8f91e0746244
+2026-11-21 13:09:51,433 - INFO - Intermediate patch for django__django-14122 written to logs/run_evaluation/prebuilt-control-e1dd21b5b34b4055828ad2b33c8c0470/reference/django__django-14122/patch.diff, now applying to container...
+2026-11-21 13:09:51,597 - INFO - Failed to apply patch to container, trying again...
+2026-11-21 13:09:51,639 - INFO - >>>>> Applied Patch:
+patching file django/db/models/sql/compiler.py
+
+2026-11-21 13:09:56,479 - INFO - Git diff before:
+diff --git a/django/db/models/sql/compiler.py b/django/db/models/sql/compiler.py
+index 850734709d..f02199d97c 100644
+--- a/django/db/models/sql/compiler.py
++++ b/django/db/models/sql/compiler.py
+@@ -125,11 +125,12 @@ class SQLCompiler:
+             cols = expr.get_group_by_cols()
+             for col in cols:
+                 expressions.append(col)
+-        for expr, (sql, params, is_ref) in order_by:
+-            # Skip References to the select clause, as all expressions in the
+-            # select clause are already part of the group by.
+-            if not is_ref:
+-                expressions.extend(expr.get_group_by_cols())
++        if not self._meta_ordering:
++            for expr, (sql, params, is_ref) in order_by:
++                # Skip references to the SELECT clause, as all expressions in
++                # the SELECT clause are already part of the GROUP BY.
++                if not is_ref:
++                    expressions.extend(expr.get_group_by_cols())
+         having_group_by = self.having.get_group_by_cols() if self.having else ()
+         for expr in having_group_by:
+             expressions.append(expr)
+2026-11-21 13:09:56,479 - INFO - Eval script for django__django-14122 written to logs/run_evaluation/prebuilt-control-e1dd21b5b34b4055828ad2b33c8c0470/reference/django__django-14122/eval.sh; copying to container...
+2026-11-21 13:10:02,852 - INFO - Test runtime: 6.25 seconds
+2026-11-21 13:10:02,852 - INFO - Test output for django__django-14122 written to logs/run_evaluation/prebuilt-control-e1dd21b5b34b4055828ad2b33c8c0470/reference/django__django-14122/test_output.txt
+2026-11-21 13:10:02,906 - INFO - Git diff after:
+diff --git a/django/db/models/sql/compiler.py b/django/db/models/sql/compiler.py
+index 850734709d..f02199d97c 100644
+--- a/django/db/models/sql/compiler.py
++++ b/django/db/models/sql/compiler.py
+@@ -125,11 +125,12 @@ class SQLCompiler:
+             cols = expr.get_group_by_cols()
+             for col in cols:
+                 expressions.append(col)
+-        for expr, (sql, params, is_ref) in order_by:
+-            # Skip References to the select clause, as all expressions in the
+-            # select clause are already part of the group by.
+-            if not is_ref:
+-                expressions.extend(expr.get_group_by_cols())
++        if not self._meta_ordering:
++            for expr, (sql, params, is_ref) in order_by:
++                # Skip references to the SELECT clause, as all expressions in
++                # the SELECT clause are already part of the GROUP BY.
++                if not is_ref:
++                    expressions.extend(expr.get_group_by_cols())
+         having_group_by = self.having.get_group_by_cols() if self.having else ()
+         for expr in having_group_by:
+             expressions.append(expr)
+2026-11-21 13:10:02,906 - INFO - Grading answer for django__django-14122...
+2026-11-21 13:10:02,908 - INFO - report: {'django__django-14122': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': True, 'tests_status': {'FAIL_TO_PASS': {'success': ['test_default_ordering_does_not_affect_group_by (ordering.tests.OrderingTests)'], 'failure': []}, 'PASS_TO_PASS': {'success': ['By default, Article.objects.all() orders by pub_date descending, then', 'F expressions can be used in Meta.ordering.', 'Override ordering with order_by, which is in the same format as the', "Ordering can be based on fields included from an 'extra' clause", 'If the extra clause uses an SQL keyword for a name, it will be', 'test_extra_ordering_with_table_name (ordering.tests.OrderingTests)', 'test_no_reordering_after_slicing (ordering.tests.OrderingTests)', 'test_order_by_constant_value (ordering.tests.OrderingTests)', 'test_order_by_f_expression (ordering.tests.OrderingTests)', 'A column may only be included once (the first occurrence) so we check', 'ordering by a foreign key by its attribute name prevents the query', 'test_order_by_nulls_first (ordering.tests.OrderingTests)', 'test_order_by_nulls_first_and_last (ordering.tests.OrderingTests)', 'test_order_by_nulls_last (ordering.tests.OrderingTests)', 'Only the last order_by has any effect (since they each override any', "'pk' works as an ordering option in Meta.", 'test_order_by_ptr_field_with_default_ordering_by_expression (ordering.tests.OrderingTests)', 'test_order_by_self_referential_fk (ordering.tests.OrderingTests)', 'test_orders_nulls_first_on_filtered_subquery (ordering.tests.OrderingTests)', "Use '?' to order randomly.", 'An ordering referencing a model with an ordering referencing a model', 'test_reverse_meta_ordering_pure (ordering.tests.OrderingTests)', 'test_reverse_ordering_pure (ordering.tests.OrderingTests)', 'Ordering can be reversed using the reverse() method on a queryset.', "Use the 'stop' part of slicing notation to limit the results.", "Use the 'stop' and 'start' parts of slicing notation to offset the"], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for django__django-14122: resolved: True
+2026-11-21 13:10:02,908 - INFO - Attempting to stop container sweb.eval.django__django-14122.prebuilt-control-e1dd21b5b34b4055828ad2b33c8c0470...
+2026-11-21 13:10:18,070 - INFO - Attempting to remove container sweb.eval.django__django-14122.prebuilt-control-e1dd21b5b34b4055828ad2b33c8c0470...
+2026-11-21 13:10:18,102 - INFO - Container sweb.eval.django__django-14122.prebuilt-control-e1dd21b5b34b4055828ad2b33c8c0470 removed.

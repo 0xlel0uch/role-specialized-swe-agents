@@ -1,0 +1,105 @@
+2026-11-21 14:11:44,239 - INFO - Reuse verified immutable prebuilt image; image building disabled
+2026-11-21 14:11:44,239 - INFO - Creating container for django__django-14376...
+2026-11-21 14:11:44,283 - INFO - Container for django__django-14376 created: 80425180864bea5b1dbf1b4133a1e41e96a5f9e92ddc3dc7d8c8d9df964f4050
+2026-11-21 14:11:44,414 - INFO - Container for django__django-14376 started: 80425180864bea5b1dbf1b4133a1e41e96a5f9e92ddc3dc7d8c8d9df964f4050
+2026-11-21 14:11:44,415 - INFO - Intermediate patch for django__django-14376 written to logs/run_evaluation/prebuilt-control-ba0c6cd2727840a992c20bb9dc7164c0/reference/django__django-14376/patch.diff, now applying to container...
+2026-11-21 14:11:44,582 - INFO - Failed to apply patch to container, trying again...
+2026-11-21 14:11:44,622 - INFO - >>>>> Applied Patch:
+patching file django/db/backends/mysql/base.py
+patching file django/db/backends/mysql/client.py
+
+2026-11-21 14:11:49,447 - INFO - Git diff before:
+diff --git a/django/db/backends/mysql/base.py b/django/db/backends/mysql/base.py
+index 2c62182d31..8b28a60485 100644
+--- a/django/db/backends/mysql/base.py
++++ b/django/db/backends/mysql/base.py
+@@ -200,9 +200,9 @@ class DatabaseWrapper(BaseDatabaseWrapper):
+         if settings_dict['USER']:
+             kwargs['user'] = settings_dict['USER']
+         if settings_dict['NAME']:
+-            kwargs['db'] = settings_dict['NAME']
++            kwargs['database'] = settings_dict['NAME']
+         if settings_dict['PASSWORD']:
+-            kwargs['passwd'] = settings_dict['PASSWORD']
++            kwargs['password'] = settings_dict['PASSWORD']
+         if settings_dict['HOST'].startswith('/'):
+             kwargs['unix_socket'] = settings_dict['HOST']
+         elif settings_dict['HOST']:
+diff --git a/django/db/backends/mysql/client.py b/django/db/backends/mysql/client.py
+index 95442a32b0..7cbe314afe 100644
+--- a/django/db/backends/mysql/client.py
++++ b/django/db/backends/mysql/client.py
+@@ -8,7 +8,10 @@ class DatabaseClient(BaseDatabaseClient):
+     def settings_to_cmd_args_env(cls, settings_dict, parameters):
+         args = [cls.executable_name]
+         env = None
+-        db = settings_dict['OPTIONS'].get('db', settings_dict['NAME'])
++        database = settings_dict['OPTIONS'].get(
++            'database',
++            settings_dict['OPTIONS'].get('db', settings_dict['NAME']),
++        )
+         user = settings_dict['OPTIONS'].get('user', settings_dict['USER'])
+         password = settings_dict['OPTIONS'].get(
+             'password',
+@@ -51,7 +54,7 @@ class DatabaseClient(BaseDatabaseClient):
+             args += ["--ssl-key=%s" % client_key]
+         if charset:
+             args += ['--default-character-set=%s' % charset]
+-        if db:
+-            args += [db]
++        if database:
++            args += [database]
+         args.extend(parameters)
+         return args, env
+2026-11-21 14:11:49,447 - INFO - Eval script for django__django-14376 written to logs/run_evaluation/prebuilt-control-ba0c6cd2727840a992c20bb9dc7164c0/reference/django__django-14376/eval.sh; copying to container...
+2026-11-21 14:11:55,703 - INFO - Test runtime: 6.13 seconds
+2026-11-21 14:11:55,703 - INFO - Test output for django__django-14376 written to logs/run_evaluation/prebuilt-control-ba0c6cd2727840a992c20bb9dc7164c0/reference/django__django-14376/test_output.txt
+2026-11-21 14:11:55,758 - INFO - Git diff after:
+diff --git a/django/db/backends/mysql/base.py b/django/db/backends/mysql/base.py
+index 2c62182d31..8b28a60485 100644
+--- a/django/db/backends/mysql/base.py
++++ b/django/db/backends/mysql/base.py
+@@ -200,9 +200,9 @@ class DatabaseWrapper(BaseDatabaseWrapper):
+         if settings_dict['USER']:
+             kwargs['user'] = settings_dict['USER']
+         if settings_dict['NAME']:
+-            kwargs['db'] = settings_dict['NAME']
++            kwargs['database'] = settings_dict['NAME']
+         if settings_dict['PASSWORD']:
+-            kwargs['passwd'] = settings_dict['PASSWORD']
++            kwargs['password'] = settings_dict['PASSWORD']
+         if settings_dict['HOST'].startswith('/'):
+             kwargs['unix_socket'] = settings_dict['HOST']
+         elif settings_dict['HOST']:
+diff --git a/django/db/backends/mysql/client.py b/django/db/backends/mysql/client.py
+index 95442a32b0..7cbe314afe 100644
+--- a/django/db/backends/mysql/client.py
++++ b/django/db/backends/mysql/client.py
+@@ -8,7 +8,10 @@ class DatabaseClient(BaseDatabaseClient):
+     def settings_to_cmd_args_env(cls, settings_dict, parameters):
+         args = [cls.executable_name]
+         env = None
+-        db = settings_dict['OPTIONS'].get('db', settings_dict['NAME'])
++        database = settings_dict['OPTIONS'].get(
++            'database',
++            settings_dict['OPTIONS'].get('db', settings_dict['NAME']),
++        )
+         user = settings_dict['OPTIONS'].get('user', settings_dict['USER'])
+         password = settings_dict['OPTIONS'].get(
+             'password',
+@@ -51,7 +54,7 @@ class DatabaseClient(BaseDatabaseClient):
+             args += ["--ssl-key=%s" % client_key]
+         if charset:
+             args += ['--default-character-set=%s' % charset]
+-        if db:
+-            args += [db]
++        if database:
++            args += [database]
+         args.extend(parameters)
+         return args, env
+2026-11-21 14:11:55,758 - INFO - Grading answer for django__django-14376...
+2026-11-21 14:11:55,763 - INFO - report: {'django__django-14376': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': True, 'tests_status': {'FAIL_TO_PASS': {'success': ['test_options_non_deprecated_keys_preferred (dbshell.test_mysql.MySqlDbshellCommandTestCase)', 'test_options_override_settings_proper_values (dbshell.test_mysql.MySqlDbshellCommandTestCase)', 'test_parameters (dbshell.test_mysql.MySqlDbshellCommandTestCase)'], 'failure': []}, 'PASS_TO_PASS': {'success': ['test_basic_params_specified_in_settings (dbshell.test_mysql.MySqlDbshellCommandTestCase)', 'test_can_connect_using_sockets (dbshell.test_mysql.MySqlDbshellCommandTestCase)', 'test_crash_password_does_not_leak (dbshell.test_mysql.MySqlDbshellCommandTestCase)', 'test_fails_with_keyerror_on_incomplete_config (dbshell.test_mysql.MySqlDbshellCommandTestCase)', 'test_options_charset (dbshell.test_mysql.MySqlDbshellCommandTestCase)', 'test_ssl_certificate_is_added (dbshell.test_mysql.MySqlDbshellCommandTestCase)'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for django__django-14376: resolved: True
+2026-11-21 14:11:55,763 - INFO - Attempting to stop container sweb.eval.django__django-14376.prebuilt-control-ba0c6cd2727840a992c20bb9dc7164c0...
+2026-11-21 14:12:10,941 - INFO - Attempting to remove container sweb.eval.django__django-14376.prebuilt-control-ba0c6cd2727840a992c20bb9dc7164c0...
+2026-11-21 14:12:10,984 - INFO - Container sweb.eval.django__django-14376.prebuilt-control-ba0c6cd2727840a992c20bb9dc7164c0 removed.

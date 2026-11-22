@@ -1,0 +1,39 @@
+diff --git a/django/db/models/sql/query.py b/django/db/models/sql/query.py
+index aaf35ee37c..b9270968f0 100644
+--- a/django/db/models/sql/query.py
++++ b/django/db/models/sql/query.py
+@@ -846,7 +846,15 @@ class Query(BaseExpression):
+         relabelling any references to them in select columns and the where
+         clause.
+         """
+-        assert set(change_map).isdisjoint(change_map.values())
++        # Ensure that the new aliases do not conflict with existing aliases
++for old_alias, new_alias in change_map.items():
++    if new_alias in self.alias_map:
++        # Find a new unique alias
++        suffix = 1
++        while f"{new_alias}_{suffix}" in self.alias_map:
++            suffix += 1
++        change_map[old_alias] = f"{new_alias}_{suffix}"
++assert set(change_map).isdisjoint(change_map.values())
+ 
+         # 1. Update references in "select" (normal columns plus aliases),
+         # "group by" and "where".
+diff --git a/reproduce_error.py b/reproduce_error.py
+new file mode 100644
+index 0000000000..50ef0b346d
+--- /dev/null
++++ b/reproduce_error.py
+@@ -0,0 +1,11 @@
++from django.db import models
++from bug.app.models import Foo, Qux
++
++qux = Qux.objects.create()
++qs1 = qux.foos.all()
++qs2 = Foo.objects.filter(
++    Q(bars__baz__in=qux.bazes.all()) | Q(other_bars__baz__in=qux.bazes.all())
++)
++
++# This should not raise an AssertionError
++qs1 | qs2
+\ No newline at end of file

@@ -1,0 +1,48 @@
+diff --git a/django/template/base.py b/django/template/base.py
+index 9f4fe3363d..f600b8b253 100644
+--- a/django/template/base.py
++++ b/django/template/base.py
+@@ -162,15 +162,15 @@ class Template:
+     def _render(self, context):
+         return self.nodelist.render(context)
+ 
+-    def render(self, context):
++    def render(self, context, autoescape=None):
+         "Display stage -- can be called many times"
+         with context.render_context.push_state(self):
+             if context.template is None:
+                 with context.bind_template(self):
+                     context.template_name = self.name
+-                    return self._render(context)
++                    return self._render(context, autoescape=autoescape)
+             else:
+-                return self._render(context)
++                return self._render(context, autoescape=autoescape)
+ 
+     def compile_nodelist(self):
+         """
+diff --git a/django/template/engine.py b/django/template/engine.py
+index dfaa67ba12..678638139b 100644
+--- a/django/template/engine.py
++++ b/django/template/engine.py
+@@ -146,7 +146,7 @@ class Engine:
+             template = Template(template, origin, template_name, engine=self)
+         return template
+ 
+-    def render_to_string(self, template_name, context=None):
++    def render_to_string(self, template_name, context=None, autoescape=None):
+         """
+         Render the template specified by template_name with the given context.
+         For use in Django's test suite.
+@@ -158,9 +158,9 @@ class Engine:
+         # Django < 1.8 accepted a Context in `context` even though that's
+         # unintended. Preserve this ability but don't rewrap `context`.
+         if isinstance(context, Context):
+-            return t.render(context)
++            return t.render(context, autoescape=autoescape)
+         else:
+-            return t.render(Context(context))
++            return t.render(Context(context), autoescape=autoescape)
+ 
+     def select_template(self, template_name_list):
+         """

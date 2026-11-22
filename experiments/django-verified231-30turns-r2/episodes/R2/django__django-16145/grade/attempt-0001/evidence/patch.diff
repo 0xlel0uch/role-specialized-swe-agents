@@ -1,0 +1,46 @@
+diff --git a/django/core/management/commands/runserver.py b/django/core/management/commands/runserver.py
+index 3c39f57e4d..b683fa1d50 100644
+--- a/django/core/management/commands/runserver.py
++++ b/django/core/management/commands/runserver.py
+@@ -108,6 +108,8 @@ class Command(BaseCommand):
+         if not self.addr:
+             self.addr = self.default_addr_ipv6 if self.use_ipv6 else self.default_addr
+             self._raw_ipv6 = self.use_ipv6
++            if self.addr == "0":
++                self.addr = "0.0.0.0"
+         self.run(**options)
+ 
+     def run(self, **options):
+diff --git a/django/settings.py b/django/settings.py
+new file mode 100644
+index 0000000000..7d7be01984
+--- /dev/null
++++ b/django/settings.py
+@@ -0,0 +1,2 @@
++DEBUG = True
++ALLOWED_HOSTS = []
+\ No newline at end of file
+diff --git a/manage.py b/manage.py
+new file mode 100644
+index 0000000000..064f13676a
+--- /dev/null
++++ b/manage.py
+@@ -0,0 +1,15 @@
++#!/usr/bin/env python3
++import os
++import sys
++
++if __name__ == "__main__":
++    os.environ.setdefault("DJANGO_SETTINGS_MODULE", "django.settings")
++    try:
++        from django.core.management import execute_from_command_line
++    except ImportError as exc:
++        raise ImportError(
++            "Couldn't import Django. Are you sure it's installed and "
++            "available on your PYTHONPATH environment variable? Did you "
++            "forget to activate a virtual environment?"
++        ) from exc
++    execute_from_command_line(sys.argv)
+\ No newline at end of file
+[Jupyter current working directory: /workspace/django__django__4.2]
+[Jupyter Python interpreter: /openhands/poetry/openhands-ai-5O4_aCHf-py3.12/bin/python]
