@@ -1,6 +1,6 @@
 # R5 on NCSA Delta
 
-Trains the two R5 adapters (navigator, coder) on the phase role split (`docs/role_split.md`) as a Slurm array: two tasks, one GPU each, running in parallel. Settings match R2 (QLoRA 4-bit, rank 16, 4,096 tokens, one pass, accumulation 8, seed 42), except the data, the role filter, and `truncation: head_preserving`.
+Trains the two R5 adapters (navigator, coder) on the phase role split (`docs/role_split.md`) as a Slurm array: two tasks, one GPU each, running in parallel. Settings match R2 (QLoRA 4-bit, rank 16, one pass, accumulation 8, seed 42), except the data, the role filter, `truncation: head_preserving`, and an **8,192-token** context (R2 used 4,096). R2 and R4 must be retrained at the same 8K head-preserving setting before comparing against R5.
 
 ## Once, on a login node
 
@@ -43,7 +43,7 @@ Record each run in `docs/compute_log.md` the way R2 is recorded: host, GPU, wall
 
 ## Notes
 
-- **Partition.** `gpuA40x4` (A40, 48 GB, charge factor 0.5) is the default: 4-bit QLoRA at 4,096 tokens fit on R2's 24 GB A10G. `gpuA100x4` (factor 1.0) is faster. Avoid `*-preempt` partitions: training has no checkpoint/resume, so a preempted job restarts from zero.
-- **Time limit.** 4 hours per task. R2 (491 rows) took about 1h20m on an A10G, so each R5 adapter should finish well within that.
+- **Partition.** `gpuA40x4` (A40, 48 GB, charge factor 0.5) is the default. 4-bit QLoRA with gradient checkpointing (enabled by `prepare_model_for_kbit_training`) at 8,192 tokens is estimated at about 25 GB. `gpuA100x4` (factor 1.0) is faster. Avoid `*-preempt` partitions: training has no checkpoint/resume, so a preempted job restarts from zero.
+- **Time limit.** 8 hours per task. R2 (491 rows at 4,096 tokens) took about 1h20m on an A10G; at 8K most coder rows hit the cap, so expect roughly 2–4 hours. Only time used is charged.
 - **Package versions.** R2's exact package versions were not recorded. `requirements-delta.txt` pins a known-compatible stack; if Sameer has R2's versions, match them, or note the difference.
 - **Offline compute nodes.** The job sets `HF_HUB_OFFLINE=1` and loads the model from `models/`, so it never tries to download on a compute node.

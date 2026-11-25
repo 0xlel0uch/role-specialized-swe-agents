@@ -8,7 +8,7 @@
 #SBATCH --gpus-per-node=1
 #SBATCH --gpu-bind=closest
 #SBATCH --mem=64G
-#SBATCH --time=04:00:00
+#SBATCH --time=08:00:00
 #SBATCH --array=0-1
 #SBATCH --no-requeue
 #SBATCH --output=logs/r5-%A_%a.out

@@ -38,10 +38,12 @@ def test_templates_match_r2_except_data_roles_truncation():
     r2 = yaml.safe_load((ROOT / "configs/lora/shared-qlora-7b.yaml").read_text())
     for role in ("navigator", "coder"):
         r5 = yaml.safe_load((ROOT / f"configs/lora/r5-{role}-qlora-7b.yaml").read_text())
-        allowed = {"experiment_id", "description", "data_path", "output_dir", "max_steps", "roles", "truncation"}
+        allowed = {"experiment_id", "description", "data_path", "output_dir", "max_steps", "roles",
+                   "truncation", "max_seq_len"}
         diff = {k for k in set(r2) | set(r5) if r2.get(k) != r5.get(k)} - allowed
         assert diff == set(), diff
         assert r5["roles"] == [role] and r5["truncation"] == "head_preserving"
+        assert r5["max_seq_len"] == 8192
 
 
 @pytest.mark.parametrize("role", ["navigator", "coder"])
