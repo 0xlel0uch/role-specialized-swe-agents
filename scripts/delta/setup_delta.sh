@@ -14,7 +14,7 @@ case "$DELTA_ACCOUNT$WORK_ROOT" in *CHANGE_ME*) echo "Edit scripts/delta/delta.e
 MODEL_REPO=Qwen/Qwen2.5-Coder-7B-Instruct
 MODEL_REV=c03e6d358207e414f1eca0bb1891e29f1db0e242
 SFT_REPO=SWE-Gym/OpenHands-SFT-Trajectories
-SFT_REV=4aaa5a4a5b4861f4799d2336908760c190ac3b17
+SFT_REV=4aaa5a4a4b5861f4799d2336908760c190ac3b17
 
 mkdir -p "$WORK_ROOT"/{data,models,adapters,hf_cache} logs runs
 export HF_HOME="$WORK_ROOT/hf_cache"
