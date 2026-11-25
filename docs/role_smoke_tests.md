@@ -206,15 +206,18 @@ and a rough token-scaled full-epoch estimate. The estimate is specific to that
 GPU/software stack; attention cost and the real length distribution limit its
 accuracy. An OOM or failed worker saves an error summary and stops subsequent jobs.
 
-To submit through Slurm, activate the environment and use your actual Delta
-allocation account and GPU partition:
+Pinned account, A40 partition, R4-only smoke, and the full one-epoch job are in
+[delta_training.md](delta_training.md):
 
 ```bash
-export LOCAL_MODEL_PATH=/ABSOLUTE/PATH/TO/PINNED/MODEL
-export DELTA_PYTHON=/ABSOLUTE/PATH/TO/ENV/bin/python
-sbatch --account=YOUR_ACCOUNT --partition=YOUR_GPU_PARTITION \
-  scripts/slurm/role_training_smoke.sbatch
+source scripts/slurm/delta_env.sh
+bash scripts/slurm/delta_preflight.sh
+sbatch scripts/slurm/r4_training_smoke.sbatch   # after PASS:
+sbatch scripts/slurm/r4_shared.sbatch
 ```
+
+The generic three-job template remains `scripts/slurm/role_training_smoke.sbatch`
+if you still want R5 smokes in the same allocation.
 
 The template requests one GPU and four hours. Adjust scheduler resources to your
 allocation; the script does not choose an account, partition or GPU model for you.

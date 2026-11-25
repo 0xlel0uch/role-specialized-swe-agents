@@ -1,6 +1,16 @@
-# R5 on NCSA Delta
+# R5 on NCSA Delta (v1 first-edit split)
 
-Trains the two R5 adapters (navigator, coder) on the phase role split (`docs/role_split.md`) as a Slurm array: two tasks, one GPU each, running in parallel. Settings match R2 (QLoRA 4-bit, rank 16, one pass, accumulation 8, seed 42), except the data, the role filter, `truncation: head_preserving`, and an **8,192-token** context (R2 used 4,096). R2 and R4 must be retrained at the same 8K head-preserving setting before comparing against R5.
+**Different experiment from the frozen v3 8K jobs.** This array trains
+`data/role_split_v1.jsonl` with no checkpoint/resume. For a fair comparison
+with finished `R4-shared-8k`, use `scripts/slurm/r5_8k_watchdog.sh` and
+`configs/lora/R5-{navigator,coder}-8k.yaml` on `data/role_split_v3_8k/`
+(`docs/delta_training.md`).
+
+Trains the two R5 adapters (navigator, coder) on the first-edit phase split as a
+Slurm array: two tasks, one GPU each, running in parallel. Settings match R2
+(QLoRA 4-bit, rank 16, one pass, accumulation 8, seed 42), except the data, the
+role filter, `truncation: head_preserving`, and an **8,192-token** context
+(R2 used 4,096).
 
 ## Once, on a login node
 

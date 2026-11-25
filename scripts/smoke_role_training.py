@@ -16,6 +16,8 @@ def main():
     p.add_argument('--jobs', choices=JOBS, nargs='+', default=JOBS)
     p.add_argument('--microbatches', type=int, default=10)
     p.add_argument('--execute', action='store_true')
+    p.add_argument('--max-seq-len', type=int, default=None,
+                   help='Trial window length for a memory smoke. Does not rewrite frozen 32K manifests.')
     p.add_argument('--worker', action='store_true', help=argparse.SUPPRESS)
     a = p.parse_args()
     if a.microbatches < 10 or len(set(a.jobs)) != len(a.jobs):
@@ -32,7 +34,8 @@ def main():
             p.error('A worker runs one isolated job')
         from src.training.role_smoke import train_smoke
         try:
-            report = train_smoke(Path('configs/lora')/(a.jobs[0]+'.yaml'), a.local_model_path, a.output, a.microbatches)
+            report = train_smoke(Path('configs/lora')/(a.jobs[0]+'.yaml'), a.local_model_path, a.output, a.microbatches,
+                                max_seq_len=a.max_seq_len)
         except Exception as error:
             write_json(a.output/'summary.json', {'pass':False,'error':f'{type(error).__name__}: {error}'})
             raise
@@ -43,6 +46,8 @@ def main():
         command = [sys.executable, Path(__file__).resolve(), '--execute','--worker','--jobs',job,
                    '--local-model-path',a.local_model_path.resolve(), '--output',(a.output/job).resolve(),
                    '--microbatches',str(a.microbatches)]
+        if a.max_seq_len is not None:
+            command.extend(['--max-seq-len', str(a.max_seq_len)])
         process = run_logged(command,a.output/(job+'-launcher'), timeout=14400)
         summary_path = a.output/job/'summary.json'
         report = json.loads(summary_path.read_text()) if summary_path.is_file() else {'pass':False,'error':'Worker failed without summary'}

@@ -7,11 +7,31 @@ from pathlib import Path
 import time
 
 from src.training.config import load_lora_config
-from src.training.dataset import load_tokenized_examples
+from src.training.dataset import iter_sft_rows, load_tokenized_examples
+from src.training.phase_windows import as_example, phase_windows
 from src.training.train import _load_backbone, run_optimizer
 from src.training.lora import attach_lora, plan_from_config
 from src.training.checkpoints import save_adapter, write_provenance
 from src.evaluation.smoke_support import write_json
+
+
+def load_role_windows(path, tokenizer, max_seq_len):
+    """Window the frozen v3 messages at a trial length without rewriting the export."""
+    examples = []
+    skipped = []
+    for row in iter_sft_rows(path):
+        if row.get("schema") != "role-phase-v3":
+            continue
+        trial = dict(row)
+        trial["window_policy"] = {**row["window_policy"], "max_seq_len": max_seq_len}
+        try:
+            for window in phase_windows(trial, tokenizer, max_seq_len):
+                example = as_example(window, row["role"])
+                if example is not None:
+                    examples.append(example)
+        except ValueError as error:
+            skipped.append({"instance_id": row.get("instance_id"), "error": str(error)})
+    return examples, skipped
 
 
 def representative_examples(examples):
@@ -32,7 +52,7 @@ def parameter_digest(model):
     return result.hexdigest()
 
 
-def train_smoke(config_path, model_path, output, microbatches=10):
+def train_smoke(config_path, model_path, output, microbatches=10, max_seq_len=None):
     import torch
     from transformers import AutoTokenizer
     if not torch.cuda.is_available():
@@ -50,20 +70,28 @@ def train_smoke(config_path, model_path, output, microbatches=10):
     torch.manual_seed(original.seed)
     torch.cuda.manual_seed_all(original.seed)
     tokenizer = AutoTokenizer.from_pretrained(str(model_path), local_files_only=True)
-    examples = load_tokenized_examples(original.data_path, tokenizer, train_on_input=original.train_on_input,
-        max_seq_len=original.max_seq_len, roles=original.roles, truncation=original.truncation)
+    seq_len = int(max_seq_len or original.max_seq_len)
+    skipped = []
+    if max_seq_len is not None:
+        examples, skipped = load_role_windows(original.data_path, tokenizer, seq_len)
+        original = replace(original, max_seq_len=seq_len)
+    else:
+        examples = load_tokenized_examples(original.data_path, tokenizer, train_on_input=original.train_on_input,
+            max_seq_len=original.max_seq_len, roles=original.roles, truncation=original.truncation)
     selected = representative_examples(examples)
     if len(selected[-1].input_ids) < .9 * original.max_seq_len:
         raise ValueError('Selected data cannot exercise near-limit training; add an explicit boundary benchmark before declaring memory readiness')
     raw = {**original.raw, 'experiment_id': original.experiment_id+'-smoke',
-           'output_dir': str(output/'adapter'), 'max_steps':microbatches}
+           'output_dir': str(output/'adapter'), 'max_steps':microbatches, 'max_seq_len': seq_len}
     config = replace(original, experiment_id=raw['experiment_id'], output_dir=Path(raw['output_dir']),
-                     max_steps=microbatches, raw=raw)
+                     max_steps=microbatches, max_seq_len=seq_len, raw=raw)
     write_json(output/'selection.json', {'config':str(config_path), 'source_config_hash': original.config_hash,
         'smoke_config':raw, 'full_epoch_windows':len(examples),
         'full_epoch_input_tokens':sum(len(ex.input_ids) for ex in examples),
         'selected_lengths': [len(ex.input_ids) for ex in selected],
         'near_limit_covered':len(selected[-1].input_ids) >= .9 * config.max_seq_len,
+        'window_skip_count': len(skipped),
+        'window_skips': skipped[:20],
         'selection':'shortest, median, longest window from this job; repeated for optimizer checks'})
     loaded = time.monotonic()
     model = attach_lora(_load_backbone(config, model_path, False), plan_from_config(config))

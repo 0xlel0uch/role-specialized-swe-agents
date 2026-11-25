@@ -7,6 +7,7 @@ import pytest
 
 from src.data.role_split import Action, classify, edit_range, Turn, repo_rel
 from src.data.role_export import export_dataset
+from src.training.config import load_lora_config
 from src.training.dataset import IGNORE_INDEX, iter_sft_rows, load_tokenized_examples, format_turn, tokenize_messages
 from src.training.phase_windows import phase_windows, as_example
 from src.agents.smoke import call
@@ -200,3 +201,32 @@ def test_role_logging_preserves_objective_and_logs_union(tmp_path, role):
     assert record['role_tokens'] == {'navigator': 1, 'coder': 2}
     assert record['combined_loss'] == pytest.approx(union)
     assert result['navigator_loss'] is not None and result['coder_loss'] is not None
+
+
+def test_trial_windows_can_use_shorter_seq_than_frozen_policy(tmp_path):
+    from src.training.role_smoke import load_role_windows
+    original, _ = fixture()
+    original["messages"][9]["content"] += " observation" * 1500
+    out, _ = exported(tmp_path, rows=[original])
+    examples, skipped = load_role_windows(out / "train.shared.jsonl", Characters(), 4500)
+    assert not skipped
+    assert examples and max(len(ex.input_ids) for ex in examples) <= 4500
+    assert len(examples) > 1
+
+
+@pytest.mark.parametrize(
+    "name,steps,roles,output",
+    [
+        ("R4-shared-8k.yaml", 1642, (), "adapters/R4-shared-8k"),
+        ("R5-navigator-8k.yaml", 1203, ("navigator",), "adapters/R5-navigator-8k"),
+        ("R5-coder-8k.yaml", 876, ("coder",), "adapters/R5-coder-8k"),
+    ],
+)
+def test_8k_configs_are_short_context_variants(name, steps, roles, output):
+    cfg = load_lora_config(Path("configs/lora") / name)
+    assert cfg.max_seq_len == 8192
+    assert cfg.max_steps == steps
+    assert cfg.roles == roles
+    assert cfg.truncation == "head_preserving"
+    assert str(cfg.output_dir) == output
+    assert "role_split_v3_8k" in str(cfg.data_path)

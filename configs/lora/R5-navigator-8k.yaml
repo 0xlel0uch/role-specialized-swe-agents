@@ -1,0 +1,35 @@
+# Short-context R5 navigator on A40. Not canonical 32K R5.
+# Do not mix adapters with adapters/R5-navigator.
+# max_steps is the 8K window count (1203) on frozen v3 traces.
+experiment_id: R5-navigator-8k
+description: Role-phase-v3 navigator LoRA windowed at 8192 for A40; not the frozen 32K R5.
+model_id: Qwen/Qwen2.5-Coder-7B-Instruct
+model_revision: c03e6d358207e414f1eca0bb1891e29f1db0e242
+data_path: data/role_split_v3_8k/train.navigator.jsonl
+output_dir: adapters/R5-navigator-8k
+lora_rank: 16
+lora_alpha: 32
+lora_dropout: 0.05
+target_modules:
+- q_proj
+- k_proj
+- v_proj
+- o_proj
+- gate_proj
+- up_proj
+- down_proj
+quantization: 4bit
+max_seq_len: 8192
+batch_size: 1
+gradient_accumulation_steps: 8
+learning_rate: 0.0002
+weight_decay: 0.0
+max_steps: 1203
+warmup_steps: 0
+seed: 42
+train_on_input: false
+roles:
+- navigator
+truncation: head_preserving
+gradient_checkpointing: true
+loss_normalization: supervised_tokens

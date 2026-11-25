@@ -121,7 +121,10 @@ once and shared supervision equals the specialized union. Current training:
 Use `configs/lora/R4-shared.yaml`, `R5-navigator.yaml`, `R5-coder.yaml`. These
 retain the QLoRA backbone/rank and use explicit gradient checkpointing and
 supervised-token normalization within each accumulation group. `max_steps`
-counts microbatches: one audited pass over each view. The final partial
+counts microbatches: one audited pass over each view. A40 cannot train 32K; the
+matched short-context variants are `R4-shared-8k.yaml`, `R5-navigator-8k.yaml`,
+and `R5-coder-8k.yaml` (8192, same traces, 1642 / 1203 / 876 windows). Do not
+mix those adapters with the 32K directories. The final partial
 accumulation group is now applied. New plans use zero warmup; the custom trainer
 has no warmup scheduler. Seeds now cover model/adapter initialization and dropout
 as well as data order. No optimizer trajectory is claimed identical between one

@@ -41,17 +41,22 @@ def plan_from_config(config: LoraTrainConfig) -> LoraPlan:
     )
 
 
-def attach_lora(model: Any, plan: LoraPlan) -> Any:
-    """Wrap a Hugging Face causal LM. Imports PEFT only when called."""
+def attach_lora(model: Any, plan: LoraPlan, adapter_dir: Any | None = None) -> Any:
+    """Wrap a Hugging Face causal LM. Imports PEFT only when called.
+
+    If ``adapter_dir`` is set, load that adapter in train mode instead of
+    initializing a fresh LoRA. Used to resume a timed-out Delta slice.
+    """
     try:
-        from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
+        from peft import LoraConfig, PeftModel, get_peft_model, prepare_model_for_kbit_training
     except ImportError as exc:
         raise ImportError("peft is required to attach adapters; not needed for config/data tests") from exc
     if plan.quantization == "4bit":
         model = prepare_model_for_kbit_training(model)
+    if adapter_dir is not None:
+        return PeftModel.from_pretrained(model, str(adapter_dir), is_trainable=True)
     peft_config = LoraConfig(**plan.to_peft_kwargs())
-    wrapped = get_peft_model(model, peft_config)
-    return wrapped
+    return get_peft_model(model, peft_config)
 
 
 def trainable_parameter_report(model: Any) -> dict[str, int]:

@@ -117,6 +117,22 @@ Timeout attempt-0001 is kept on disk. Scores `experiments/django-verified231-30t
 
 Not the paper’s 500-issue Verified number. Django-only, 30 turns, unsplit shared LoRA (not role-split R4).
 
+## 2026-11-25 — R4-shared-8k QLoRA one pass (Delta A40)
+
+| | |
+|---|---|
+| Experiment | `R4-shared-8k` |
+| Host | NCSA Delta `gpuA40x4-interactive`, NVIDIA A40 46068 MiB, `gpub001` |
+| Config | `configs/lora/R4-shared-8k.yaml` |
+| Data | frozen `data/role_split_v3` re-windowed at 8192 (`data/role_split_v3_8k/train.shared.jsonl`), 1642 windows, 0 skips, SHA-256 `8fc0275e59afff082ba5c7a7945822a8492fd7414726cce74aa77551f2ab7aed` |
+| Method | PEFT LoRA r=16 α=32, 4-bit QLoRA, seq 8192, `head_preserving`, accum 8, seed 42, `max_steps=1642`, `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True` |
+| Outcome | `complete: true`, step 1642, 206 optimizer updates, last microbatch loss 1.801, rolling combined_loss 0.484 (nav 0.389 / coder 0.533) |
+| Adapter | `adapters/R4-shared-8k/` (Delta scratch). Not `adapters/R4-shared` (32K, still step 32). |
+| Wall clock | 24h A40 **batch** `24428290` OOM from fragmentation at step 456 after ~1h20m (checkpoint kept). Then five 1h **interactive** slices with resume: `24515152` 51:43, `24517015` 51:44, `24518528` 51:24, `24520100` 51:19, `24521871` 5:02. Finished 2026-11-25 07:32 CST. |
+| Peak VRAM | 8K smoke PASS: 29.4 GB alloc / 42.5 GB reserved of 44.4 GB. 16K and 12K OOM on A40. 32K needs H200. |
+
+This is a short-context R4 on the frozen v3 traces so it can be compared with 8K R5. It is not canonical 32K R4. Do not mix adapters.
+
 ## Next run
 
-R2 Django 230 is archived. **Stop `i-0deb392e437bfc0a4` (do not Terminate).** Role-split R4 remains blocked on a frozen `role_split_v1.jsonl`. Do not start R3–R7 until the split file and two-role scaffold are locked.
+R4-shared-8k is on Delta scratch. **Stop `i-0deb392e437bfc0a4` (do not Terminate).** Next training is 8K R5 navigator then coder on the same frozen v3_8k windows (`scripts/slurm/r5_8k_watchdog.sh`). Do not start Anya's `scripts/delta/submit_r5.sh` (that uses `role_split_v1.jsonl` and has no resume). Do not start R3–R7 AWS evaluation until asked. Canonical 32K R4 remains unfinished (H200).

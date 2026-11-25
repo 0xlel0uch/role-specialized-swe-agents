@@ -57,3 +57,32 @@ def save_adapter(model: Any, output_dir: Path, config: LoraTrainConfig, plan: Lo
     extra = trainable_parameter_report(model)
     write_provenance(output_dir, config, plan, extra=extra)
     return output_dir
+
+
+TRAIN_STATE_NAME = "train_state.json"
+OPTIMIZER_NAME = "optimizer.pt"
+
+
+def train_state_path(output_dir: Path) -> Path:
+    return Path(output_dir) / TRAIN_STATE_NAME
+
+
+def optimizer_path(output_dir: Path) -> Path:
+    return Path(output_dir) / OPTIMIZER_NAME
+
+
+def load_train_state(output_dir: Path) -> dict[str, Any] | None:
+    path = train_state_path(output_dir)
+    if not path.is_file():
+        return None
+    return json.loads(path.read_text())
+
+
+def save_train_state(output_dir: Path, payload: Mapping[str, Any]) -> Path:
+    output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    path = train_state_path(output_dir)
+    tmp = path.with_suffix(".json.tmp")
+    tmp.write_text(json.dumps(dict(payload), indent=2) + "\n")
+    tmp.replace(path)
+    return path
