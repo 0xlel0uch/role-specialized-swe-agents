@@ -60,6 +60,7 @@ def dry_run(config: LoraTrainConfig, tokenizer: Any) -> dict[str, Any]:
         train_on_input=config.train_on_input,
         max_seq_len=config.max_seq_len,
         roles=config.roles,
+        truncation=config.truncation,
     )
     report = {
         "experiment_id": config.experiment_id,
@@ -172,6 +173,7 @@ def train(config: LoraTrainConfig, local_model_path: Path | None, allow_download
         train_on_input=config.train_on_input,
         max_seq_len=config.max_seq_len,
         roles=config.roles,
+        truncation=config.truncation,
     )
     metrics = run_optimizer(model, examples, config)
     save_adapter(model, config.output_dir, config, plan)

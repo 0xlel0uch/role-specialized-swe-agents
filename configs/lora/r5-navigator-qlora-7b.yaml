@@ -1,0 +1,33 @@
+# R5 navigator adapter. Same settings as R2 (shared-qlora-7b.yaml) except data, roles,
+# truncation, and max_seq_len 8192 (R2: 4096).
+# max_steps is set per run by scripts/delta/make_run_config.py from the actual row count
+# (one pass at batch size 1). Using this template directly fails on purpose.
+
+experiment_id: r5-navigator-qlora
+description: >
+  R5 navigator adapter: QLoRA on navigator rows of the phase role split
+  (docs/role_split.md). Paired with r5-coder-qlora; same data file, seed, and settings.
+
+model_id: Qwen/Qwen2.5-Coder-7B-Instruct
+model_revision: c03e6d358207e414f1eca0bb1891e29f1db0e242
+
+data_path: data/role_split_v1.jsonl
+output_dir: adapters/r5-navigator-qlora
+
+lora_rank: 16
+lora_alpha: 32
+lora_dropout: 0.05
+target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+quantization: 4bit
+
+max_seq_len: 8192
+truncation: head_preserving
+batch_size: 1
+gradient_accumulation_steps: 8
+learning_rate: 0.0002
+weight_decay: 0.0
+max_steps: SET_BY_make_run_config
+warmup_steps: 5
+seed: 42
+train_on_input: false
+roles: [navigator]
