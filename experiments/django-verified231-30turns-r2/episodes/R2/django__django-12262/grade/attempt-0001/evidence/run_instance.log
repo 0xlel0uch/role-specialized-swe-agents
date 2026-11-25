@@ -1,0 +1,71 @@
+2026-11-21 04:54:03,320 - INFO - Reuse verified immutable prebuilt image; image building disabled
+2026-11-21 04:54:03,320 - INFO - Creating container for django__django-12262...
+2026-11-21 04:54:03,392 - INFO - Container for django__django-12262 created: ebf8ac99001ca5765bb5fa73a5d57a2602073bd11673ec2b24570a61b4ec964e
+2026-11-21 04:54:03,519 - INFO - Container for django__django-12262 started: ebf8ac99001ca5765bb5fa73a5d57a2602073bd11673ec2b24570a61b4ec964e
+2026-11-21 04:54:03,519 - INFO - Intermediate patch for django__django-12262 written to logs/run_evaluation/batch-923e0f682e8b4ad09ee447c94bb0c348/batch-0c2ffb5f417e-R2-django__django-12262/django__django-12262/patch.diff, now applying to container...
+2026-11-21 04:54:03,685 - INFO - Failed to apply patch to container, trying again...
+2026-11-21 04:54:03,725 - INFO - >>>>> Applied Patch:
+patching file django/templatetags/cache.py
+patching file tests/cache.py
+
+2026-11-21 04:54:04,527 - INFO - Git diff before:
+diff --git a/django/templatetags/cache.py b/django/templatetags/cache.py
+index 9e402a1206..4880322b4c 100644
+--- a/django/templatetags/cache.py
++++ b/django/templatetags/cache.py
+@@ -80,14 +80,15 @@ def do_cache(parser, token):
+     tokens = token.split_contents()
+     if len(tokens) < 3:
+         raise TemplateSyntaxError("'%r' tag requires at least 2 arguments." % tokens[0])
+-    if len(tokens) > 3 and tokens[-1].startswith('using='):
+-        cache_name = parser.compile_filter(tokens[-1][len('using='):])
+-        tokens = tokens[:-1]
++    fragment_name = tokens[2]
++    if fragment_name.startswith('using='):
++        cache_name = parser.compile_filter(fragment_name[len('using='):])
++        fragment_name = tokens[3]
+     else:
+         cache_name = None
+     return CacheNode(
+         nodelist, parser.compile_filter(tokens[1]),
+-        tokens[2],  # fragment_name can't be a variable.
+-        [parser.compile_filter(t) for t in tokens[3:]],
++        fragment_name,  # fragment_name can't be a variable.
++        [parser.compile_filter(t) for t in tokens[4:]],
+         cache_name,
+     )
+2026-11-21 04:54:04,527 - INFO - Eval script for django__django-12262 written to logs/run_evaluation/batch-923e0f682e8b4ad09ee447c94bb0c348/batch-0c2ffb5f417e-R2-django__django-12262/django__django-12262/eval.sh; copying to container...
+2026-11-21 04:54:10,324 - INFO - Test runtime: 5.67 seconds
+2026-11-21 04:54:10,324 - INFO - Test output for django__django-12262 written to logs/run_evaluation/batch-923e0f682e8b4ad09ee447c94bb0c348/batch-0c2ffb5f417e-R2-django__django-12262/django__django-12262/test_output.txt
+2026-11-21 04:54:10,374 - INFO - Git diff after:
+diff --git a/django/templatetags/cache.py b/django/templatetags/cache.py
+index 9e402a1206..4880322b4c 100644
+--- a/django/templatetags/cache.py
++++ b/django/templatetags/cache.py
+@@ -80,14 +80,15 @@ def do_cache(parser, token):
+     tokens = token.split_contents()
+     if len(tokens) < 3:
+         raise TemplateSyntaxError("'%r' tag requires at least 2 arguments." % tokens[0])
+-    if len(tokens) > 3 and tokens[-1].startswith('using='):
+-        cache_name = parser.compile_filter(tokens[-1][len('using='):])
+-        tokens = tokens[:-1]
++    fragment_name = tokens[2]
++    if fragment_name.startswith('using='):
++        cache_name = parser.compile_filter(fragment_name[len('using='):])
++        fragment_name = tokens[3]
+     else:
+         cache_name = None
+     return CacheNode(
+         nodelist, parser.compile_filter(tokens[1]),
+-        tokens[2],  # fragment_name can't be a variable.
+-        [parser.compile_filter(t) for t in tokens[3:]],
++        fragment_name,  # fragment_name can't be a variable.
++        [parser.compile_filter(t) for t in tokens[4:]],
+         cache_name,
+     )
+2026-11-21 04:54:10,374 - INFO - Grading answer for django__django-12262...
+2026-11-21 04:54:10,377 - INFO - report: {'django__django-12262': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': False, 'tests_status': {'FAIL_TO_PASS': {'success': [], 'failure': ['test_inclusion_tag_errors (template_tests.test_custom.InclusionTagTests)', 'test_inclusion_tags (template_tests.test_custom.InclusionTagTests)', 'test_simple_tag_errors (template_tests.test_custom.SimpleTagTests)', 'test_simple_tags (template_tests.test_custom.SimpleTagTests)']}, 'PASS_TO_PASS': {'success': ['test_decorated_filter (template_tests.test_custom.CustomFilterTests)', 'test_filter (template_tests.test_custom.CustomFilterTests)', 'test_15070_use_l10n (template_tests.test_custom.InclusionTagTests)', 'test_include_tag_missing_context (template_tests.test_custom.InclusionTagTests)', 'test_inclusion_tag_registration (template_tests.test_custom.InclusionTagTests)', 'test_inclusion_tags_from_template (template_tests.test_custom.InclusionTagTests)', 'test_no_render_side_effect (template_tests.test_custom.InclusionTagTests)', 'test_render_context_is_cleared (template_tests.test_custom.InclusionTagTests)', 'test_simple_tag_escaping_autoescape_off (template_tests.test_custom.SimpleTagTests)', 'test_simple_tag_explicit_escaping (template_tests.test_custom.SimpleTagTests)', 'test_simple_tag_format_html_escaping (template_tests.test_custom.SimpleTagTests)', 'test_simple_tag_missing_context (template_tests.test_custom.SimpleTagTests)', 'test_simple_tag_naive_escaping (template_tests.test_custom.SimpleTagTests)', 'test_simple_tag_registration (template_tests.test_custom.SimpleTagTests)', 'test_load_annotated_function (template_tests.test_custom.TemplateTagLoadingTests)', 'test_load_error (template_tests.test_custom.TemplateTagLoadingTests)', 'test_load_error_egg (template_tests.test_custom.TemplateTagLoadingTests)', 'test_load_working_egg (template_tests.test_custom.TemplateTagLoadingTests)'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for django__django-12262: resolved: False
+2026-11-21 04:54:10,377 - INFO - Attempting to stop container sweb.eval.django__django-12262.batch-923e0f682e8b4ad09ee447c94bb0c348...
+2026-11-21 04:54:25,540 - INFO - Attempting to remove container sweb.eval.django__django-12262.batch-923e0f682e8b4ad09ee447c94bb0c348...
+2026-11-21 04:54:25,580 - INFO - Container sweb.eval.django__django-12262.batch-923e0f682e8b4ad09ee447c94bb0c348 removed.

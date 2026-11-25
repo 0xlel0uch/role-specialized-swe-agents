@@ -1,0 +1,84 @@
+2026-11-21 03:55:28,850 - INFO - Reuse verified immutable prebuilt image; image building disabled
+2026-11-21 03:55:28,850 - INFO - Creating container for django__django-12039...
+2026-11-21 03:55:28,883 - INFO - Container for django__django-12039 created: b60c682157a10603b2c102469c3280418038843816219d23f2e6488d11d4c819
+2026-11-21 03:55:28,996 - INFO - Container for django__django-12039 started: b60c682157a10603b2c102469c3280418038843816219d23f2e6488d11d4c819
+2026-11-21 03:55:28,996 - INFO - Intermediate patch for django__django-12039 written to logs/run_evaluation/prebuilt-control-c802431cc7344c34af700a416231308c/reference/django__django-12039/patch.diff, now applying to container...
+2026-11-21 03:55:29,161 - INFO - Failed to apply patch to container, trying again...
+2026-11-21 03:55:29,203 - INFO - >>>>> Applied Patch:
+patching file django/db/backends/ddl_references.py
+
+2026-11-21 03:55:33,843 - INFO - Git diff before:
+diff --git a/django/db/backends/ddl_references.py b/django/db/backends/ddl_references.py
+index 44e49806f8..ba55de1df8 100644
+--- a/django/db/backends/ddl_references.py
++++ b/django/db/backends/ddl_references.py
+@@ -83,10 +83,14 @@ class Columns(TableColumns):
+ 
+     def __str__(self):
+         def col_str(column, idx):
++            col = self.quote_name(column)
+             try:
+-                return self.quote_name(column) + self.col_suffixes[idx]
++                suffix = self.col_suffixes[idx]
++                if suffix:
++                    col = '{} {}'.format(col, suffix)
+             except IndexError:
+-                return self.quote_name(column)
++                pass
++            return col
+ 
+         return ', '.join(col_str(column, idx) for idx, column in enumerate(self.columns))
+ 
+@@ -114,7 +118,9 @@ class IndexColumns(Columns):
+             # length as self.columns.
+             col = '{} {}'.format(self.quote_name(column), self.opclasses[idx])
+             try:
+-                col = '{} {}'.format(col, self.col_suffixes[idx])
++                suffix = self.col_suffixes[idx]
++                if suffix:
++                    col = '{} {}'.format(col, suffix)
+             except IndexError:
+                 pass
+             return col
+2026-11-21 03:55:33,844 - INFO - Eval script for django__django-12039 written to logs/run_evaluation/prebuilt-control-c802431cc7344c34af700a416231308c/reference/django__django-12039/eval.sh; copying to container...
+2026-11-21 03:55:39,823 - INFO - Test runtime: 5.86 seconds
+2026-11-21 03:55:39,823 - INFO - Test output for django__django-12039 written to logs/run_evaluation/prebuilt-control-c802431cc7344c34af700a416231308c/reference/django__django-12039/test_output.txt
+2026-11-21 03:55:39,874 - INFO - Git diff after:
+diff --git a/django/db/backends/ddl_references.py b/django/db/backends/ddl_references.py
+index 44e49806f8..ba55de1df8 100644
+--- a/django/db/backends/ddl_references.py
++++ b/django/db/backends/ddl_references.py
+@@ -83,10 +83,14 @@ class Columns(TableColumns):
+ 
+     def __str__(self):
+         def col_str(column, idx):
++            col = self.quote_name(column)
+             try:
+-                return self.quote_name(column) + self.col_suffixes[idx]
++                suffix = self.col_suffixes[idx]
++                if suffix:
++                    col = '{} {}'.format(col, suffix)
+             except IndexError:
+-                return self.quote_name(column)
++                pass
++            return col
+ 
+         return ', '.join(col_str(column, idx) for idx, column in enumerate(self.columns))
+ 
+@@ -114,7 +118,9 @@ class IndexColumns(Columns):
+             # length as self.columns.
+             col = '{} {}'.format(self.quote_name(column), self.opclasses[idx])
+             try:
+-                col = '{} {}'.format(col, self.col_suffixes[idx])
++                suffix = self.col_suffixes[idx]
++                if suffix:
++                    col = '{} {}'.format(col, suffix)
+             except IndexError:
+                 pass
+             return col
+2026-11-21 03:55:39,874 - INFO - Grading answer for django__django-12039...
+2026-11-21 03:55:39,877 - INFO - report: {'django__django-12039': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': True, 'tests_status': {'FAIL_TO_PASS': {'success': ['test_descending_columns_list_sql (indexes.tests.SchemaIndexesTests)'], 'failure': []}, 'PASS_TO_PASS': {'success': ['test_columns_list_sql (indexes.tests.SchemaIndexesTests)', 'test_index_name (indexes.tests.SchemaIndexesTests)', 'test_index_name_hash (indexes.tests.SchemaIndexesTests)', 'test_index_together (indexes.tests.SchemaIndexesTests)', 'test_index_together_single_list (indexes.tests.SchemaIndexesTests)', 'test_create_index_ignores_opclasses (indexes.tests.SchemaIndexesNotPostgreSQLTests)', 'test_boolean_restriction_partial (indexes.tests.PartialIndexTests)', 'test_integer_restriction_partial (indexes.tests.PartialIndexTests)', 'test_is_null_condition (indexes.tests.PartialIndexTests)', 'test_multiple_conditions (indexes.tests.PartialIndexTests)', 'test_partial_index (indexes.tests.PartialIndexTests)'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for django__django-12039: resolved: True
+2026-11-21 03:55:39,877 - INFO - Attempting to stop container sweb.eval.django__django-12039.prebuilt-control-c802431cc7344c34af700a416231308c...
+2026-11-21 03:55:55,031 - INFO - Attempting to remove container sweb.eval.django__django-12039.prebuilt-control-c802431cc7344c34af700a416231308c...
+2026-11-21 03:55:55,072 - INFO - Container sweb.eval.django__django-12039.prebuilt-control-c802431cc7344c34af700a416231308c removed.

@@ -1,0 +1,29 @@
+diff --git a/django/db/backends/base/schema.py b/django/db/backends/base/schema.py
+index 61f88401ab..8f23551416 100644
+--- a/django/db/backends/base/schema.py
++++ b/django/db/backends/base/schema.py
+@@ -408,11 +408,19 @@ class BaseDatabaseSchemaEditor:
+             **constraint_kwargs
+         )
+         if len(constraint_names) != 1:
+-            raise ValueError("Found wrong number (%s) of constraints for %s(%s)" % (
+-                len(constraint_names),
+-                model._meta.db_table,
+-                ", ".join(columns),
+-            ))
++            # Handle the case where both unique and index constraints are found
++            unique_constraints = [name for name in constraint_names if 'unique' in name]
++            index_constraints = [name for name in constraint_names if 'index' in name]
++            if len(unique_constraints) == 1 and len(index_constraints) == 1:
++                # Both unique and index constraints found, delete both
++                self.execute(self._delete_constraint_sql(sql, model, unique_constraints[0]))
++                self.execute(self._delete_constraint_sql(sql, model, index_constraints[0]))
++            else:
++                raise ValueError("Found wrong number (%s) of constraints for %s(%s)" % (
++                    len(constraint_names),
++                    model._meta.db_table,
++                    ", ".join(columns),
++                ))
+         self.execute(self._delete_constraint_sql(sql, model, constraint_names[0]))
+ 
+     def alter_db_table(self, model, old_db_table, new_db_table):

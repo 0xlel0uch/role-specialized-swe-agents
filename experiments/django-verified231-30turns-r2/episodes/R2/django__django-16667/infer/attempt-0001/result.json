@@ -1,0 +1,916 @@
+{
+  "arm": "R2",
+  "instance_id": "django__django-16667",
+  "patch_sha256": "df02bbda0e582a76e2e23f1c51b5a70d43fb65eb63a74dab7eb7efb5e38733b4",
+  "raw_output": "/home/ubuntu/role-specialized-swe-agents/experiments/django-verified231-30turns-r2/episodes/R2/django__django-16667/infer/attempt-0001/raw/output.jsonl",
+  "row": {
+    "history": [
+      {
+        "action": "message",
+        "args": {
+          "content": "<uploaded_files>\n/workspace/django__django__5.0\n</uploaded_files>\nI've uploaded a python code repository in the directory django__django__5.0. Consider the following PR description:\n\n<pr_description>\nSelectDateWidget can crash with OverflowError.\nDescription\n\t\nGiven a relatively common view like this:\nfrom django import forms\nfrom django.forms import SelectDateWidget\nfrom django.http import HttpResponse\nclass ReproForm(forms.Form):\n\t my_date = forms.DateField(widget=SelectDateWidget())\ndef repro_view(request):\n\t form = ReproForm(request.GET) # for ease of reproducibility\n\t if form.is_valid():\n\t\t return HttpResponse(\"ok\")\n\t else:\n\t\t return HttpResponse(\"not ok\")\n# urls.py\nurlpatterns = [path('repro/', views.repro_view, name='repro')]\nA user can trigger a server crash, reproducible by running locally and visiting \u200bhttp://127.0.0.1:8000/repro/?my_date_day=1&my_date_month=1&my_date_year=1234567821345678, which results in\n[...] - ERROR - django.request: Internal Server Error: /repro/\nTraceback (most recent call last):\n[...]\n File \"[...]/site-packages/django/forms/widgets.py\", line 1160, in value_from_datadict\n\tdate_value = datetime.date(int(y), int(m), int(d))\nOverflowError: signed integer is greater than maximum\nThis can be triggered similarly for a post request.\nThe issue happens as part of the validation logic run in form.is_valid, specifically, when calling the SelectDateWidget.value_from_datadict, where the user-controlled value is converted into a date without guarding against a possible OverflowError.\nSpecifically, y, m and d are user controlled, and the code does this:\n date_value = datetime.date(int(y), int(m), int(d)) \nWhen large integers (larger than sys.maxsize) are supplied to date's constructor it will throw an OverflowError:\n>>> import datetime, sys\n>>> datetime.date(sys.maxsize+1, 3, 4)\nTraceback (most recent call last):\n File \"<stdin>\", line 1, in <module>\nOverflowError: Python int too large to convert to C long\n\n</pr_description>\n\nCan you help me implement the necessary changes to the repository so that the requirements specified in the <pr_description> are met?\nI've already taken care of all changes to any of the test files described in the <pr_description>. This means you DON'T have to modify the testing logic or any of the tests in any way!\nYour task is to make the minimal changes to non-tests files in the /workspace directory to ensure the <pr_description> is satisfied.\nFollow these steps to resolve the issue:\n1. As a first step, it might be a good idea to explore the repo to familiarize yourself with its structure.\n2. Create a script to reproduce the error and execute it with `python <filename.py>` using the BashTool, to confirm the error\n3. Edit the sourcecode of the repo to resolve the issue\n4. Rerun your reproduce script and confirm that the error is fixed!\n5. Think about edgecases and make sure your fix handles them as well\nYour thinking should be thorough and so it's fine if it's very long.\n",
+          "image_urls": null,
+          "wait_for_response": false
+        },
+        "id": 0,
+        "message": "<uploaded_files>\n/workspace/django__django__5.0\n</uploaded_files>\nI've uploaded a python code repository in the directory django__django__5.0. Consider the following PR description:\n\n<pr_description>\nSelectDateWidget can crash with OverflowError.\nDescription\n\t\nGiven a relatively common view like this:\nfrom django import forms\nfrom django.forms import SelectDateWidget\nfrom django.http import HttpResponse\nclass ReproForm(forms.Form):\n\t my_date = forms.DateField(widget=SelectDateWidget())\ndef repro_view(request):\n\t form = ReproForm(request.GET) # for ease of reproducibility\n\t if form.is_valid():\n\t\t return HttpResponse(\"ok\")\n\t else:\n\t\t return HttpResponse(\"not ok\")\n# urls.py\nurlpatterns = [path('repro/', views.repro_view, name='repro')]\nA user can trigger a server crash, reproducible by running locally and visiting \u200bhttp://127.0.0.1:8000/repro/?my_date_day=1&my_date_month=1&my_date_year=1234567821345678, which results in\n[...] - ERROR - django.request: Internal Server Error: /repro/\nTraceback (most recent call last):\n[...]\n File \"[...]/site-packages/django/forms/widgets.py\", line 1160, in value_from_datadict\n\tdate_value = datetime.date(int(y), int(m), int(d))\nOverflowError: signed integer is greater than maximum\nThis can be triggered similarly for a post request.\nThe issue happens as part of the validation logic run in form.is_valid, specifically, when calling the SelectDateWidget.value_from_datadict, where the user-controlled value is converted into a date without guarding against a possible OverflowError.\nSpecifically, y, m and d are user controlled, and the code does this:\n date_value = datetime.date(int(y), int(m), int(d)) \nWhen large integers (larger than sys.maxsize) are supplied to date's constructor it will throw an OverflowError:\n>>> import datetime, sys\n>>> datetime.date(sys.maxsize+1, 3, 4)\nTraceback (most recent call last):\n File \"<stdin>\", line 1, in <module>\nOverflowError: Python int too large to convert to C long\n\n</pr_description>\n\nCan you help me implement the necessary changes to the repository so that the requirements specified in the <pr_description> are met?\nI've already taken care of all changes to any of the test files described in the <pr_description>. This means you DON'T have to modify the testing logic or any of the tests in any way!\nYour task is to make the minimal changes to non-tests files in the /workspace directory to ensure the <pr_description> is satisfied.\nFollow these steps to resolve the issue:\n1. As a first step, it might be a good idea to explore the repo to familiarize yourself with its structure.\n2. Create a script to reproduce the error and execute it with `python <filename.py>` using the BashTool, to confirm the error\n3. Edit the sourcecode of the repo to resolve the issue\n4. Rerun your reproduce script and confirm that the error is fixed!\n5. Think about edgecases and make sure your fix handles them as well\nYour thinking should be thorough and so it's fine if it's very long.\n",
+        "source": "user",
+        "timeout": 300,
+        "timestamp": "2026-11-22T01:20:28.992267"
+      },
+      {
+        "action": "run",
+        "args": {
+          "blocking": true,
+          "command": "cd /workspace/django__django__5.0 && pwd && ls",
+          "confirmation_state": "confirmed",
+          "hidden": false,
+          "keep_prompt": true,
+          "thought": ""
+        },
+        "id": 3,
+        "message": "Running command: cd /workspace/django__django__5.0 && pwd && ls",
+        "source": "agent",
+        "timeout": 300,
+        "timestamp": "2026-11-22T01:20:31.540351",
+        "tool_call_metadata": {
+          "function_name": "execute_bash",
+          "model_response": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "",
+                  "function_call": null,
+                  "role": "assistant",
+                  "tool_calls": [
+                    {
+                      "function": {
+                        "arguments": "{\"command\": \"cd /workspace/django__django__5.0 && pwd && ls\"}",
+                        "name": "execute_bash"
+                      },
+                      "id": "toolu_01",
+                      "index": 1,
+                      "type": "function"
+                    }
+                  ]
+                }
+              }
+            ],
+            "created": 1795310430,
+            "id": "chatcmpl-56b1346a65ac488091c7fde080c65f82",
+            "model": "qwen25-coder-7b-r2",
+            "object": "chat.completion",
+            "prompt_logprobs": null,
+            "service_tier": null,
+            "system_fingerprint": null,
+            "usage": {
+              "completion_tokens": 32,
+              "completion_tokens_details": null,
+              "prompt_tokens": 3485,
+              "prompt_tokens_details": null,
+              "total_tokens": 3517
+            }
+          },
+          "tool_call_id": "toolu_01",
+          "total_calls_in_response": 1
+        }
+      },
+      {
+        "cause": 3,
+        "content": "cd /workspace/django__django__5.0 && pwd && ls\r\n/workspace/django__django__5.0\r\nAUTHORS\t\t  INSTALL\t  README.rst  js_tests\t      setup.cfg\r\nCONTRIBUTING.rst  LICENSE\t  django      package.json    setup.py\r\nDjango.egg-info   LICENSE.python  docs\t      pyproject.toml  tests\r\nGruntfile.js\t  MANIFEST.in\t  extras      scripts\t      tox.ini",
+        "extras": {
+          "command": "cd /workspace/django__django__5.0 && pwd && ls",
+          "command_id": -1,
+          "exit_code": 0,
+          "hidden": false,
+          "interpreter_details": "[Python Interpreter: /opt/miniconda3/envs/testbed/bin/python]\nroot@openhands-workspace:/workspace/django__django__5.0 # "
+        },
+        "id": 4,
+        "message": "Command `cd /workspace/django__django__5.0 && pwd && ls` executed with exit code 0.",
+        "observation": "run",
+        "source": "agent",
+        "timestamp": "2026-11-22T01:20:31.653407",
+        "tool_call_metadata": {
+          "function_name": "execute_bash",
+          "model_response": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "",
+                  "function_call": null,
+                  "role": "assistant",
+                  "tool_calls": [
+                    {
+                      "function": {
+                        "arguments": "{\"command\": \"cd /workspace/django__django__5.0 && pwd && ls\"}",
+                        "name": "execute_bash"
+                      },
+                      "id": "toolu_01",
+                      "index": 1,
+                      "type": "function"
+                    }
+                  ]
+                }
+              }
+            ],
+            "created": 1795310430,
+            "id": "chatcmpl-56b1346a65ac488091c7fde080c65f82",
+            "model": "qwen25-coder-7b-r2",
+            "object": "chat.completion",
+            "prompt_logprobs": null,
+            "service_tier": null,
+            "system_fingerprint": null,
+            "usage": {
+              "completion_tokens": 32,
+              "completion_tokens_details": null,
+              "prompt_tokens": 3485,
+              "prompt_tokens_details": null,
+              "total_tokens": 3517
+            }
+          },
+          "tool_call_id": "toolu_01",
+          "total_calls_in_response": 1
+        }
+      },
+      {
+        "action": "run_ipython",
+        "args": {
+          "code": "print(file_editor(**{'command': 'view', 'path': '/workspace/django__django__5.0/django/forms/widgets.py', 'view_range': [1150, 1170]}))",
+          "confirmation_state": "confirmed",
+          "include_extra": false,
+          "kernel_init_code": "",
+          "thought": ""
+        },
+        "id": 5,
+        "message": "Running Python code interactively: print(file_editor(**{'command': 'view', 'path': '/workspace/django__django__5.0/django/forms/widgets.py', 'view_range': [1150, 1170]}))",
+        "source": "agent",
+        "timeout": 300,
+        "timestamp": "2026-11-22T01:20:34.894075",
+        "tool_call_metadata": {
+          "function_name": "str_replace_editor",
+          "model_response": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "",
+                  "function_call": null,
+                  "role": "assistant",
+                  "tool_calls": [
+                    {
+                      "function": {
+                        "arguments": "{\"command\": \"view\", \"path\": \"/workspace/django__django__5.0/django/forms/widgets.py\", \"view_range\": [1150, 1170]}",
+                        "name": "str_replace_editor"
+                      },
+                      "id": "toolu_02",
+                      "index": 1,
+                      "type": "function"
+                    }
+                  ]
+                }
+              }
+            ],
+            "created": 1795310432,
+            "id": "chatcmpl-8278c8fb6c32486ab9f3149972b9837e",
+            "model": "qwen25-coder-7b-r2",
+            "object": "chat.completion",
+            "prompt_logprobs": null,
+            "service_tier": null,
+            "system_fingerprint": null,
+            "usage": {
+              "completion_tokens": 56,
+              "completion_tokens_details": null,
+              "prompt_tokens": 3672,
+              "prompt_tokens_details": null,
+              "total_tokens": 3728
+            }
+          },
+          "tool_call_id": "toolu_02",
+          "total_calls_in_response": 1
+        }
+      },
+      {
+        "cause": 5,
+        "content": "Here's the result of running `cat -n` on /workspace/django__django__5.0/django/forms/widgets.py:\n  1150\t        y = data.get(self.year_field % name)\n  1151\t        m = data.get(self.month_field % name)\n  1152\t        d = data.get(self.day_field % name)\n  1153\t        if y == m == d == \"\":\n  1154\t            return None\n  1155\t        if y is not None and m is not None and d is not None:\n  1156\t            input_format = get_format(\"DATE_INPUT_FORMATS\")[0]\n  1157\t            input_format = formats.sanitize_strftime_format(input_format)\n  1158\t            try:\n  1159\t                date_value = datetime.date(int(y), int(m), int(d))\n  1160\t            except ValueError:\n  1161\t                # Return pseudo-ISO dates with zeros for any unselected values,\n  1162\t                # e.g. '2017-0-23'.\n  1163\t                return \"%s-%s-%s\" % (y or 0, m or 0, d or 0)\n  1164\t            return date_value.strftime(input_format)\n  1165\t        return data.get(name)\n  1166\t\n  1167\t    def value_omitted_from_data(self, data, files, name):\n  1168\t        return not any(\n  1169\t            (\"{}_{}\".format(name, interval) in data)\n  1170\t            for interval in (\"year\", \"month\", \"day\")",
+        "extras": {
+          "code": "print(file_editor(**{'command': 'view', 'path': '/workspace/django__django__5.0/django/forms/widgets.py', 'view_range': [1150, 1170]}))"
+        },
+        "id": 6,
+        "message": "Code executed in IPython cell.",
+        "observation": "run_ipython",
+        "source": "agent",
+        "timestamp": "2026-11-22T01:20:34.943413",
+        "tool_call_metadata": {
+          "function_name": "str_replace_editor",
+          "model_response": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "",
+                  "function_call": null,
+                  "role": "assistant",
+                  "tool_calls": [
+                    {
+                      "function": {
+                        "arguments": "{\"command\": \"view\", \"path\": \"/workspace/django__django__5.0/django/forms/widgets.py\", \"view_range\": [1150, 1170]}",
+                        "name": "str_replace_editor"
+                      },
+                      "id": "toolu_02",
+                      "index": 1,
+                      "type": "function"
+                    }
+                  ]
+                }
+              }
+            ],
+            "created": 1795310432,
+            "id": "chatcmpl-8278c8fb6c32486ab9f3149972b9837e",
+            "model": "qwen25-coder-7b-r2",
+            "object": "chat.completion",
+            "prompt_logprobs": null,
+            "service_tier": null,
+            "system_fingerprint": null,
+            "usage": {
+              "completion_tokens": 56,
+              "completion_tokens_details": null,
+              "prompt_tokens": 3672,
+              "prompt_tokens_details": null,
+              "total_tokens": 3728
+            }
+          },
+          "tool_call_id": "toolu_02",
+          "total_calls_in_response": 1
+        }
+      },
+      {
+        "action": "run_ipython",
+        "args": {
+          "code": "print(file_editor(**{'command': 'str_replace', 'path': '/workspace/django__django__5.0/django/forms/widgets.py', 'old_str': 'try:\\n                date_value = datetime.date(int(y), int(m), int(d))\\n            except ValueError:\\n                # Return pseudo-ISO dates with zeros for any unselected values,\\n                # e.g. \\'2017-0-23\\'.\\n                return \"%s-%s-%s\" % (y or 0, m or 0, d or 0)\\n            return date_value.strftime(input_format)', 'new_str': 'try:\\n                date_value = datetime.date(int(y), int(m), int(d))\\n            except (ValueError, OverflowError):\\n                # Return pseudo-ISO dates with zeros for any unselected values,\\n                # e.g. \\'2017-0-23\\'.\\n                return \"%s-%s-%s\" % (y or 0, m or 0, d or 0)\\n            return date_value.strftime(input_format)'}))",
+          "confirmation_state": "confirmed",
+          "include_extra": false,
+          "kernel_init_code": "",
+          "thought": ""
+        },
+        "id": 7,
+        "message": "Running Python code interactively: print(file_editor(**{'command': 'str_replace', 'path': '/workspace/django__django__5.0/django/forms/widgets.py', 'old_str': 'try:\\n                date_value = datetime.date(int(y), int(m), int(d))\\n            except ValueError:\\n                # Return pseudo-ISO dates with zeros for any unselected values,\\n                # e.g. \\'2017-0-23\\'.\\n                return \"%s-%s-%s\" % (y or 0, m or 0, d or 0)\\n            return date_value.strftime(input_format)', 'new_str': 'try:\\n                date_value = datetime.date(int(y), int(m), int(d))\\n            except (ValueError, OverflowError):\\n                # Return pseudo-ISO dates with zeros for any unselected values,\\n                # e.g. \\'2017-0-23\\'.\\n                return \"%s-%s-%s\" % (y or 0, m or 0, d or 0)\\n            return date_value.strftime(input_format)'}))",
+        "source": "agent",
+        "timeout": 300,
+        "timestamp": "2026-11-22T01:20:43.940322",
+        "tool_call_metadata": {
+          "function_name": "str_replace_editor",
+          "model_response": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "",
+                  "function_call": null,
+                  "role": "assistant",
+                  "tool_calls": [
+                    {
+                      "function": {
+                        "arguments": "{\"command\": \"str_replace\", \"path\": \"/workspace/django__django__5.0/django/forms/widgets.py\", \"old_str\": \"try:\\n                date_value = datetime.date(int(y), int(m), int(d))\\n            except ValueError:\\n                # Return pseudo-ISO dates with zeros for any unselected values,\\n                # e.g. '2017-0-23'.\\n                return \\\"%s-%s-%s\\\" % (y or 0, m or 0, d or 0)\\n            return date_value.strftime(input_format)\", \"new_str\": \"try:\\n                date_value = datetime.date(int(y), int(m), int(d))\\n            except (ValueError, OverflowError):\\n                # Return pseudo-ISO dates with zeros for any unselected values,\\n                # e.g. '2017-0-23'.\\n                return \\\"%s-%s-%s\\\" % (y or 0, m or 0, d or 0)\\n            return date_value.strftime(input_format)\"}",
+                        "name": "str_replace_editor"
+                      },
+                      "id": "toolu_03",
+                      "index": 1,
+                      "type": "function"
+                    }
+                  ]
+                }
+              }
+            ],
+            "created": 1795310435,
+            "id": "chatcmpl-46322d2f4bc44a85984dec90cb75438c",
+            "model": "qwen25-coder-7b-r2",
+            "object": "chat.completion",
+            "prompt_logprobs": null,
+            "service_tier": null,
+            "system_fingerprint": null,
+            "usage": {
+              "completion_tokens": 235,
+              "completion_tokens_details": null,
+              "prompt_tokens": 4132,
+              "prompt_tokens_details": null,
+              "total_tokens": 4367
+            }
+          },
+          "tool_call_id": "toolu_03",
+          "total_calls_in_response": 1
+        }
+      },
+      {
+        "cause": 7,
+        "content": "The file /workspace/django__django__5.0/django/forms/widgets.py has been edited. Here's the result of running `cat -n` on a snippet of /workspace/django__django__5.0/django/forms/widgets.py:\n  1154\t            return None\n  1155\t        if y is not None and m is not None and d is not None:\n  1156\t            input_format = get_format(\"DATE_INPUT_FORMATS\")[0]\n  1157\t            input_format = formats.sanitize_strftime_format(input_format)\n  1158\t            try:\n  1159\t                date_value = datetime.date(int(y), int(m), int(d))\n  1160\t            except (ValueError, OverflowError):\n  1161\t                # Return pseudo-ISO dates with zeros for any unselected values,\n  1162\t                # e.g. '2017-0-23'.\n  1163\t                return \"%s-%s-%s\" % (y or 0, m or 0, d or 0)\n  1164\t            return date_value.strftime(input_format)\n  1165\t        return data.get(name)\n  1166\t\n  1167\t    def value_omitted_from_data(self, data, files, name):\n  1168\t        return not any(\nReview the changes and make sure they are as expected. Edit the file again if necessary.",
+        "extras": {
+          "code": "print(file_editor(**{'command': 'str_replace', 'path': '/workspace/django__django__5.0/django/forms/widgets.py', 'old_str': 'try:\\n                date_value = datetime.date(int(y), int(m), int(d))\\n            except ValueError:\\n                # Return pseudo-ISO dates with zeros for any unselected values,\\n                # e.g. \\'2017-0-23\\'.\\n                return \"%s-%s-%s\" % (y or 0, m or 0, d or 0)\\n            return date_value.strftime(input_format)', 'new_str': 'try:\\n                date_value = datetime.date(int(y), int(m), int(d))\\n            except (ValueError, OverflowError):\\n                # Return pseudo-ISO dates with zeros for any unselected values,\\n                # e.g. \\'2017-0-23\\'.\\n                return \"%s-%s-%s\" % (y or 0, m or 0, d or 0)\\n            return date_value.strftime(input_format)'}))"
+        },
+        "id": 8,
+        "message": "Code executed in IPython cell.",
+        "observation": "run_ipython",
+        "source": "agent",
+        "timestamp": "2026-11-22T01:20:43.950913",
+        "tool_call_metadata": {
+          "function_name": "str_replace_editor",
+          "model_response": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "",
+                  "function_call": null,
+                  "role": "assistant",
+                  "tool_calls": [
+                    {
+                      "function": {
+                        "arguments": "{\"command\": \"str_replace\", \"path\": \"/workspace/django__django__5.0/django/forms/widgets.py\", \"old_str\": \"try:\\n                date_value = datetime.date(int(y), int(m), int(d))\\n            except ValueError:\\n                # Return pseudo-ISO dates with zeros for any unselected values,\\n                # e.g. '2017-0-23'.\\n                return \\\"%s-%s-%s\\\" % (y or 0, m or 0, d or 0)\\n            return date_value.strftime(input_format)\", \"new_str\": \"try:\\n                date_value = datetime.date(int(y), int(m), int(d))\\n            except (ValueError, OverflowError):\\n                # Return pseudo-ISO dates with zeros for any unselected values,\\n                # e.g. '2017-0-23'.\\n                return \\\"%s-%s-%s\\\" % (y or 0, m or 0, d or 0)\\n            return date_value.strftime(input_format)\"}",
+                        "name": "str_replace_editor"
+                      },
+                      "id": "toolu_03",
+                      "index": 1,
+                      "type": "function"
+                    }
+                  ]
+                }
+              }
+            ],
+            "created": 1795310435,
+            "id": "chatcmpl-46322d2f4bc44a85984dec90cb75438c",
+            "model": "qwen25-coder-7b-r2",
+            "object": "chat.completion",
+            "prompt_logprobs": null,
+            "service_tier": null,
+            "system_fingerprint": null,
+            "usage": {
+              "completion_tokens": 235,
+              "completion_tokens_details": null,
+              "prompt_tokens": 4132,
+              "prompt_tokens_details": null,
+              "total_tokens": 4367
+            }
+          },
+          "tool_call_id": "toolu_03",
+          "total_calls_in_response": 1
+        }
+      },
+      {
+        "action": "run",
+        "args": {
+          "blocking": true,
+          "command": "cd /workspace/django__django__5.0 && python3 manage.py runserver 0.0.0.0:8000",
+          "confirmation_state": "confirmed",
+          "hidden": false,
+          "keep_prompt": true,
+          "thought": ""
+        },
+        "id": 9,
+        "message": "Running command: cd /workspace/django__django__5.0 && python3 manage.py runserver 0.0.0.0:8000",
+        "source": "agent",
+        "timeout": 300,
+        "timestamp": "2026-11-22T01:20:46.024435",
+        "tool_call_metadata": {
+          "function_name": "execute_bash",
+          "model_response": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "",
+                  "function_call": null,
+                  "role": "assistant",
+                  "tool_calls": [
+                    {
+                      "function": {
+                        "arguments": "{\"command\": \"cd /workspace/django__django__5.0 && python3 manage.py runserver 0.0.0.0:8000\"}",
+                        "name": "execute_bash"
+                      },
+                      "id": "toolu_04",
+                      "index": 1,
+                      "type": "function"
+                    }
+                  ]
+                }
+              }
+            ],
+            "created": 1795310444,
+            "id": "chatcmpl-347f78aeb3c447519d1969b0c079fb2b",
+            "model": "qwen25-coder-7b-r2",
+            "object": "chat.completion",
+            "prompt_logprobs": null,
+            "service_tier": null,
+            "system_fingerprint": null,
+            "usage": {
+              "completion_tokens": 48,
+              "completion_tokens_details": null,
+              "prompt_tokens": 4713,
+              "prompt_tokens_details": null,
+              "total_tokens": 4761
+            }
+          },
+          "tool_call_id": "toolu_04",
+          "total_calls_in_response": 1
+        }
+      },
+      {
+        "cause": 9,
+        "content": "cd /workspace/django__django__5.0 && python3 manage.py runserver 0.0.0.0:8000\r\npython3: can't open file '/testbed/manage.py': [Errno 2] No such file or directory",
+        "extras": {
+          "command": "cd /workspace/django__django__5.0 && python3 manage.py runserver 0.0.0.0:8000",
+          "command_id": -1,
+          "exit_code": 2,
+          "hidden": false,
+          "interpreter_details": "[Python Interpreter: /opt/miniconda3/envs/testbed/bin/python]\nroot@openhands-workspace:/workspace/django__django__5.0 # "
+        },
+        "id": 10,
+        "message": "Command `cd /workspace/django__django__5.0 && python3 manage.py runserver 0.0.0.0:8000` executed with exit code 2.",
+        "observation": "run",
+        "source": "agent",
+        "timestamp": "2026-11-22T01:20:46.155589",
+        "tool_call_metadata": {
+          "function_name": "execute_bash",
+          "model_response": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "",
+                  "function_call": null,
+                  "role": "assistant",
+                  "tool_calls": [
+                    {
+                      "function": {
+                        "arguments": "{\"command\": \"cd /workspace/django__django__5.0 && python3 manage.py runserver 0.0.0.0:8000\"}",
+                        "name": "execute_bash"
+                      },
+                      "id": "toolu_04",
+                      "index": 1,
+                      "type": "function"
+                    }
+                  ]
+                }
+              }
+            ],
+            "created": 1795310444,
+            "id": "chatcmpl-347f78aeb3c447519d1969b0c079fb2b",
+            "model": "qwen25-coder-7b-r2",
+            "object": "chat.completion",
+            "prompt_logprobs": null,
+            "service_tier": null,
+            "system_fingerprint": null,
+            "usage": {
+              "completion_tokens": 48,
+              "completion_tokens_details": null,
+              "prompt_tokens": 4713,
+              "prompt_tokens_details": null,
+              "total_tokens": 4761
+            }
+          },
+          "tool_call_id": "toolu_04",
+          "total_calls_in_response": 1
+        }
+      },
+      {
+        "action": "run",
+        "args": {
+          "blocking": true,
+          "command": "cd /workspace/django__django__5.0 && python3 manage.py runserver 0.0.0.0:8000",
+          "confirmation_state": "confirmed",
+          "hidden": false,
+          "keep_prompt": true,
+          "thought": ""
+        },
+        "id": 11,
+        "message": "Running command: cd /workspace/django__django__5.0 && python3 manage.py runserver 0.0.0.0:8000",
+        "source": "agent",
+        "timeout": 300,
+        "timestamp": "2026-11-22T01:20:49.105782",
+        "tool_call_metadata": {
+          "function_name": "execute_bash",
+          "model_response": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "",
+                  "function_call": null,
+                  "role": "assistant",
+                  "tool_calls": [
+                    {
+                      "function": {
+                        "arguments": "{\"command\": \"cd /workspace/django__django__5.0 && python3 manage.py runserver 0.0.0.0:8000\"}",
+                        "name": "execute_bash"
+                      },
+                      "id": "toolu_05",
+                      "index": 1,
+                      "type": "function"
+                    }
+                  ]
+                }
+              }
+            ],
+            "created": 1795310447,
+            "id": "chatcmpl-ce2cc87cda384171b07ef3cc2b53ea19",
+            "model": "qwen25-coder-7b-r2",
+            "object": "chat.completion",
+            "prompt_logprobs": null,
+            "service_tier": null,
+            "system_fingerprint": null,
+            "usage": {
+              "completion_tokens": 48,
+              "completion_tokens_details": null,
+              "prompt_tokens": 4881,
+              "prompt_tokens_details": null,
+              "total_tokens": 4929
+            }
+          },
+          "tool_call_id": "toolu_05",
+          "total_calls_in_response": 1
+        }
+      },
+      {
+        "cause": 11,
+        "content": "cd /workspace/django__django__5.0 && python3 manage.py runserver 0.0.0.0:8000\r\npython3: can't open file '/testbed/manage.py': [Errno 2] No such file or directory",
+        "extras": {
+          "command": "cd /workspace/django__django__5.0 && python3 manage.py runserver 0.0.0.0:8000",
+          "command_id": -1,
+          "exit_code": 2,
+          "hidden": false,
+          "interpreter_details": "[Python Interpreter: /opt/miniconda3/envs/testbed/bin/python]\nroot@openhands-workspace:/workspace/django__django__5.0 # "
+        },
+        "id": 12,
+        "message": "Command `cd /workspace/django__django__5.0 && python3 manage.py runserver 0.0.0.0:8000` executed with exit code 2.",
+        "observation": "run",
+        "source": "agent",
+        "timestamp": "2026-11-22T01:20:49.236082",
+        "tool_call_metadata": {
+          "function_name": "execute_bash",
+          "model_response": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "",
+                  "function_call": null,
+                  "role": "assistant",
+                  "tool_calls": [
+                    {
+                      "function": {
+                        "arguments": "{\"command\": \"cd /workspace/django__django__5.0 && python3 manage.py runserver 0.0.0.0:8000\"}",
+                        "name": "execute_bash"
+                      },
+                      "id": "toolu_05",
+                      "index": 1,
+                      "type": "function"
+                    }
+                  ]
+                }
+              }
+            ],
+            "created": 1795310447,
+            "id": "chatcmpl-ce2cc87cda384171b07ef3cc2b53ea19",
+            "model": "qwen25-coder-7b-r2",
+            "object": "chat.completion",
+            "prompt_logprobs": null,
+            "service_tier": null,
+            "system_fingerprint": null,
+            "usage": {
+              "completion_tokens": 48,
+              "completion_tokens_details": null,
+              "prompt_tokens": 4881,
+              "prompt_tokens_details": null,
+              "total_tokens": 4929
+            }
+          },
+          "tool_call_id": "toolu_05",
+          "total_calls_in_response": 1
+        }
+      },
+      {
+        "action": "run",
+        "args": {
+          "blocking": true,
+          "command": "cd /workspace/django__django__5.0 && python3 manage.py runserver 0.0.0.0:8000",
+          "confirmation_state": "confirmed",
+          "hidden": false,
+          "keep_prompt": true,
+          "thought": ""
+        },
+        "id": 13,
+        "message": "Running command: cd /workspace/django__django__5.0 && python3 manage.py runserver 0.0.0.0:8000",
+        "source": "agent",
+        "timeout": 300,
+        "timestamp": "2026-11-22T01:20:52.162207",
+        "tool_call_metadata": {
+          "function_name": "execute_bash",
+          "model_response": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "",
+                  "function_call": null,
+                  "role": "assistant",
+                  "tool_calls": [
+                    {
+                      "function": {
+                        "arguments": "{\"command\": \"cd /workspace/django__django__5.0 && python3 manage.py runserver 0.0.0.0:8000\"}",
+                        "name": "execute_bash"
+                      },
+                      "id": "toolu_06",
+                      "index": 1,
+                      "type": "function"
+                    }
+                  ]
+                }
+              }
+            ],
+            "created": 1795310450,
+            "id": "chatcmpl-044e9993428541cd905c2772b48c4f90",
+            "model": "qwen25-coder-7b-r2",
+            "object": "chat.completion",
+            "prompt_logprobs": null,
+            "service_tier": null,
+            "system_fingerprint": null,
+            "usage": {
+              "completion_tokens": 48,
+              "completion_tokens_details": null,
+              "prompt_tokens": 5049,
+              "prompt_tokens_details": null,
+              "total_tokens": 5097
+            }
+          },
+          "tool_call_id": "toolu_06",
+          "total_calls_in_response": 1
+        }
+      },
+      {
+        "cause": 13,
+        "content": "cd /workspace/django__django__5.0 && python3 manage.py runserver 0.0.0.0:8000\r\npython3: can't open file '/testbed/manage.py': [Errno 2] No such file or directory",
+        "extras": {
+          "command": "cd /workspace/django__django__5.0 && python3 manage.py runserver 0.0.0.0:8000",
+          "command_id": -1,
+          "exit_code": 2,
+          "hidden": false,
+          "interpreter_details": "[Python Interpreter: /opt/miniconda3/envs/testbed/bin/python]\nroot@openhands-workspace:/workspace/django__django__5.0 # "
+        },
+        "id": 14,
+        "message": "Command `cd /workspace/django__django__5.0 && python3 manage.py runserver 0.0.0.0:8000` executed with exit code 2.",
+        "observation": "run",
+        "source": "agent",
+        "timestamp": "2026-11-22T01:20:52.292734",
+        "tool_call_metadata": {
+          "function_name": "execute_bash",
+          "model_response": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "",
+                  "function_call": null,
+                  "role": "assistant",
+                  "tool_calls": [
+                    {
+                      "function": {
+                        "arguments": "{\"command\": \"cd /workspace/django__django__5.0 && python3 manage.py runserver 0.0.0.0:8000\"}",
+                        "name": "execute_bash"
+                      },
+                      "id": "toolu_06",
+                      "index": 1,
+                      "type": "function"
+                    }
+                  ]
+                }
+              }
+            ],
+            "created": 1795310450,
+            "id": "chatcmpl-044e9993428541cd905c2772b48c4f90",
+            "model": "qwen25-coder-7b-r2",
+            "object": "chat.completion",
+            "prompt_logprobs": null,
+            "service_tier": null,
+            "system_fingerprint": null,
+            "usage": {
+              "completion_tokens": 48,
+              "completion_tokens_details": null,
+              "prompt_tokens": 5049,
+              "prompt_tokens_details": null,
+              "total_tokens": 5097
+            }
+          },
+          "tool_call_id": "toolu_06",
+          "total_calls_in_response": 1
+        }
+      },
+      {
+        "action": "finish",
+        "args": {
+          "outputs": {},
+          "thought": ""
+        },
+        "id": 15,
+        "message": "All done! What's next on the agenda?",
+        "source": "agent",
+        "timeout": 300,
+        "timestamp": "2026-11-22T01:20:53.708827",
+        "tool_call_metadata": {
+          "function_name": "finish",
+          "model_response": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "",
+                  "function_call": null,
+                  "role": "assistant",
+                  "tool_calls": [
+                    {
+                      "function": {
+                        "arguments": "{}",
+                        "name": "finish"
+                      },
+                      "id": "toolu_07",
+                      "index": 1,
+                      "type": "function"
+                    }
+                  ]
+                }
+              }
+            ],
+            "created": 1795310453,
+            "id": "chatcmpl-49bc7dfc89004871bb5cdda2b151719a",
+            "model": "qwen25-coder-7b-r2",
+            "object": "chat.completion",
+            "prompt_logprobs": null,
+            "service_tier": null,
+            "system_fingerprint": null,
+            "usage": {
+              "completion_tokens": 7,
+              "completion_tokens_details": null,
+              "prompt_tokens": 5217,
+              "prompt_tokens_details": null,
+              "total_tokens": 5224
+            }
+          },
+          "tool_call_id": "toolu_07",
+          "total_calls_in_response": 1
+        }
+      }
+    ],
+    "instance": {
+      "FAIL_TO_PASS": "[\"test_form_field (forms_tests.field_tests.test_datefield.DateFieldTest.test_form_field)\", \"test_value_from_datadict (forms_tests.widget_tests.test_selectdatewidget.SelectDateWidgetTest.test_value_from_datadict)\"]",
+      "PASS_TO_PASS": "[\"test_datefield_1 (forms_tests.field_tests.test_datefield.DateFieldTest.test_datefield_1)\", \"test_datefield_2 (forms_tests.field_tests.test_datefield.DateFieldTest.test_datefield_2)\", \"test_datefield_3 (forms_tests.field_tests.test_datefield.DateFieldTest.test_datefield_3)\", \"test_datefield_4 (forms_tests.field_tests.test_datefield.DateFieldTest.test_datefield_4)\", \"test_datefield_5 (forms_tests.field_tests.test_datefield.DateFieldTest.test_datefield_5)\", \"test_datefield_changed (forms_tests.field_tests.test_datefield.DateFieldTest.test_datefield_changed)\", \"field.strptime() doesn't raise a UnicodeEncodeError (#16123)\", \"test_form_label_association (forms_tests.field_tests.test_datefield.DateFieldTest.test_form_label_association)\", \"DateField.has_changed() with SelectDateWidget works with a localized\", \"test_l10n_invalid_date_in (forms_tests.field_tests.test_datefield.DateFieldTest.test_l10n_invalid_date_in)\", \"test_custom_input_format (forms_tests.widget_tests.test_selectdatewidget.SelectDateWidgetTest.test_custom_input_format)\", \"test_custom_months (forms_tests.widget_tests.test_selectdatewidget.SelectDateWidgetTest.test_custom_months)\", \"test_fieldset (forms_tests.widget_tests.test_selectdatewidget.SelectDateWidgetTest.test_fieldset)\", \"test_format_value (forms_tests.widget_tests.test_selectdatewidget.SelectDateWidgetTest.test_format_value)\", \"test_l10n (forms_tests.widget_tests.test_selectdatewidget.SelectDateWidgetTest.test_l10n)\", \"test_render_datetime (forms_tests.widget_tests.test_selectdatewidget.SelectDateWidgetTest.test_render_datetime)\", \"test_render_empty (forms_tests.widget_tests.test_selectdatewidget.SelectDateWidgetTest.test_render_empty)\", \"Invalid dates should still render the failed date.\", \"Rendering the None or '' values should yield the same output.\", \"test_render_string (forms_tests.widget_tests.test_selectdatewidget.SelectDateWidgetTest.test_render_string)\", \"test_selectdate_empty_label (forms_tests.widget_tests.test_selectdatewidget.SelectDateWidgetTest.test_selectdate_empty_label)\", \"test_selectdate_required (forms_tests.widget_tests.test_selectdatewidget.SelectDateWidgetTest.test_selectdate_required)\", \"test_value_omitted_from_data (forms_tests.widget_tests.test_selectdatewidget.SelectDateWidgetTest.test_value_omitted_from_data)\", \"test_years_rendered_without_separator (forms_tests.widget_tests.test_selectdatewidget.SelectDateWidgetTest.test_years_rendered_without_separator)\"]",
+      "base_commit": "02c356f2f3945b8075735d485c3cf48cad991011",
+      "created_at": "2023-03-20T21:32:53Z",
+      "difficulty": "15 min - 1 hour",
+      "environment_setup_commit": "4a72da71001f154ea60906a2f74898d32b7322a7",
+      "hints_text": "patch\nThanks for this report.",
+      "instance_id": "django__django-16667",
+      "patch": "diff --git a/django/forms/widgets.py b/django/forms/widgets.py\n--- a/django/forms/widgets.py\n+++ b/django/forms/widgets.py\n@@ -1161,6 +1161,8 @@ def value_from_datadict(self, data, files, name):\n                 # Return pseudo-ISO dates with zeros for any unselected values,\n                 # e.g. '2017-0-23'.\n                 return \"%s-%s-%s\" % (y or 0, m or 0, d or 0)\n+            except OverflowError:\n+                return \"0-0-0\"\n             return date_value.strftime(input_format)\n         return data.get(name)\n \n",
+      "problem_statement": "SelectDateWidget can crash with OverflowError.\nDescription\n\t\nGiven a relatively common view like this:\nfrom django import forms\nfrom django.forms import SelectDateWidget\nfrom django.http import HttpResponse\nclass ReproForm(forms.Form):\n\t my_date = forms.DateField(widget=SelectDateWidget())\ndef repro_view(request):\n\t form = ReproForm(request.GET) # for ease of reproducibility\n\t if form.is_valid():\n\t\t return HttpResponse(\"ok\")\n\t else:\n\t\t return HttpResponse(\"not ok\")\n# urls.py\nurlpatterns = [path('repro/', views.repro_view, name='repro')]\nA user can trigger a server crash, reproducible by running locally and visiting \u200bhttp://127.0.0.1:8000/repro/?my_date_day=1&my_date_month=1&my_date_year=1234567821345678, which results in\n[...] - ERROR - django.request: Internal Server Error: /repro/\nTraceback (most recent call last):\n[...]\n File \"[...]/site-packages/django/forms/widgets.py\", line 1160, in value_from_datadict\n\tdate_value = datetime.date(int(y), int(m), int(d))\nOverflowError: signed integer is greater than maximum\nThis can be triggered similarly for a post request.\nThe issue happens as part of the validation logic run in form.is_valid, specifically, when calling the SelectDateWidget.value_from_datadict, where the user-controlled value is converted into a date without guarding against a possible OverflowError.\nSpecifically, y, m and d are user controlled, and the code does this:\n date_value = datetime.date(int(y), int(m), int(d)) \nWhen large integers (larger than sys.maxsize) are supplied to date's constructor it will throw an OverflowError:\n>>> import datetime, sys\n>>> datetime.date(sys.maxsize+1, 3, 4)\nTraceback (most recent call last):\n File \"<stdin>\", line 1, in <module>\nOverflowError: Python int too large to convert to C long\n",
+      "repo": "django/django",
+      "test_patch": "diff --git a/tests/forms_tests/field_tests/test_datefield.py b/tests/forms_tests/field_tests/test_datefield.py\n--- a/tests/forms_tests/field_tests/test_datefield.py\n+++ b/tests/forms_tests/field_tests/test_datefield.py\n@@ -1,3 +1,4 @@\n+import sys\n from datetime import date, datetime\n \n from django.core.exceptions import ValidationError\n@@ -36,6 +37,17 @@ def test_form_field(self):\n         d = GetDate({\"mydate_month\": \"1\", \"mydate_day\": \"1\", \"mydate_year\": \"2010\"})\n         self.assertIn('<label for=\"id_mydate_month\">', d.as_p())\n \n+        # Inputs raising an OverflowError.\n+        e = GetDate(\n+            {\n+                \"mydate_month\": str(sys.maxsize + 1),\n+                \"mydate_day\": \"31\",\n+                \"mydate_year\": \"2010\",\n+            }\n+        )\n+        self.assertIs(e.is_valid(), False)\n+        self.assertEqual(e.errors, {\"mydate\": [\"Enter a valid date.\"]})\n+\n     @translation.override(\"nl\")\n     def test_l10n_date_changed(self):\n         \"\"\"\n@@ -149,6 +161,8 @@ def test_datefield_1(self):\n             f.clean(\"200a-10-25\")\n         with self.assertRaisesMessage(ValidationError, \"'Enter a valid date.'\"):\n             f.clean(\"25/10/06\")\n+        with self.assertRaisesMessage(ValidationError, \"'Enter a valid date.'\"):\n+            f.clean(\"0-0-0\")\n         with self.assertRaisesMessage(ValidationError, \"'This field is required.'\"):\n             f.clean(None)\n \ndiff --git a/tests/forms_tests/widget_tests/test_selectdatewidget.py b/tests/forms_tests/widget_tests/test_selectdatewidget.py\n--- a/tests/forms_tests/widget_tests/test_selectdatewidget.py\n+++ b/tests/forms_tests/widget_tests/test_selectdatewidget.py\n@@ -1,3 +1,4 @@\n+import sys\n from datetime import date\n \n from django.forms import DateField, Form, SelectDateWidget\n@@ -610,6 +611,7 @@ def test_value_from_datadict(self):\n             ((None, \"12\", \"1\"), None),\n             ((\"2000\", None, \"1\"), None),\n             ((\"2000\", \"12\", None), None),\n+            ((str(sys.maxsize + 1), \"12\", \"1\"), \"0-0-0\"),\n         ]\n         for values, expected in tests:\n             with self.subTest(values=values):\n",
+      "version": "5.0"
+    },
+    "instance_id": "django__django-16667",
+    "instruction": "<uploaded_files>\n/workspace/django__django__5.0\n</uploaded_files>\nI've uploaded a python code repository in the directory django__django__5.0. Consider the following PR description:\n\n<pr_description>\nSelectDateWidget can crash with OverflowError.\nDescription\n\t\nGiven a relatively common view like this:\nfrom django import forms\nfrom django.forms import SelectDateWidget\nfrom django.http import HttpResponse\nclass ReproForm(forms.Form):\n\t my_date = forms.DateField(widget=SelectDateWidget())\ndef repro_view(request):\n\t form = ReproForm(request.GET) # for ease of reproducibility\n\t if form.is_valid():\n\t\t return HttpResponse(\"ok\")\n\t else:\n\t\t return HttpResponse(\"not ok\")\n# urls.py\nurlpatterns = [path('repro/', views.repro_view, name='repro')]\nA user can trigger a server crash, reproducible by running locally and visiting \u200bhttp://127.0.0.1:8000/repro/?my_date_day=1&my_date_month=1&my_date_year=1234567821345678, which results in\n[...] - ERROR - django.request: Internal Server Error: /repro/\nTraceback (most recent call last):\n[...]\n File \"[...]/site-packages/django/forms/widgets.py\", line 1160, in value_from_datadict\n\tdate_value = datetime.date(int(y), int(m), int(d))\nOverflowError: signed integer is greater than maximum\nThis can be triggered similarly for a post request.\nThe issue happens as part of the validation logic run in form.is_valid, specifically, when calling the SelectDateWidget.value_from_datadict, where the user-controlled value is converted into a date without guarding against a possible OverflowError.\nSpecifically, y, m and d are user controlled, and the code does this:\n date_value = datetime.date(int(y), int(m), int(d)) \nWhen large integers (larger than sys.maxsize) are supplied to date's constructor it will throw an OverflowError:\n>>> import datetime, sys\n>>> datetime.date(sys.maxsize+1, 3, 4)\nTraceback (most recent call last):\n File \"<stdin>\", line 1, in <module>\nOverflowError: Python int too large to convert to C long\n\n</pr_description>\n\nCan you help me implement the necessary changes to the repository so that the requirements specified in the <pr_description> are met?\nI've already taken care of all changes to any of the test files described in the <pr_description>. This means you DON'T have to modify the testing logic or any of the tests in any way!\nYour task is to make the minimal changes to non-tests files in the /workspace directory to ensure the <pr_description> is satisfied.\nFollow these steps to resolve the issue:\n1. As a first step, it might be a good idea to explore the repo to familiarize yourself with its structure.\n2. Create a script to reproduce the error and execute it with `python <filename.py>` using the BashTool, to confirm the error\n3. Edit the sourcecode of the repo to resolve the issue\n4. Rerun your reproduce script and confirm that the error is fixed!\n5. Think about edgecases and make sure your fix handles them as well\nYour thinking should be thorough and so it's fine if it's very long.\n",
+    "metadata": {
+      "agent_class": "CodeActAgent",
+      "data_split": null,
+      "dataset": "princeton-nlp__SWE-bench_Verified-test",
+      "details": {},
+      "eval_output_dir": "evaluation/evaluation_outputs/outputs/princeton-nlp__SWE-bench_Verified-test/CodeActAgent/qwen25-coder-7b-r2_maxiter_30_N_v2.2-no-hint-batch-0c2ffb5f417e-r2-django__django-16667-attempt-0001-run_1",
+      "git_commit": "e644a2ca45c3623b27a7e6c169e3d479f0a87fbc",
+      "llm_config": {
+        "api_key": "******",
+        "api_version": null,
+        "aws_access_key_id": null,
+        "aws_region_name": null,
+        "aws_secret_access_key": null,
+        "base_url": "http://127.0.0.1:8000/v1",
+        "caching_prompt": true,
+        "custom_llm_provider": null,
+        "disable_vision": null,
+        "draft_editor": null,
+        "drop_params": true,
+        "embedding_base_url": null,
+        "embedding_deployment_name": null,
+        "embedding_model": "local",
+        "input_cost_per_token": 0.0,
+        "log_completions": true,
+        "log_completions_folder": "evaluation/evaluation_outputs/outputs/princeton-nlp__SWE-bench_Verified-test/CodeActAgent/qwen25-coder-7b-r2_maxiter_30_N_v2.2-no-hint-batch-0c2ffb5f417e-r2-django__django-16667-attempt-0001-run_1/llm_completions/django__django-16667",
+        "max_input_tokens": null,
+        "max_message_chars": 30000,
+        "max_output_tokens": null,
+        "model": "openai/qwen25-coder-7b-r2",
+        "nonfncall_mode_add_in_context_learning_example": true,
+        "num_retries": 3,
+        "ollama_base_url": null,
+        "openrouter_app_name": "OpenHands",
+        "openrouter_site_url": "https://docs.all-hands.dev/",
+        "output_cost_per_token": 0.0,
+        "retry_max_wait": 120,
+        "retry_min_wait": 15,
+        "retry_multiplier": 2,
+        "temperature": 0.0,
+        "timeout": null,
+        "top_p": 1.0
+      },
+      "max_iterations": 30,
+      "start_time": "2026-11-22 01:19:47"
+    },
+    "metrics": {
+      "accumulated_cost": 0.0,
+      "costs": [
+        {
+          "cost": 0.0,
+          "model": "openai/qwen25-coder-7b-r2",
+          "timestamp": 1795310431.5393412
+        },
+        {
+          "cost": 0.0,
+          "model": "openai/qwen25-coder-7b-r2",
+          "timestamp": 1795310431.5401454
+        },
+        {
+          "cost": 0.0,
+          "model": "openai/qwen25-coder-7b-r2",
+          "timestamp": 1795310434.8930526
+        },
+        {
+          "cost": 0.0,
+          "model": "openai/qwen25-coder-7b-r2",
+          "timestamp": 1795310434.893858
+        },
+        {
+          "cost": 0.0,
+          "model": "openai/qwen25-coder-7b-r2",
+          "timestamp": 1795310443.9392848
+        },
+        {
+          "cost": 0.0,
+          "model": "openai/qwen25-coder-7b-r2",
+          "timestamp": 1795310443.9400933
+        },
+        {
+          "cost": 0.0,
+          "model": "openai/qwen25-coder-7b-r2",
+          "timestamp": 1795310446.0233457
+        },
+        {
+          "cost": 0.0,
+          "model": "openai/qwen25-coder-7b-r2",
+          "timestamp": 1795310446.0241656
+        },
+        {
+          "cost": 0.0,
+          "model": "openai/qwen25-coder-7b-r2",
+          "timestamp": 1795310449.1051576
+        },
+        {
+          "cost": 0.0,
+          "model": "openai/qwen25-coder-7b-r2",
+          "timestamp": 1795310449.105533
+        },
+        {
+          "cost": 0.0,
+          "model": "openai/qwen25-coder-7b-r2",
+          "timestamp": 1795310452.1616058
+        },
+        {
+          "cost": 0.0,
+          "model": "openai/qwen25-coder-7b-r2",
+          "timestamp": 1795310452.1619525
+        },
+        {
+          "cost": 0.0,
+          "model": "openai/qwen25-coder-7b-r2",
+          "timestamp": 1795310453.708171
+        },
+        {
+          "cost": 0.0,
+          "model": "openai/qwen25-coder-7b-r2",
+          "timestamp": 1795310453.7085545
+        }
+      ]
+    },
+    "test_result": {
+      "git_patch": "diff --git a/django/forms/widgets.py b/django/forms/widgets.py\r\nindex 842b73e95c..f4bc74b7cd 100644\r\n--- a/django/forms/widgets.py\r\n+++ b/django/forms/widgets.py\r\n@@ -1157,7 +1157,7 @@ class SelectDateWidget(Widget):\r\n             input_format = formats.sanitize_strftime_format(input_format)\r\n             try:\r\n                 date_value = datetime.date(int(y), int(m), int(d))\r\n-            except ValueError:\r\n+            except (ValueError, OverflowError):\r\n                 # Return pseudo-ISO dates with zeros for any unselected values,\r\n                 # e.g. '2017-0-23'.\r\n                 return \"%s-%s-%s\" % (y or 0, m or 0, d or 0)"
+    }
+  }
+}

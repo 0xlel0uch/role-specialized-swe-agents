@@ -1,0 +1,29 @@
+diff --git a/django/db/models/options.py b/django/db/models/options.py
+index baa0c875b2..6ecb1f4a66 100644
+--- a/django/db/models/options.py
++++ b/django/db/models/options.py
+@@ -851,5 +851,5 @@ class Options:
+         """
+         return [
+             field for field in self._get_fields(forward=True, reverse=False, include_parents=PROXY_PARENTS)
+-            if getattr(field, 'db_returning', False)
++            if getattr(field, 'db_returning', False) and not (field.is_relation and field.attname.endswith('__pk'))
+         ]
+diff --git a/reproduce_error.py b/reproduce_error.py
+new file mode 100644
+index 0000000000..3946968c89
+--- /dev/null
++++ b/reproduce_error.py
+@@ -0,0 +1,11 @@
++from django.db import models
++
++class Option(models.Model):
++    name = models.CharField(max_length=100)
++
++class TestModel(models.Model):
++    option = models.ForeignKey(Option, on_delete=models.CASCADE)
++    order = models.IntegerField()
++
++    class Meta:
++        ordering = ['option__pk']
+\ No newline at end of file
