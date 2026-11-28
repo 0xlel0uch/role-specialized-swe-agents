@@ -8,6 +8,16 @@ from src.agents.smoke import ScriptedClient, FixtureExecutor, call, validate_r3
 from src.agents.two_phase import OpenAIClient, RunSpec, compact_messages, run_episode, validate_handoff
 from src.data.role_split import DEFAULT_PROTOCOL, load_protocol
 from src.training.train import WhitespaceTokenizer
+from scripts.audit_r3_loops import ROOT, load_detector
+from src.agents.loop_detection import LoopDetector, LOOP_POLICY
+
+
+@pytest.fixture(autouse=True)
+def native_loop_backend(monkeypatch):
+    # Execute the pinned event classes/detector without GPU/runtime dependencies.
+    api, _ = load_detector(ROOT / "replication/OpenHands")
+    monkeypatch.setattr("src.agents.two_phase.LoopDetector", lambda: LoopDetector(api=api))
+    return api
 
 
 def spec(run="R3"):
@@ -108,6 +118,68 @@ def test_run_adapter_assignments_are_validated():
         RunSpec("R3", "base", "adapter", "adapter")
     with pytest.raises(ValueError):
         RunSpec("R4", "base", "nav", "coder")
+
+
+@pytest.mark.parametrize("run", ["R4", "R5"])
+def test_native_shell_loop_stops_before_fifth_call(tmp_path, native_loop_backend, run):
+    api = native_loop_backend
+    executor = FixtureExecutor(tmp_path)
+    def repeated(action):
+        executor.last_native_event_pair = (
+            api.CmdRunAction(command=action.params["command"]),
+            api.CmdOutputObservation(content="different text is ignored", command="pwd", command_id=7))
+        return "output"
+    executor.execute = repeated
+    result, client, _ = execute(tmp_path, [call("execute_bash", command="pwd")] * 10,
+                                run=run, executor=executor)
+    assert result["status"] == "stuck-in-loop"
+    assert len(client.requests) == result["turns"] == 4
+    assert result["loop_detection"] == {"policy": LOOP_POLICY, "detected": True,
+                                         "after_turn": 4, "phase": "navigator"}
+    assert result["events"][-1]["loop_detected"]
+    assert result["error"] is None
+
+
+@pytest.mark.parametrize("run", ["R4", "R5"])
+def test_rejected_source_edit_loop_stops_without_editing(tmp_path, run):
+    executor = FixtureExecutor(tmp_path)
+    edit = call("str_replace_editor", command="str_replace", path=str(executor.file),
+                old_str="return a - b", new_str="return a + b")
+    result, client, _ = execute(tmp_path, [edit] * 10, run=run, executor=executor)
+    assert result["status"] == "stuck-in-loop" and len(client.requests) == 4
+    assert executor.file.read_text() == executor.original
+
+
+def test_handoff_resets_detection_and_coder_loop_preserves_patch(tmp_path, native_loop_backend):
+    api = native_loop_backend
+    executor = FixtureExecutor(tmp_path)
+    def repeated(action):
+        executor.last_native_event_pair = (
+            api.IPythonRunCellAction(code="view"),
+            api.IPythonRunCellObservation(content="same", code="view"))
+        return "same"
+    executor.execute = repeated
+    # A recorded patch must still be collected on a loop stop.
+    executor.collect_patch = lambda: "preserved patch"
+    view = call("str_replace_editor", command="view", path=str(executor.file))
+    handoff = call("handoff_to_coder", handoff='{"files":[]}')
+    result, client, _ = execute(tmp_path, [view] * 3 + [handoff] + [view] * 5,
+                                run="R5", executor=executor)
+    assert result["turns"] == len(client.requests) == 8
+    assert result["status"] == "stuck-in-loop" and result["handoffs"] == 1
+    assert result["loop_detection"]["phase"] == "coder"
+    assert result["git_patch"] == "preserved patch"
+
+
+def test_malformed_response_loop_is_detected(tmp_path):
+    result, client, _ = execute(tmp_path, ["not a function"] * 10, run="R4")
+    assert result["status"] == "stuck-in-loop" and len(client.requests) == 4
+
+
+def test_r3_keeps_legacy_stopping_policy(tmp_path):
+    result, client, _ = execute(tmp_path, ["not a function"] * 6, turns=6)
+    assert result["status"] == "turn-limit" and len(client.requests) == 6
+    assert result["loop_detection"]["policy"] == "disabled-legacy-R3"
     with pytest.raises(ValueError):
         RunSpec("R5", "base", "shared", "shared")
 

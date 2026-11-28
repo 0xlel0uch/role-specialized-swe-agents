@@ -14,6 +14,43 @@ exact replication of B0/B1's scaffold or prebuilt grading environment. No pilot
 model success is required: completed model failures are valid baseline outcomes.
 The independently passing real-runtime scripted control verifies the integration.
 
+## Loop detection for R4/R5 (2026-11-27)
+
+New R4 and R5 episodes enable the pinned OpenHands `StuckDetector`, using the
+actual action/observation objects before runtime output truncation. Repeated
+actions/results, alternating patterns and repeated errors use the original
+detector's thresholds. Our custom controller errors are explicitly represented
+as `ErrorObservation`: rejected valid tools retain their intended action;
+unparseable responses use an action carrying the complete response text.
+An accepted navigator-to-coder handoff clears detector history, so repeats in
+one phase cannot combine with the other phase to trigger a stop.
+
+Detected loops stop before another model call, record `status: stuck-in-loop`
+and `loop_detection` metadata (policy, phase, turn), and preserve the patch for
+official grading. After a valid handoff the grading result remains the episode
+outcome; before handoff the outcome remains `protocol-failed`. Loop stops are
+not infrastructure failures. Status includes `stuck_in_loop` and
+`stuck_in_loop_rate` over valid completed model episodes, including protocol
+failures and empty patches. The 30-turn cap remains the fallback.
+
+R3 keeps its original stopping behavior; its saved post-hoc loop audit remains
+separate. Report this stopping-policy difference when comparing R3 to R4/R5.
+
+**Update the AWS checkout and initialize a fresh experiment directory before
+running R4/R5.** Existing R3 plans freeze controller source hashes and must not
+be edited or resumed with changed code. The new module is included in the source
+hashes, and new plans explicitly record each arm's loop policy. For example,
+use the same initialization inputs with a new path:
+
+```bash
+"$OH_PYTHON" scripts/run_role_batch.py init \
+  --experiment experiments/django230-roles-30turns-loop-v1 \
+  --dataset-jsonl outputs/aws-role-prep-01/verified-test.jsonl
+```
+
+Set `ROLE_EXPERIMENT` to that new directory when invoking the arm/status wrappers.
+Initialize after setting the final trained adapter paths in the R4/R5 configs.
+
 ## Initialize once on AWS
 
 Transfer current `src/`, `scripts/`, `configs/` from the laptop first. Existing
@@ -167,3 +204,63 @@ for each arm. Common build recipes/retained base-env images do not guarantee
 bitwise-identical rebuilt runtime images; retain that limitation when reporting
 comparisons. Preparation, inference, controls, grading and cleanup have separate
 logs/evidence. Initial cold setup can dominate GPU-host wall time.
+
+## Strict negative-control correction and versioned retries
+
+The original v1 control checker omitted PASS_TO_PASS success enforcement for the
+unrelated patch. `strict-negative-p2p-v1` corrects it: reference controls must
+resolve with all expected tests passing; unrelated controls must not resolve and
+must retain **every** expected PASS_TO_PASS test. A completed invalid control is
+now `control-invalid`, distinct from transient build/download execution failures.
+Ordinary model patches that fail P2P tests remain `unresolved`; they are not
+classified as infrastructure or control errors.
+
+Do not edit the old frozen plan/hash files or silently resume it under changed
+code. After transferring the corrected source to AWS, create a new version:
+
+```bash
+python3 scripts/run_role_batch.py fork-controls \
+  --source-experiment experiments/django230-roles-30turns-v1 \
+  --experiment experiments/django230-roles-30turns-v2
+```
+
+This makes no model requests or image builds. It verifies the old plan/assets,
+allows only the audited control-check/driver/CLI source upgrade, checks every
+available reference/unrelated report against the strict policy, and copies raw
+evidence unchanged into the new directory. Agent/parser/runtime changes are
+rejected. Successful inference is reused only where strict controls can be
+verified. Missing control evidence makes old model results ineligible rather
+than silently validating them using a newly rebuilt environment.
+
+Derived eligibility lives in `control-migration.json` and per-issue
+`strict-control-audit.json`; original report/result files and the entire v1 run
+are preserved. Source-path references in raw logs retain their original meaning.
+The new plan records the parent experiment and both old and new source hashes.
+R4/R5 remain pending in the new plan and will use the same strict policy.
+
+An offline check of the archived first pass produces:
+
+- 220 eligible completed model episodes; the one resolved issue remains valid.
+- Four `control-invalid` issues: 7530, 11728, 14238, 14349.
+- Six preparation failures eligible for infrastructure retry: 11206, 11211,
+  11532, 14915, 15103, 15973. The full cohort remains 230.
+
+Once the base-model server is running, retry only those six in a detached session:
+
+```bash
+tmux new-session -d -s r3-strict-retries \
+  'cd /home/ubuntu/role-specialized-swe-agents && ROLE_EXPERIMENT=/home/ubuntu/role-specialized-swe-agents/experiments/django230-roles-30turns-v2 bash scripts/host/run_role_arm.sh R3 --retry-infra --ids django__django-11206 django__django-11211 django__django-11532 django__django-14915 django__django-15103 django__django-15973'
+```
+
+`11532` may then fail strict controls rather than proceeding to inference. A
+`control-invalid` outcome is terminal and is not retried by `--retry-infra`.
+Completed model attempts are not rerun. Inspect the new version with:
+
+```bash
+ROLE_EXPERIMENT="$HOME/role-specialized-swe-agents/experiments/django230-roles-30turns-v2" \
+  bash scripts/host/role_status.sh R3
+```
+
+These are deployment/retry instructions, not a claim that retries have run. The
+training export, loss masks, prompt protocol, inference controller, decoding and
+230 issue IDs are unchanged by this control-policy fix.

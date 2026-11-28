@@ -107,6 +107,19 @@ def test_grading_retry_preserves_completed_inference(experiment,monkeypatch):
     assert state['stages']['grade']['attempt']==2
 
 
+@pytest.mark.parametrize('handoffs,expected',[(1,'unresolved'),(0,'protocol-failed')])
+def test_loop_stops_are_graded_and_counted_without_infrastructure_failure(experiment,monkeypatch,handoffs,expected):
+    fake_backend(monkeypatch,experiment,status='stuck-in-loop',handoffs=handoffs)
+    # Exercise generic episode classification independently of adapter preflight.
+    batch.run(experiment.root,'R3',max_issues=1)
+    state=batch.read(batch.state_path(experiment.root,'R3','django__django-0'))
+    assert state['status']==expected
+    assert state['result']['grading_status']=='unresolved'
+    assert state['result']['agent_stop']=='stuck-in-loop'
+    inventory=batch.status(experiment.root)['arms']['R3']
+    assert inventory['stuck_in_loop']==1 and inventory['stuck_in_loop_rate']==1
+
+
 def test_stop_lock_and_disk_guard_block_new_work(experiment,monkeypatch):
     calls=fake_backend(monkeypatch,experiment)
     (experiment.root/'STOP').write_text('stop')
@@ -197,3 +210,95 @@ def test_cleanup_only_removes_owned_identity_matched_tags(monkeypatch):
     assert all('--force' not in c for c in calls)
     assert result['images'][1]['status']=='identity-changed-skip'
     assert ['docker','builder','prune','-af'] in calls
+
+
+def control_reports(experiment,iid,*,p2p_failure=False):
+    directory=experiment.root/'episodes/R3'/iid/'controls/attempt-0001'
+    for label,resolved in [('reference',True),('unrelated',False)]:
+        p2p_bad=p2p_failure and label=='unrelated'
+        detail={'resolved':resolved,'patch_successfully_applied':True,
+            'tests_status':{'FAIL_TO_PASS':{'success':['test_bug'] if resolved else [],'failure':[] if resolved else ['test_bug']},
+                            'PASS_TO_PASS':{'success':[] if p2p_bad else ['test_existing'],
+                                            'failure':['test_existing'] if p2p_bad else []}}}
+        write_json(directory/f'{label}/logs/run_evaluation/smoke/control/{iid}/report.json',{iid:detail})
+    write_json(directory/'result.json',{'pass':True})
+    return directory
+
+
+def test_fork_strict_controls_preserves_models_and_reclassifies_invalid(experiment,monkeypatch):
+    calls=fake_backend(monkeypatch,experiment)
+    batch.run(experiment.root,'R3',ids=['django__django-0','django__django-1'])
+    for iid,bad in [('django__django-0',False),('django__django-1',True)]:
+        control_reports(experiment,iid,p2p_failure=bad)
+    original=(batch.state_path(experiment.root,'R3','django__django-1')).read_bytes()
+    target=experiment.tmp/'strict'
+    result=batch.fork_controls(experiment.root,target)
+    assert result['arms']['R3']['counts']['protocol-failed']==1
+    assert result['arms']['R3']['counts']['control-invalid']==1
+    assert result['arms']['R3']['valid_model_episodes']==1
+    assert batch.state_path(experiment.root,'R3','django__django-1').read_bytes()==original
+    migrated=batch.read(batch.state_path(target,'R3','django__django-0'))
+    assert Path(migrated['stages']['infer']['artifact']).is_file()
+    assert migrated['reused_from']['original_status']=='protocol-failed'
+    assert batch.load_plan(target)['parent_experiment']['path']==str(experiment.root)
+    before=len(calls)
+    batch.run(target,'R3',ids=['django__django-0','django__django-1'])
+    assert len(calls)==before
+    with pytest.raises(FileExistsError):batch.fork_controls(experiment.root,target)
+
+
+def test_fork_refuses_non_control_source_changes(experiment):
+    (experiment.code/'code.py').write_text('changed model behavior')
+    with pytest.raises(ValueError,match='Cannot reuse inference'):
+        batch.fork_controls(experiment.root,experiment.tmp/'strict')
+
+
+def test_legacy_run_cannot_be_silently_resumed_with_strict_checker(experiment):
+    from src.evaluation.smoke_support import sha256
+    path=experiment.root/'plan.json'
+    plan=batch.read(path);plan.pop('control_policy')
+    write_json(path,plan);(experiment.root/'plan.sha256').write_text(sha256(path)+'\n')
+    with pytest.raises(ValueError,match='fork-controls'):
+        batch.load_plan(experiment.root)
+
+
+def test_control_invalid_stops_before_inference(experiment,monkeypatch):
+    calls=[]
+    def process(command,directory,**kwargs):
+        command=list(map(str,command));calls.append(command);directory.mkdir(parents=True)
+        d=Path(command[command.index('--directory')+1])
+        if '_prepare' in command:
+            write_json(d/'receipt.json',{'pass':True,'images':[],'task':{},'runtime_image':'fixture'})
+        else:
+            write_json(d/'result.json',{'pass':False,'status':'control-invalid','error':'Negative control failed PASS_TO_PASS'})
+        return {'returncode':0,'timed_out':False,'wall_seconds':1}
+    monkeypatch.setattr(batch,'run_logged',process)
+    batch.run(experiment.root,'R3',ids=['django__django-0'])
+    state=batch.read(batch.state_path(experiment.root,'R3','django__django-0'))
+    assert state['status']=='control-invalid'
+    assert 'infer' not in state['stages']
+    assert not any('--output' in call for call in calls)
+
+
+def test_missing_reports_do_not_make_old_model_output_eligible_for_retry(experiment,monkeypatch):
+    calls=fake_backend(monkeypatch,experiment)
+    batch.run(experiment.root,'R3',ids=['django__django-0'])
+    target=experiment.tmp/'strict'
+    result=batch.fork_controls(experiment.root,target)
+    assert result['arms']['R3']['counts']['control-invalid']==1
+    before=len(calls)
+    batch.run(target,'R3',ids=['django__django-0'],retry_infra=True)
+    assert len(calls)==before
+
+
+def test_grade_worker_records_control_invalid_reports(experiment,monkeypatch):
+    from src.evaluation.role_smoke import ControlValidationError,CONTROL_POLICY
+    def grade(*args,expected=None,**kwargs):
+        if expected is False:raise ControlValidationError('Negative control failed PASS_TO_PASS')
+        return {'status':'resolved'}
+    monkeypatch.setattr('src.evaluation.role_smoke.grade',grade)
+    directory=experiment.tmp/'control-worker'
+    batch.grade_worker(experiment.root,'django__django-0',directory,arm='R3')
+    result=batch.read(directory/'result.json')
+    assert result['pass'] is False and result['status']=='control-invalid'
+    assert result['control_policy']==CONTROL_POLICY

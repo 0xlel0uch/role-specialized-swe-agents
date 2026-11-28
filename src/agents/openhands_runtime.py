@@ -37,6 +37,7 @@ class OpenHandsExecutor:
         from openhands.core.main import create_runtime
         from openhands.utils.async_utils import call_async_from_sync
 
+        self.last_native_event_pair = None
         self.repo_root = "/workspace/" + task["repo"].replace("/", "__") + "__" + task["version"]
         config = AppConfig(default_agent="CodeActAgent", runtime="eventstream", run_as_openhands=False,
             workspace_base=None, workspace_mount_path=None,
@@ -63,11 +64,13 @@ class OpenHandsExecutor:
         if checked and getattr(obs, "exit_code", None) != 0:
             raise RuntimeError("Sandbox setup/inspection failed: " + obs.content[:1000])
         if not checked:
+            self.last_native_event_pair = (action, obs)
             from openhands.events.serialization.event import truncate_content
             return truncate_content(obs.content + getattr(obs, "interpreter_details", ""), 30000) + f"\n[Command finished with exit code {getattr(obs, 'exit_code', 'unknown')}]"
         return obs.content
 
     def execute(self, action):
+        self.last_native_event_pair = None
         if action.fn == "execute_bash":
             if set(action.params) != {"command"}:
                 raise ValueError("execute_bash accepts command only")
@@ -77,7 +80,9 @@ class OpenHandsExecutor:
         for field in ("view_range", "insert_line"):
             if field in params:
                 params[field] = json.loads(params[field])
-        obs = self.runtime.run_action(IPythonRunCellAction(code=f"print(file_editor(**{params!r}))", include_extra=False))
+        native = IPythonRunCellAction(code=f"print(file_editor(**{params!r}))", include_extra=False)
+        obs = self.runtime.run_action(native)
+        self.last_native_event_pair = (native, obs)
         from openhands.events.serialization.event import truncate_content
         return truncate_content(obs.content, 30000)
 

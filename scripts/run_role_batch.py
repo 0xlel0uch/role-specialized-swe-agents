@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import sys
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from src.evaluation.role_batch import initialize,status,run,prepare_worker,grade_worker,load_plan
+from src.evaluation.role_batch import initialize,status,run,prepare_worker,grade_worker,load_plan,fork_controls
 from src.evaluation.smoke_support import write_json
 
 
@@ -12,9 +12,12 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     sub=p.add_subparsers(dest='command',required=True)
     default=Path('experiments/django230-roles-30turns-v1')
-    for name in ('init','run','status','stop','_prepare','_grade'):
+    for name in ('init','run','status','stop','fork-controls','_prepare','_grade'):
         cmd=sub.add_parser(name)
         cmd.add_argument('--experiment',type=Path,default=default)
+        if name=='fork-controls':
+            cmd.add_argument('--source-experiment',type=Path,required=True)
+            cmd.add_argument('--arm',choices=('R3','R4','R5'),default='R3')
         if name=='init':
             cmd.add_argument('--cohort',type=Path,default=Path('configs/evaluation/roles/django230.json'))
             cmd.add_argument('--dataset-jsonl',type=Path,required=True)
@@ -41,6 +44,8 @@ def main():
     if a.command=='init':
         plan=initialize(root,a.cohort,a.dataset_jsonl,a.training_trajectories,a.runtime_control,a.openhands_checkout,a.compatibility_tools,a.min_free_gib,a.hourly_rate)
         print(json.dumps({'initialized':str(root),'issues':len(plan['cohort']['tasks']),'arms':['R3','R4','R5']}))
+    elif a.command=='fork-controls':
+        print(json.dumps(fork_controls(a.source_experiment,root,a.arm),indent=2))
     elif a.command=='status':print(json.dumps(status(root),indent=2))
     elif a.command=='stop':
         load_plan(root,verify=False);(root/'STOP').write_text('Stop after the current issue.\n')

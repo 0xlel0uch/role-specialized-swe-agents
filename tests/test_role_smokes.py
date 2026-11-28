@@ -196,3 +196,23 @@ def test_image_preparation_selection_rejects_training_overlap_and_missing_rows()
         module.select_rows(rows,ids,[rows[0]])
     with pytest.raises(ValueError,match='exactly one'):
         module.select_rows(rows[:2],ids,[])
+
+
+def test_negative_control_rejects_p2p_regressions():
+    from src.evaluation.role_smoke import ControlValidationError
+    broken=detail(False)
+    broken['tests_status']['PASS_TO_PASS']={'success':[],'failure':['test_existing']}
+    with pytest.raises(ControlValidationError,match='Negative control failed PASS_TO_PASS'):
+        check_report(broken,row(),False)
+    # The same test failure in a MODEL patch is a legitimate unresolved score,
+    # not a control or infrastructure exception.
+    assert check_report(broken,row(),None) is False
+
+
+def test_negative_control_requires_all_p2p_even_with_partial_success():
+    from src.evaluation.role_smoke import ControlValidationError
+    metadata={**row(),'PASS_TO_PASS':['test_existing','test_second']}
+    broken=detail(False)
+    broken['tests_status']['PASS_TO_PASS']['failure']=['test_second']
+    with pytest.raises(ControlValidationError,match='PASS_TO_PASS'):
+        check_report(broken,metadata,False)

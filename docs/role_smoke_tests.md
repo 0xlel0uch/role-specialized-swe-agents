@@ -283,3 +283,10 @@ Reproduce that independent integration control with the pinned OpenHands Python:
 
 This creates a new disposable container and harmless control patch; it is separate
 from model evaluation results. Output paths must remain fresh.
+
+The strict negative-control checker now requires every expected PASS_TO_PASS
+test to remain successful for the unrelated patch (`strict-negative-p2p-v1`).
+Reference controls still require resolution and all expected successes. Model
+patches may fail tests and receive `unresolved` normally. Existing frozen v1
+runs must be re-audited into a new version using the `fork-controls` workflow in
+[the batch runbook](django230_role_batch.md), rather than bypassing source hashes.

@@ -10,6 +10,7 @@ import urllib.request
 
 from src.data.role_split import Action, augment_system, classify, numbered_lines, repo_rel
 from src.data.role_export import digest
+from src.agents.loop_detection import LOOP_POLICY, LoopDetector
 
 
 @dataclass(frozen=True)
@@ -204,6 +205,9 @@ def run_episode(spec, protocol, system, instruction, executor, client, tokenizer
         if save:
             save(deepcopy(result))
     try:
+        loop_detector = LoopDetector() if spec.run in {"R4", "R5"} else None
+        result["loop_detection"] = {"policy": LOOP_POLICY if loop_detector else "disabled-legacy-R3",
+                                    "detected": False}
         result["model_catalog"] = client.check_models(spec)
         for turn in range(spec.max_turns):
             request, omitted = compact_messages(messages, tokenizer, spec.max_context_tokens - spec.max_output_tokens, handoff_index)
@@ -216,6 +220,7 @@ def run_episode(spec, protocol, system, instruction, executor, client, tokenizer
             for key in ("prompt_tokens", "completion_tokens"):
                 result[key] += usage.get(key, 0) or 0
             messages.append({"role": "assistant", "content": content})
+            action = None
             try:
                 action, canonical, repairs = parse_with_repairs(content)
                 if repairs:
@@ -230,6 +235,8 @@ def run_episode(spec, protocol, system, instruction, executor, client, tokenizer
                     messages.append({"role": "user", "content": "EXECUTION RESULT of [" + action.fn + "]:\n" + protocol["handoff_observation"]})
                     result["handoffs"] = 1
                     phase = "coder"
+                    if loop_detector:
+                        loop_detector.reset()
                 elif action.fn == "finish":
                     result["status"] = "agent-finished" if phase == "coder" else "navigator-finished-without-handoff"
                     break
@@ -241,6 +248,8 @@ def run_episode(spec, protocol, system, instruction, executor, client, tokenizer
                         raise ValueError("Navigator must hand off before editing source")
                     fingerprint = executor.source_fingerprint() if phase == "navigator" else None
                     observation = executor.execute(action)
+                    if loop_detector:
+                        loop_detector.record_execution(executor.last_native_event_pair)
                     if phase == "navigator" and executor.source_fingerprint() != fingerprint:
                         result["status"] = "navigation-source-edit-violation"
                         event["error"] = "Runtime source changed before handoff; episode stopped, changes preserved for audit"
@@ -254,6 +263,14 @@ def run_episode(spec, protocol, system, instruction, executor, client, tokenizer
             except (ValueError, TypeError, KeyError) as error:
                 event["error"] = str(error)
                 messages.append({"role": "user", "content": "Tool error: " + str(error)})
+                if loop_detector:
+                    loop_detector.record_error(action, content, error)
+            if loop_detector and loop_detector.is_stuck():
+                result["status"] = "stuck-in-loop"
+                result["loop_detection"].update(detected=True, after_turn=turn + 1, phase=phase)
+                event["loop_detected"] = True
+                persist()
+                break
             persist()
         else:
             result["status"] = "turn-limit"

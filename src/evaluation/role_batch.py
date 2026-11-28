@@ -16,9 +16,9 @@ from src.evaluation.smoke_support import write_json, sha256, run_logged
 
 ROOT=Path(__file__).resolve().parents[2]
 SOURCES=['src/evaluation/role_batch.py','src/evaluation/role_smoke.py','src/evaluation/smoke_support.py',
- 'src/agents/two_phase.py','src/agents/openhands_runtime.py','src/agents/artifacts.py',
+ 'src/agents/two_phase.py','src/agents/openhands_runtime.py','src/agents/loop_detection.py','src/agents/artifacts.py',
  'src/data/role_split.py','src/data/role_export.py','scripts/run_role_episode.py','scripts/run_role_batch.py','scripts/host/run_role_arm.sh']
-TERMINAL={'resolved','unresolved','empty-patch','protocol-failed','infrastructure-failed'}
+TERMINAL={'resolved','unresolved','empty-patch','protocol-failed','infrastructure-failed','control-invalid'}
 
 
 def now():
@@ -55,6 +55,9 @@ def load_plan(root,verify=True):
     root=Path(root).resolve(); plan=read(root/'plan.json')
     if plan is None:raise ValueError('Initialize the experiment first')
     if verify:
+        from src.evaluation.role_smoke import CONTROL_POLICY
+        if plan.get('control_policy') != CONTROL_POLICY:
+            raise ValueError('Legacy control policy: use fork-controls to create a strict, versioned experiment; do not edit the frozen run')
         for relative,expected in plan['asset_hashes'].items():
             if sha256(root/relative)!=expected:raise ValueError(f'Frozen asset changed: {relative}')
         for relative,expected in plan['sources_sha256'].items():
@@ -66,7 +69,9 @@ def load_plan(root,verify=True):
 
 
 def initialize(root,cohort_path,dataset_path,training_path,control_path,checkout,tools,min_free_gib=40,hourly_rate=None):
+    from src.evaluation.role_smoke import CONTROL_POLICY
     from src.agents.two_phase import PARAMETER_REPAIR_POLICY
+    from src.agents.loop_detection import LOOP_POLICY
     from src.data.role_split import DEFAULT_PROTOCOL,load_protocol
     from src.data.role_export import digest
     root=Path(root).resolve()
@@ -109,8 +114,9 @@ def initialize(root,cohort_path,dataset_path,training_path,control_path,checkout
             shutil.copyfile(source,assets/name);frozen.append('assets/'+name)
         dataset=assets/'dataset.jsonl';dataset.write_text(''.join(json.dumps(row,ensure_ascii=False)+'\n' for row in selected))
         frozen.append('assets/dataset.jsonl')
-        plan={'schema':'role-batch-v1','created':now(),'cohort':cohort,'protocol_sha256':protocol_hash,
+        plan={'schema':'role-batch-v2','control_policy':CONTROL_POLICY,'created':now(),'cohort':cohort,'protocol_sha256':protocol_hash,
               'parameter_repair_policy':PARAMETER_REPAIR_POLICY,'training_source_sha256':sha256(training_path),
+              'loop_detection_policy':{'R3':'disabled-legacy-R3','R4':LOOP_POLICY,'R5':LOOP_POLICY},
               'asset_hashes':{name:sha256(root/name) for name in frozen},
               'sources_sha256':{name:sha256(ROOT/name) for name in SOURCES},
               'helper_hashes':{name:sha256(Path(tools)/name) for name in ('source.json','prepare_runtime_image.py','install_openhands_deps.py','patch_runtime_editor.py')},
@@ -145,6 +151,7 @@ def status(root,persist=False):
     age=time.time()-heartbeat.get('unix',0) if heartbeat else None
     alive=pid_alive(heartbeat.get('pid'))
     result={'experiment':str(root),'total':len(ids),'stop_requested':(root/'STOP').exists(),
+        'control_policy':plan.get('control_policy','legacy-negative-p2p-not-enforced'),
         'driver_alive':alive,'heartbeat_age_seconds':round(age,1) if age is not None else None,
         'driver':driver,'free_gib':round(shutil.disk_usage(root).free/1024**3,2),'arms':{}}
     result['health']='running' if alive and age is not None and age<90 else 'stale-heartbeat' if alive else 'driver-not-running'
@@ -167,8 +174,13 @@ def status(root,persist=False):
             'prompt_tokens':sum(r.get('prompt_tokens',0) for r in outcomes),
             'completion_tokens':sum(r.get('completion_tokens',0) for r in outcomes)}
         result['arms'][arm]['empty_patches']=sum(r.get('grading_status')=='empty-patch' for r in outcomes)
-        model_rows=[r for r in outcomes if r.get('status')!='infrastructure-failed']
+        model_rows=[r for r in outcomes if r.get('status') not in {'infrastructure-failed','control-invalid'}]
+        result['arms'][arm]['valid_model_episodes']=len(model_rows)
         result['arms'][arm]['average_turns']=sum(r.get('turns',0) for r in model_rows)/len(model_rows) if model_rows else None
+        stuck=sum(r.get('agent_stop')=='stuck-in-loop' for r in model_rows)
+        result['arms'][arm]['stuck_in_loop']=stuck
+        result['arms'][arm]['stuck_in_loop_rate']=stuck/len(model_rows) if model_rows else None
+        result['arms'][arm]['loop_detection_policy']=plan.get('loop_detection_policy',{}).get(arm,'legacy-disabled')
     if persist:write_json(root/'status.json',result)
     return result
 
@@ -226,12 +238,16 @@ def prepare_worker(root,iid,directory):
 
 
 def grade_worker(root,iid,directory,prediction=None,arm='R3'):
-    from src.evaluation.role_smoke import grade,UNRELATED_PATCH
+    from src.evaluation.role_smoke import grade,UNRELATED_PATCH,CONTROL_POLICY,ControlValidationError
     row=next(json.loads(l) for l in (root/'assets/dataset.jsonl').read_text().splitlines() if json.loads(l)['instance_id']==iid)
     directory=Path(directory)
     if prediction is None:
-        result={'reference':grade(row,row['patch'],directory/'reference',model=arm+'-reference-control',expected=True),
-                'unrelated':grade(row,UNRELATED_PATCH,directory/'unrelated',model=arm+'-unrelated-control',expected=False),'pass':True}
+        try:
+            result={'reference':grade(row,row['patch'],directory/'reference',model=arm+'-reference-control',expected=True),
+                    'unrelated':grade(row,UNRELATED_PATCH,directory/'unrelated',model=arm+'-unrelated-control',expected=False),
+                    'pass':True,'control_policy':CONTROL_POLICY}
+        except ControlValidationError as error:
+            result={'pass':False,'status':'control-invalid','control_policy':CONTROL_POLICY,'error':str(error)}
     else:
         pred=read(prediction)
         patch=pred.get('git_patch','')
@@ -333,14 +349,18 @@ def evaluate_issue(root,plan,arm,iid,active):
             return [sys.executable,ROOT/'scripts/run_role_batch.py','_grade','--experiment',root,'--instance-id',iid,'--directory',d,'--prediction',infer_path,'--arm',arm]
         grade_path=run_stage(root,plan,state,'grade',grade_command,'result.json',active)
         verdict=read(grade_path)['status']
-        protocol_ok=inference.get('handoffs')==1 and inference.get('status') in {'agent-finished','turn-limit'}
+        protocol_ok=inference.get('handoffs')==1 and inference.get('status') in {'agent-finished','turn-limit','stuck-in-loop'}
         state['status']=verdict if protocol_ok else 'protocol-failed'
         state['result']={'status':state['status'],'grading_status':verdict,'protocol_ok':protocol_ok,
             **{k:inference.get(k,0) for k in ('handoffs','turns','prompt_tokens','completion_tokens')},
             'parameter_repair_count':sum(len(e.get('parameter_tag_repairs',[])) for e in inference.get('events',[])),
-            'agent_stop':inference.get('status'),'finished':now()}
+            'agent_stop':inference.get('status'),'loop_detection':inference.get('loop_detection'), 'finished':now()}
     except Exception as error:
-        state['status']='infrastructure-failed';state['result']={'status':'infrastructure-failed','error':str(error),'finished':now()}
+        controls=state['stages'].get('controls',{})
+        evidence=read(Path(controls['directory'])/'result.json',{}) if controls.get('directory') else {}
+        invalid=controls.get('state')=='failed' and evidence.get('status')=='control-invalid'
+        state['status']='control-invalid' if invalid else 'infrastructure-failed'
+        state['result']={'status':state['status'],'error':evidence.get('error',str(error)) if invalid else str(error),'finished':now()}
     finally:
         write_json(state_path(root,arm,iid),state)
         active('cleanup',state_path(root,arm,iid).parent/'cleanup.json')
@@ -406,3 +426,112 @@ def run(root,arm,max_issues=None,retry_infra=False,ids=None):
             write_json(session,driver)
             status(root,persist=True)
         return driver
+
+
+# Only the audited first-pass implementation may be upgraded across these changes.
+# Any different inference/runtime/parser code still requires a fresh model run.
+LEGACY_CONTROL_SOURCES={
+    'src/evaluation/role_batch.py':'44f5024b03b096dadff82283bb3ef30d4fdeab35fbe05cd109e003517a03c980',
+    'src/evaluation/role_smoke.py':'6fec7393087fc289b3735fda17d3cbdff84d55b44bc8628ac04369de1dc40b45',
+    'scripts/run_role_batch.py':'ef98a2efbd270117ce59939666cfe3b510346be5fce1992474a6950a318ce7e5',
+}
+
+
+def fork_controls(source,target,arm='R3'):
+    """Re-audit existing reports into a new experiment; no builds or model calls.
+
+    Copies raw evidence unchanged, records derived classifications separately,
+    and preserves successful inference for infrastructure-only retries.
+    """
+    import tempfile
+    from src.evaluation.role_smoke import CONTROL_POLICY,check_report,ControlValidationError
+    source,target=Path(source).resolve(),Path(target).resolve()
+    if target.exists():raise FileExistsError('Preserve the target experiment; use a fresh directory')
+    if target.is_relative_to(source):raise ValueError('Target must be outside the source experiment')
+    with lock(source):
+        plan=load_plan(source,verify=False)
+        if sha256(source/'plan.json')!=(source/'plan.sha256').read_text().strip():raise ValueError('Source plan changed')
+        for name,expected in plan['asset_hashes'].items():
+            if sha256(source/name)!=expected:raise ValueError(f'Source asset changed: {name}')
+        for name,expected in plan['sources_sha256'].items():
+            current=sha256(ROOT/name)
+            if current!=expected and LEGACY_CONTROL_SOURCES.get(name)!=expected:
+                raise ValueError(f'Cannot reuse inference after changing {name}')
+        for path in (source/'episodes').glob('*/*/state.json'):
+            for step in read(path,{}).get('stages',{}).values():
+                if step.get('state')=='running':raise RuntimeError('Source has unfinished stages; finish or investigate them before forking')
+        rows={r['instance_id']:r for line in (source/'assets/dataset.jsonl').read_text().splitlines() if line.strip() for r in [json.loads(line)]}
+        target.parent.mkdir(parents=True,exist_ok=True)
+        staging=Path(tempfile.mkdtemp(prefix='.strict-controls-',dir=target.parent))
+        audit=[]
+        try:
+            shutil.copytree(source/'assets',staging/'assets',symlinks=True)
+            if (source/'prepared').exists():shutil.copytree(source/'prepared',staging/'prepared',symlinks=True)
+            else:(staging/'prepared').mkdir()
+            (staging/'episodes').mkdir()
+            if (source/'episodes'/arm).exists():shutil.copytree(source/'episodes'/arm,staging/'episodes'/arm,symlinks=True)
+            for task in plan['cohort']['tasks']:
+                iid=task['instance_id'];old=read(state_path(source,arm,iid))
+                if old is None:continue
+                state=json.loads(json.dumps(old))
+                state['reused_from']={'experiment':str(source),'state_sha256':sha256(state_path(source,arm,iid)),
+                                      'original_status':old['status'],'original_sources_sha256':plan['sources_sha256']}
+                def relative_directory(value):
+                    marker='/'+source.name+'/'
+                    if marker not in value:raise ValueError('Unknown source stage directory layout')
+                    suffix=Path(value.split(marker,1)[1])
+                    if suffix.is_absolute() or '..' in suffix.parts:raise ValueError('Unsafe source path')
+                    return suffix
+                for stage in state.get('stages',{}).values():
+                    for key in ('directory','artifact'):
+                        if stage.get(key):stage[key]=str(target/relative_directory(stage[key]))
+                control=old.get('stages',{}).get('controls',{})
+                entry={'instance_id':iid,'original_status':old['status'],'control_policy':CONTROL_POLICY,'reports':[]}
+                verdict=None
+                if control.get('directory'):
+                    directory=source/relative_directory(control['directory'])
+                    try:
+                        for label,expected in (('reference',True),('unrelated',False)):
+                            reports=list(directory.glob(f'{label}/logs/run_evaluation/*/*/*/report.json'))
+                            if len(reports)!=1:raise FileNotFoundError(f'Missing {label} report')
+                            report=reports[0]
+                            entry['reports'].append({'name':label,'source':str(report),'sha256':sha256(report)})
+                            check_report(read(report)[iid],rows[iid],expected)
+                        verdict='passed'
+                    except ControlValidationError as error:
+                        verdict='control-invalid';entry['error']=str(error)
+                    except (FileNotFoundError,KeyError,ValueError) as error:
+                        verdict='missing-control-evidence';entry['error']=str(error)
+                entry['verdict']=verdict or 'not-run'
+                if verdict=='passed':
+                    # A separate derived artifact makes the upgraded cache explicit;
+                    # original report/result files remain byte-for-byte copies.
+                    derived=Path('episodes')/arm/iid/'strict-control-audit.json'
+                    write_json(staging/derived,{'pass':True,**entry})
+                    state['stages']['controls'].update(state='done',artifact=str(target/derived),control_policy=CONTROL_POLICY)
+                elif verdict=='control-invalid':
+                    state['status']='control-invalid'
+                    state['result']={**old.get('result',{}),'status':'control-invalid','control_error':entry['error']}
+                    state['stages']['controls']['state']='failed'
+                elif (old['status'] in TERMINAL and old['status'] not in {'infrastructure-failed','control-invalid'}
+                      or old.get('stages',{}).get('infer',{}).get('state')=='done'):
+                    # Re-running controls in a rebuilt image cannot retroactively
+                    # establish eligibility of an old, unverified model episode.
+                    state['status']='control-invalid'
+                    state['result']={**old.get('result',{}),'status':'control-invalid','control_error':'Missing strict control evidence'}
+                    if state['stages'].get('controls'):state['stages']['controls']['state']='missing-evidence'
+                entry['status']=state['status'];audit.append(entry)
+                write_json(state_path(staging,arm,iid),state)
+            new=json.loads(json.dumps(plan))
+            new.update(schema='role-batch-v2',control_policy=CONTROL_POLICY,created=now(),
+                sources_sha256={name:sha256(ROOT/name) for name in SOURCES},
+                parent_experiment={'path':str(source),'plan_sha256':sha256(source/'plan.json'),
+                                   'mode':'strict-control-reaudit; completed model inference reused unchanged'})
+            write_json(staging/'plan.json',new)
+            (staging/'plan.sha256').write_text(sha256(staging/'plan.json')+'\n')
+            write_json(staging/'control-migration.json',{'source':str(source),'arm':arm,'control_policy':CONTROL_POLICY,
+                                                       'model_requests':0,'builds':0,'records':audit})
+            staging.rename(target)
+        finally:
+            if staging.exists():shutil.rmtree(staging)
+    return status(target,persist=True)

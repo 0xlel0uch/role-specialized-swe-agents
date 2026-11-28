@@ -10,6 +10,13 @@ from src.agents.two_phase import OpenAIClient, RunSpec
 from src.evaluation.smoke_support import run_logged, sample_gpu, sha256, write_json
 
 PINNED_HARNESS = 'e440817248cf29bee71ca9ab3c3a762177ab8f7c'
+CONTROL_POLICY = 'strict-negative-p2p-v1'
+
+
+class ControlValidationError(RuntimeError):
+    """A completed control report does not validate the test environment."""
+
+
 UNRELATED_PATCH = ('diff --git a/.role_smoke_control b/.role_smoke_control\n'
                    'new file mode 100644\n--- /dev/null\n+++ b/.role_smoke_control\n'
                    '@@ -0,0 +1 @@\n+Unrelated harness negative control.\n')
@@ -56,22 +63,25 @@ def test_ids(row, key):
 
 
 def check_report(detail, row, expected=None):
+    error_type = ControlValidationError if expected is not None else RuntimeError
     if detail.get('patch_successfully_applied') is not True:
-        raise RuntimeError('Grader did not apply the patch')
+        raise error_type('Grader did not apply the patch')
     if not isinstance(detail.get('resolved'), bool):
-        raise RuntimeError('Missing boolean resolution verdict')
+        raise error_type('Missing boolean resolution verdict')
     for group in ('FAIL_TO_PASS', 'PASS_TO_PASS'):
         status = detail.get('tests_status', {}).get(group, {})
         success, failure = set(status.get('success', [])), set(status.get('failure', []))
         required = test_ids(row, group)
         if group == 'FAIL_TO_PASS' and not required:
-            raise RuntimeError('Positive control needs nonempty FAIL_TO_PASS tests')
+            raise error_type('Positive control needs nonempty FAIL_TO_PASS tests')
         if not required.issubset(success | failure) or success & failure:
-            raise RuntimeError(f'Missing or contradictory {group} test results')
+            raise error_type(f'Missing or contradictory {group} test results')
         if expected is True and (required - success):
-            raise RuntimeError(f'Reference patch failed {group}')
+            raise error_type(f'Reference patch failed {group}')
+        if expected is False and group == 'PASS_TO_PASS' and (required - success):
+            raise error_type('Negative control failed PASS_TO_PASS; test environment is control-invalid')
     if expected is not None and detail['resolved'] != expected:
-        raise RuntimeError(f'Expected resolved={expected}, got {detail["resolved"]}')
+        raise error_type(f'Expected resolved={expected}, got {detail["resolved"]}')
     return detail['resolved']
 
 
@@ -115,7 +125,7 @@ def grade(row, patch, directory, model='role-smoke', expected=None):
     detail = json.loads(report.read_text())[row['instance_id']]
     resolved = check_report(detail, row, expected)
     return {'status': 'resolved' if resolved else 'unresolved', 'wall_seconds': process['wall_seconds'],
-            'report': str(report), 'expected_resolved': expected}
+            'report': str(report), 'expected_resolved': expected, 'control_policy': CONTROL_POLICY}
 
 
 def context_probe(config, tokenizer, directory):
@@ -209,6 +219,7 @@ def run_smoke(args):
             record = {'instance_id': instance, 'inference_process': process,
                       **{key: result.get(key) for key in ('status','handoffs','turns','prompt_tokens','completion_tokens','wall_seconds')}}
             record['parameter_repair_policy'] = result.get('parameter_repair_policy')
+            record['loop_detection'] = result.get('loop_detection')
             record['parameter_repair_count'] = sum(len(e.get('parameter_tag_repairs', [])) for e in result.get('events', []))
             record['controller_error_count'] = sum(bool(e.get('error')) for e in result.get('events', []))
             record['runtime_setup_and_process_overhead_seconds'] = max(0, process['wall_seconds'] - (result.get('wall_seconds') or 0))
@@ -216,7 +227,7 @@ def run_smoke(args):
             record['grading'] = grade(rows[instance], patch, issue_dir/'grade') if patch.strip() else {'status':'empty-patch', 'wall_seconds':0}
             # Fail closed on model/runtime/controller failures, even when a leftover patch can be graded.
             record['controller_pass'] = (result.get('handoffs') == 1 and
-                result.get('status') in {'agent-finished', 'turn-limit'} and
+                result.get('status') in {'agent-finished', 'turn-limit', 'stuck-in-loop'} and
                 bool(patch.strip()) and not process['timed_out'] and process['returncode'] in (0, 1))
             if not record['controller_pass']:
                 summary['failure_reasons'].append(
