@@ -29,7 +29,11 @@ class ScriptedClient:
 
 
 class FixtureExecutor:
-    def __init__(self, directory):
+    event_api = None
+
+    def __init__(self, directory, *, event_api=None):
+        self.event_api = event_api or type(self).event_api
+        self.last_native_event_pair = None
         self.repo_root = str(directory)
         self.file = Path(directory) / "calc.py"
         self.original = "def add(a, b):\n    return a - b\n"
@@ -44,6 +48,26 @@ class FixtureExecutor:
             cwd=self.repo_root, capture_output=True, text=True).returncode == 0
 
     def execute(self, action):
+        observation = self._execute(action)
+        if self.event_api is None:
+            raise RuntimeError("Scripted loop validation requires pinned event classes")
+        api = self.event_api
+        if action.fn == "execute_bash":
+            native = api.CmdRunAction(command=action.params["command"])
+            native.timeout = 300
+            obs = api.CmdOutputObservation(content=observation, command_id=0,
+                command=native.command, exit_code=0 if observation == "PASS" else 1)
+        else:
+            params = dict(action.params)
+            for field in ("view_range", "insert_line"):
+                if field in params:
+                    params[field] = json.loads(params[field])
+            native = api.IPythonRunCellAction(code=f"print(file_editor(**{params!r}))", include_extra=False)
+            obs = api.IPythonRunCellObservation(content=observation, code=native.code)
+        self.last_native_event_pair = (native, obs)
+        return observation
+
+    def _execute(self, action):
         if action.fn == "str_replace_editor":
             assert action.params["path"] == str(self.file)
             if action.params["command"] == "view":
@@ -64,8 +88,13 @@ class FixtureExecutor:
 
 def validate_r3():
     from src.training.train import WhitespaceTokenizer
+    from src.agents.loop_detection import LoopDetector
+    # Use unchanged pinned event classes/detector source without importing the
+    # model/runtime dependencies. This remains a scripted CPU-only validation.
+    from scripts.audit_r3_loops import load_detector
+    api, _ = load_detector(Path(__file__).resolve().parents[2] / "replication/OpenHands")
     with tempfile.TemporaryDirectory(prefix="role-r3-smoke-") as temp:
-        executor = FixtureExecutor(Path(temp))
+        executor = FixtureExecutor(Path(temp), event_api=api)
         before = executor.validate()
         payload = json.dumps({"files": [{"path": "calc.py", "functions": [{"name": "add", "line": 1}], "line_ranges": [[1, 2]]}]})
         client = ScriptedClient([
@@ -75,7 +104,8 @@ def validate_r3():
             call("execute_bash", command="run_fixture_tests"), call("finish")])
         spec = RunSpec("R3", "base", "base", "base")
         result = run_episode(spec, load_protocol(DEFAULT_PROTOCOL), "You are a tool-using coding agent.",
-                             "Fix add(1, 2), which currently returns the wrong answer.", executor, client, WhitespaceTokenizer())
+                             "Fix add(1, 2), which currently returns the wrong answer.", executor, client, WhitespaceTokenizer(),
+                             loop_detector=LoopDetector(api=api))
         assert not before and executor.validate()
         assert result["status"] == "agent-finished" and result["handoffs"] == 1 and result["turns"] == 5
         assert [e["phase"] for e in result["events"]] == ["navigator", "navigator", "coder", "coder", "coder"]

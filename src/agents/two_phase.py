@@ -190,7 +190,7 @@ class OpenAIClient:
         return content, result.get("usage", {})
 
 
-def run_episode(spec, protocol, system, instruction, executor, client, tokenizer, *, save=None):
+def run_episode(spec, protocol, system, instruction, executor, client, tokenizer, *, save=None, loop_detector=None):
     """Executor owns exactly one sandbox for the entire episode, including handoff."""
     started = time.monotonic()
     messages = [{"role": "system", "content": augment_system(system, protocol)}, {"role": "user", "content": instruction}]
@@ -205,8 +205,8 @@ def run_episode(spec, protocol, system, instruction, executor, client, tokenizer
         if save:
             save(deepcopy(result))
     try:
-        loop_detector = LoopDetector() if spec.run in {"R4", "R5"} else None
-        result["loop_detection"] = {"policy": LOOP_POLICY if loop_detector else "disabled-legacy-R3",
+        loop_detector = loop_detector or LoopDetector()
+        result["loop_detection"] = {"policy": LOOP_POLICY,
                                     "detected": False}
         result["model_catalog"] = client.check_models(spec)
         for turn in range(spec.max_turns):

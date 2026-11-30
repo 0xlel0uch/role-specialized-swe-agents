@@ -17,6 +17,7 @@ def native_loop_backend(monkeypatch):
     # Execute the pinned event classes/detector without GPU/runtime dependencies.
     api, _ = load_detector(ROOT / "replication/OpenHands")
     monkeypatch.setattr("src.agents.two_phase.LoopDetector", lambda: LoopDetector(api=api))
+    monkeypatch.setattr(FixtureExecutor, "event_api", api)
     return api
 
 
@@ -74,10 +75,13 @@ def test_source_edits_blocked_before_handoff(tmp_path):
     assert executor.file.read_text() == executor.original
 
 
-def test_hidden_shell_source_change_stops_episode_and_preserves_patch(tmp_path):
+def test_hidden_shell_source_change_stops_episode_and_preserves_patch(tmp_path, native_loop_backend):
     executor = FixtureExecutor(tmp_path)
     def mutate(action):
         executor.file.write_text("def add(a,b): return a+b\n")
+        executor.last_native_event_pair = (
+            native_loop_backend.CmdRunAction(command=action.params["command"]),
+            native_loop_backend.CmdOutputObservation(content="done", command=action.params["command"], command_id=0))
         return "done"
     executor.execute = mutate
     result, _, _ = execute(tmp_path, [call("execute_bash", command="python reproduce.py")], executor=executor)
@@ -118,9 +122,11 @@ def test_run_adapter_assignments_are_validated():
         RunSpec("R3", "base", "adapter", "adapter")
     with pytest.raises(ValueError):
         RunSpec("R4", "base", "nav", "coder")
+    with pytest.raises(ValueError):
+        RunSpec("R5", "base", "shared", "shared")
 
 
-@pytest.mark.parametrize("run", ["R4", "R5"])
+@pytest.mark.parametrize("run", ["R3", "R4", "R5"])
 def test_native_shell_loop_stops_before_fifth_call(tmp_path, native_loop_backend, run):
     api = native_loop_backend
     executor = FixtureExecutor(tmp_path)
@@ -140,7 +146,7 @@ def test_native_shell_loop_stops_before_fifth_call(tmp_path, native_loop_backend
     assert result["error"] is None
 
 
-@pytest.mark.parametrize("run", ["R4", "R5"])
+@pytest.mark.parametrize("run", ["R3", "R4", "R5"])
 def test_rejected_source_edit_loop_stops_without_editing(tmp_path, run):
     executor = FixtureExecutor(tmp_path)
     edit = call("str_replace_editor", command="str_replace", path=str(executor.file),
@@ -150,7 +156,8 @@ def test_rejected_source_edit_loop_stops_without_editing(tmp_path, run):
     assert executor.file.read_text() == executor.original
 
 
-def test_handoff_resets_detection_and_coder_loop_preserves_patch(tmp_path, native_loop_backend):
+@pytest.mark.parametrize("run", ["R3", "R4", "R5"])
+def test_handoff_resets_detection_and_coder_loop_preserves_patch(tmp_path, native_loop_backend, run):
     api = native_loop_backend
     executor = FixtureExecutor(tmp_path)
     def repeated(action):
@@ -164,24 +171,30 @@ def test_handoff_resets_detection_and_coder_loop_preserves_patch(tmp_path, nativ
     view = call("str_replace_editor", command="view", path=str(executor.file))
     handoff = call("handoff_to_coder", handoff='{"files":[]}')
     result, client, _ = execute(tmp_path, [view] * 3 + [handoff] + [view] * 5,
-                                run="R5", executor=executor)
+                                run=run, executor=executor)
     assert result["turns"] == len(client.requests) == 8
     assert result["status"] == "stuck-in-loop" and result["handoffs"] == 1
     assert result["loop_detection"]["phase"] == "coder"
     assert result["git_patch"] == "preserved patch"
 
 
-def test_malformed_response_loop_is_detected(tmp_path):
-    result, client, _ = execute(tmp_path, ["not a function"] * 10, run="R4")
+@pytest.mark.parametrize("run", ["R3", "R4", "R5"])
+def test_malformed_response_loop_is_detected(tmp_path, run):
+    result, client, _ = execute(tmp_path, ["not a function"] * 10, run=run)
     assert result["status"] == "stuck-in-loop" and len(client.requests) == 4
 
 
-def test_r3_keeps_legacy_stopping_policy(tmp_path):
+def test_r3_records_shared_live_stopping_policy(tmp_path):
     result, client, _ = execute(tmp_path, ["not a function"] * 6, turns=6)
+    assert result["status"] == "stuck-in-loop" and len(client.requests) == 4
+    assert result["loop_detection"]["policy"] == LOOP_POLICY
+
+
+@pytest.mark.parametrize("run", ["R3", "R4", "R5"])
+def test_nonrepeating_failures_still_reach_shared_turn_limit(tmp_path, run):
+    result, client, _ = execute(tmp_path, [f"malformed response {i}" for i in range(6)], run=run, turns=6)
     assert result["status"] == "turn-limit" and len(client.requests) == 6
-    assert result["loop_detection"]["policy"] == "disabled-legacy-R3"
-    with pytest.raises(ValueError):
-        RunSpec("R5", "base", "shared", "shared")
+    assert result["loop_detection"] == {"policy": LOOP_POLICY, "detected": False}
 
 
 def test_http_stop_suffix_is_restored_and_sampling_is_fixed():

@@ -116,7 +116,7 @@ def initialize(root,cohort_path,dataset_path,training_path,control_path,checkout
         frozen.append('assets/dataset.jsonl')
         plan={'schema':'role-batch-v2','control_policy':CONTROL_POLICY,'created':now(),'cohort':cohort,'protocol_sha256':protocol_hash,
               'parameter_repair_policy':PARAMETER_REPAIR_POLICY,'training_source_sha256':sha256(training_path),
-              'loop_detection_policy':{'R3':'disabled-legacy-R3','R4':LOOP_POLICY,'R5':LOOP_POLICY},
+              'loop_detection_policy':{arm:LOOP_POLICY for arm in ('R3','R4','R5')},
               'asset_hashes':{name:sha256(root/name) for name in frozen},
               'sources_sha256':{name:sha256(ROOT/name) for name in SOURCES},
               'helper_hashes':{name:sha256(Path(tools)/name) for name in ('source.json','prepare_runtime_image.py','install_openhands_deps.py','patch_runtime_editor.py')},

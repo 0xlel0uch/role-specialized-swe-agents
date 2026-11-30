@@ -81,6 +81,14 @@ def test_exact_cohort_is_frozen_and_tampering_rejected(experiment):
     with pytest.raises(FileExistsError):experiment.initialize()
 
 
+def test_new_plans_freeze_the_same_loop_policy_for_all_arms(experiment):
+    from src.agents.loop_detection import LOOP_POLICY
+    plan=batch.load_plan(experiment.root)
+    assert plan['loop_detection_policy']==dict.fromkeys(('R3','R4','R5'),LOOP_POLICY)
+    assert all(batch.status(experiment.root)['arms'][arm]['loop_detection_policy']==LOOP_POLICY
+               for arm in ('R3','R4','R5'))
+
+
 def test_model_protocol_failure_counts_completed_and_resume_does_not_repeat(experiment,monkeypatch):
     calls=fake_backend(monkeypatch,experiment)
     first=batch.run(experiment.root,'R3',max_issues=1)

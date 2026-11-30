@@ -1,4 +1,4 @@
-"""Pinned OpenHands loop detection for new R4/R5 episodes."""
+"""Pinned OpenHands loop detection shared by new R3/R4/R5 episodes."""
 
 from dataclasses import dataclass
 from types import SimpleNamespace

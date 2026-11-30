@@ -107,6 +107,13 @@ command instead of the manually prepared example manifest.
 
 ## AWS: run the smoke
 
+As of 2026-11-29, new R3 episodes use the same live loop detector as R4/R5,
+including repeated controller errors and reset at the accepted handoff. Keep
+the original R3 smokes/results and their post-hoc audit unchanged; use a fresh
+output such as `outputs/aws-R3-smoke-loop-01` and a new full experiment directory.
+The shared limit remains 30 model turns total. See `django230_role_batch.md` for
+the rerun commands and frozen-plan requirements.
+
 Activate the pinned OpenHands environment first. Or select its Python explicitly:
 
 ```bash

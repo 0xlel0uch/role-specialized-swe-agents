@@ -14,9 +14,9 @@ exact replication of B0/B1's scaffold or prebuilt grading environment. No pilot
 model success is required: completed model failures are valid baseline outcomes.
 The independently passing real-runtime scripted control verifies the integration.
 
-## Loop detection for R4/R5 (2026-11-27)
+## Loop detection for R3/R4/R5 (R3 enabled 2026-11-29)
 
-New R4 and R5 episodes enable the pinned OpenHands `StuckDetector`, using the
+New R3, R4 and R5 episodes enable the same pinned OpenHands `StuckDetector`, using the
 actual action/observation objects before runtime output truncation. Repeated
 actions/results, alternating patterns and repeated errors use the original
 detector's thresholds. Our custom controller errors are explicitly represented
@@ -33,12 +33,16 @@ not infrastructure failures. Status includes `stuck_in_loop` and
 `stuck_in_loop_rate` over valid completed model episodes, including protocol
 failures and empty patches. The 30-turn cap remains the fallback.
 
-R3 keeps its original stopping behavior; its saved post-hoc loop audit remains
-separate. Report this stopping-policy difference when comparing R3 to R4/R5.
+The original R3 evaluation and its post-hoc audit are historical, without live
+loop detection. Preserve those artifacts and label the new R3 evaluation as a
+rerun with live loop detection. New R3 uses the same detector, controller-error
+mapping, handoff reset, and 30-turn total budget as R4/R5. The prompt, training
+data, and handoff protocol are unchanged.
 
 **Update the AWS checkout and initialize a fresh experiment directory before
-running R4/R5.** Existing R3 plans freeze controller source hashes and must not
-be edited or resumed with changed code. The new module is included in the source
+running the R3 rerun or a new R4/R5 evaluation.** Existing plans freeze controller
+source hashes and must not be edited or resumed with changed code. Keep checkouts
+for active R4/R5 jobs unchanged until those jobs finish. The module is included in the source
 hashes, and new plans explicitly record each arm's loop policy. For example,
 use the same initialization inputs with a new path:
 
@@ -50,6 +54,42 @@ use the same initialization inputs with a new path:
 
 Set `ROLE_EXPERIMENT` to that new directory when invoking the arm/status wrappers.
 Initialize after setting the final trained adapter paths in the R4/R5 configs.
+
+### R3 rerun with live loop detection
+
+After updating a separate or idle AWS checkout, use the base-model server and
+run a fresh smoke without overwriting either old R3 smoke:
+
+```bash
+export PATH="$HOME/.local/bin:$PATH"
+OH_PYTHON="$(cd replication/OpenHands && poetry env info --executable)"
+
+"$OH_PYTHON" -u scripts/smoke_role_eval.py \
+  --manifest outputs/aws-role-prep-01/manifest.json \
+  --config configs/evaluation/roles/R3.json \
+  --output outputs/aws-R3-smoke-loop-01 \
+  --execute
+```
+
+Then initialize a new full-run directory and launch only R3:
+
+```bash
+export ROLE_EXPERIMENT="$HOME/role-specialized-swe-agents/experiments/django230-R3-loop-30turns-v1"
+
+"$OH_PYTHON" scripts/run_role_batch.py init \
+  --experiment "$ROLE_EXPERIMENT" \
+  --dataset-jsonl outputs/aws-role-prep-01/verified-test.jsonl
+
+tmux new-session -d -s r3-loop-django230 \
+  "ROLE_EXPERIMENT='$ROLE_EXPERIMENT' bash '$HOME/role-specialized-swe-agents/scripts/host/run_role_arm.sh' R3"
+
+bash scripts/host/role_status.sh R3
+```
+
+The CPU scripted controller check still uses the unchanged pinned detector and
+event definitions through a lightweight source loader, so it needs the pinned
+`replication/OpenHands` checkout but no model/runtime dependencies. Real AWS
+episodes use native runtime events through the usual OpenHands environment.
 
 ## Initialize once on AWS
 
