@@ -1,0 +1,34 @@
+# One audited pass; max_steps counts microbatches, including the final partial accumulation.
+# Benchmark one real 32K step before a full paid run.
+experiment_id: R5-navigator
+description: Canonical role-phase-v3 R5 navigator; 32K GPU benchmark pending.
+model_id: Qwen/Qwen2.5-Coder-7B-Instruct
+model_revision: c03e6d358207e414f1eca0bb1891e29f1db0e242
+data_path: data/role_split_v3/train.navigator.jsonl
+output_dir: adapters/R5-navigator
+lora_rank: 16
+lora_alpha: 32
+lora_dropout: 0.05
+target_modules:
+- q_proj
+- k_proj
+- v_proj
+- o_proj
+- gate_proj
+- up_proj
+- down_proj
+quantization: 4bit
+max_seq_len: 32768
+batch_size: 1
+gradient_accumulation_steps: 8
+learning_rate: 0.0002
+weight_decay: 0.0
+max_steps: 488
+warmup_steps: 0
+seed: 42
+train_on_input: false
+roles:
+- navigator
+truncation: head_preserving
+gradient_checkpointing: true
+loss_normalization: supervised_tokens

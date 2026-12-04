@@ -30,10 +30,10 @@ import hashlib
 import json
 import re
 from dataclasses import dataclass, field
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any
 
-DEFAULT_PROTOCOL = Path(__file__).resolve().parents[2] / "configs" / "roles" / "role_protocol_v1.json"
+DEFAULT_PROTOCOL = Path(__file__).resolve().parents[2] / "configs" / "roles" / "role_protocol_v2.json"
 
 # --------------------------------------------------------------------------- action parsing
 
@@ -61,12 +61,21 @@ def parse_action(text: str) -> Action:
     return Action(m.group(1), params)
 
 
-def repo_rel(path: str) -> str | None:
+def repo_rel(path: str, root: str | None = None) -> str | None:
     """Repo-relative path, or None for paths outside the repository."""
     path = path.strip().strip("'\"")
     if not path or path.startswith("&"):
         return None
+    if ".." in PurePosixPath(path).parts:
+        return None
     if path.startswith("/"):
+        if root:
+            try:
+                return str(PurePosixPath(path).relative_to(root))
+            except ValueError:
+                return None
+        if path.startswith("/testbed/"):
+            return path.removeprefix("/testbed/")
         m = REPO_PATH_RE.match(path)
         return m.group(1) if m else None
     while path.startswith("./"):
@@ -74,11 +83,19 @@ def repo_rel(path: str) -> str | None:
     return path or None
 
 
-def is_scratch(rel: str | None) -> bool:
+def is_scratch(rel: str | None, *, creating: bool = True) -> bool:
     """New files at the repo root or with reproduction-style names are not fixes."""
     if rel is None:
         return True
-    return "/" not in rel or bool(SCRATCH_NAME_RE.search(rel.rsplit("/", 1)[-1]))
+    p = PurePosixPath(rel)
+    name = p.name
+    if any(part in {"tests", "test", "__pycache__"} for part in p.parts):
+        return True
+    if re.match(r"(?:reproduce|debug_|scratch|test_issue|check_|tmp_|temp_)", name, re.I):
+        return True
+    if len(p.parts) == 1:
+        return bool(SCRATCH_NAME_RE.search(name)) or (creating and p.suffix not in {".toml", ".cfg", ".ini", ".yaml", ".yml"})
+    return False
 
 
 _BASH_WRITE_TARGETS = (
@@ -94,7 +111,7 @@ _HEREDOC = re.compile(r"<<-?\s*['\"]?(\w+)['\"]?\n.*?\n\1[ \t]*$", re.DOTALL | r
 _CD_PREFIX = re.compile(r"^\s*cd\s+\S+\s*&&\s*")
 
 
-def classify(action: Action) -> tuple[str, str | None]:
+def classify(action: Action, *, root: str | None = None, scratch_paths: set[str] | None = None) -> tuple[str, str | None]:
     """(label, repo-relative path or None) for one assistant action."""
     fn, p = action.fn, action.params
     if fn is None:
@@ -102,11 +119,11 @@ def classify(action: Action) -> tuple[str, str | None]:
     if fn == "finish":
         return FINISH, None
     if fn == "str_replace_editor":
-        cmd, rel = p.get("command", ""), repo_rel(p.get("path", ""))
+        cmd, rel = p.get("command", ""), repo_rel(p.get("path", ""), root)
         if cmd == "view":
             return VIEW, rel
         if cmd in ("str_replace", "insert", "undo_edit"):
-            return (EDIT, rel) if rel else (SCRATCH, None)
+            return (SCRATCH, rel) if rel in (scratch_paths or set()) or is_scratch(rel, creating=False) else (EDIT, rel)
         if cmd == "create":
             return (SCRATCH, rel) if is_scratch(rel) else (EDIT, rel)
         return OTHER, rel
@@ -117,7 +134,7 @@ def classify(action: Action) -> tuple[str, str | None]:
         wrote_scratch = False
         for pattern in _BASH_WRITE_TARGETS:
             for target in pattern.findall(cmd):
-                rel = repo_rel(target)
+                rel = repo_rel(target, root)
                 if rel and not is_scratch(rel):
                     return EDIT, rel
                 if rel and _BASH_RUN.search(cmd) is None:
@@ -128,7 +145,7 @@ def classify(action: Action) -> tuple[str, str | None]:
             first = re.split(r"[|;]|&&", cmd)[0].split()[1:]
             files = [t for t in first if not t.startswith("-") and ("/" in t or "." in t)
                      and not t[0].isdigit()]
-            return VIEW, repo_rel(files[-1]) if files else None
+            return VIEW, repo_rel(files[-1], root) if files else None
         if _BASH_SEARCH.search(cmd):
             return SEARCH, None
         if _BASH_RUN.search(cmd):
@@ -164,11 +181,17 @@ def content_text(msg: dict[str, Any]) -> str:
 
 def parse_turns(messages: list[dict[str, Any]]) -> list[Turn]:
     turns = []
+    first_user = next((content_text(m) for m in messages if m.get("role") == "user"), "")
+    root_match = re.search(r"<uploaded_files>\s*(/[^\n<]+)\s*</uploaded_files>", first_user)
+    root = root_match[1].strip() if root_match else None
+    scratch_paths: set[str] = set()
     for i, msg in enumerate(messages):
         if msg.get("role") != "assistant":
             continue
         action = parse_action(content_text(msg))
-        label, path = classify(action)
+        label, path = classify(action, root=root, scratch_paths=scratch_paths)
+        if label == SCRATCH and path and action.params.get("command") == "create":
+            scratch_paths.add(path)
         nxt = messages[i + 1] if i + 1 < len(messages) else None
         obs = content_text(nxt) if nxt and nxt.get("role") == "user" \
             and content_text(nxt).startswith(OBS_PREFIX) else ""
@@ -202,20 +225,15 @@ def edit_range(turn: Turn, seen: dict[int, str]) -> tuple[int, int] | None:
     p = turn.action.params
     cmd = p.get("command")
     if cmd == "str_replace":
-        old = p.get("old_str", "").splitlines()
-        start_idx = next((i for i, ln in enumerate(old) if ln.strip()), None)
-        if start_idx is not None:
-            first, span = old[start_idx].strip(), len(old) - start_idx
-            for n in sorted(seen):
-                if seen[n].strip() == first:
-                    return n, n + span - 1
+        old = p.get("old_str", "").strip("\n").splitlines()
+        hits = [n for n in sorted(seen) if old and all(n + offset in seen and seen[n + offset].strip() == line.strip() for offset, line in enumerate(old))]
+        if len(hits) == 1:
+            return hits[0], hits[0] + len(old) - 1
     elif cmd == "insert" and p.get("insert_line", "").strip().isdigit():
         n = int(p["insert_line"])
-        return n, n + max(len(p.get("new_str", "").splitlines()) - 1, 0)
-    elif cmd == "create":
-        return 1, max(len(p.get("file_text", "").splitlines()), 1)
-    snippet = numbered_lines(turn.observation)
-    return (min(snippet), max(snippet)) if snippet else None
+        return (n, n) if n in seen else None
+    # Never fall back to post-edit observations or invent unseen ranges.
+    return None
 
 
 # --------------------------------------------------------------------------- gold patch
@@ -279,11 +297,11 @@ def handoff_observation(protocol: dict[str, str]) -> str:
 
 def success_locations(nav: list[Turn], coder: list[Turn]) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     """Files the teacher edits after the cut, restricted to files the navigator viewed."""
-    viewed = {t.path for t in nav if t.label == VIEW and t.path}
     seen: dict[str, dict[int, str]] = {}
     for t in nav:
         if t.label == VIEW and t.path:
             seen.setdefault(t.path, {}).update(numbered_lines(t.observation))
+    viewed = {path for path, lines in seen.items() if lines}
     by_file: dict[str, dict[str, Any]] = {}
     edited_unviewed = []
     for t in coder:
@@ -395,12 +413,18 @@ def load_jsonl(path: Path) -> list[dict[str, Any]]:
 
 
 def match_task(issue_text: str, tasks: list[dict[str, Any]]) -> dict[str, Any] | None:
-    hits = [t for t in tasks if (ps := t.get("problem_statement", "").strip()) and ps in issue_text]
+    description = re.search(r"<pr_description>(.*?)</pr_description>", issue_text, re.S)
+    text = description[1].strip() if description else issue_text.strip()
+    root = re.search(r"<uploaded_files>\s*(/[^\n<]+)\s*</uploaded_files>", issue_text)
+    hits = [t for t in tasks if t.get("problem_statement", "").strip() == text]
+    if root:
+        hits = [t for t in hits if "repo" not in t or PurePosixPath(root[1].strip()).name == t["repo"].replace("/", "__") + "__" + str(t["version"])]
     return hits[0] if len(hits) == 1 else None
 
 
 def run(trajectories: list[dict[str, Any]], protocol: dict[str, str], *, source: str,
-        tasks: list[dict[str, Any]] | None = None, reference_system: str | None = None
+        tasks: list[dict[str, Any]] | None = None, reference_system: str | None = None,
+        require_task_ids: bool = False
         ) -> tuple[list[dict], list[dict]]:
     tasks = tasks or []
     by_id = {t["instance_id"]: t for t in tasks}
@@ -418,7 +442,7 @@ def run(trajectories: list[dict[str, Any]], protocol: dict[str, str], *, source:
             match_task(content_text(messages[1]), tasks) if tasks else None)
         record: dict[str, Any] = {"row": n, "source": source, "converted_from_tool_calls": converted,
                                   "instance_id": task["instance_id"] if task else traj.get("instance_id")}
-        if source == "failure" and task is None:
+        if (source == "failure" or require_task_ids) and task is None:
             record["dropped"] = "task_not_matched"
             stats.append(record)
             continue

@@ -1,8 +1,9 @@
 """Shared LoRA/QLoRA SFT entrypoint.
 
 This trains one adapter on OpenHands-style ``messages`` JSONL. It is the data
-precursor to B3 (shared adapter), not B3 itself: role-split navigator/coder
-manifests do not exist yet. Do not call a completed run a paper reproduction.
+precursor when using original trajectories; canonical role-phase-v3 manifests
+support matched R4 shared and R5 specialized adapters. Do not call a completed
+run a paper reproduction.
 
 Refuses to download 7B weights unless ``--allow-download`` is set. Refuses
 QLoRA on CPU. Does not launch AWS.
@@ -11,6 +12,7 @@ QLoRA on CPU. Does not launch AWS.
 from __future__ import annotations
 
 import argparse
+import json
 import zlib
 from pathlib import Path
 from typing import Any
@@ -70,6 +72,8 @@ def dry_run(config: LoraTrainConfig, tokenizer: Any) -> dict[str, Any]:
         "supervised_tokens": sum(ex.n_supervised for ex in examples),
         "quantization": plan.quantization,
         "lora": plan.to_peft_kwargs(),
+        "loss_normalization": config.loss_normalization,
+        "gradient_checkpointing": config.gradient_checkpointing,
     }
     write_provenance(config.output_dir, config, plan, extra={"dry_run": report})
     return report
@@ -120,7 +124,31 @@ def _load_backbone(config: LoraTrainConfig, local_model_path: Path | None, allow
     )
 
 
-def run_optimizer(model: Any, examples: list[TokenizedExample], config: LoraTrainConfig) -> dict[str, float]:
+def role_loss_totals(logits, example):
+    """Detached causal CE sums/counts on both masks; never changes training labels.
+
+    Chunk selected positions to avoid allocating another sequence-by-vocabulary
+    float32 tensor for long-context QLoRA.
+    """
+    import torch
+    totals = {}
+    with torch.no_grad():
+        for role in ("navigator", "coder"):
+            labels = getattr(example, role + "_labels")
+            if labels is None:
+                continue
+            targets = torch.tensor(labels[1:], device=logits.device)
+            positions = (targets != -100).nonzero(as_tuple=True)[0]
+            loss_sum = 0.0
+            for chunk in positions.split(128):
+                if chunk.numel():
+                    loss_sum += float(torch.nn.functional.cross_entropy(
+                        logits.detach()[0, chunk].float(), targets[chunk], reduction="sum").cpu())
+            totals[role] = (loss_sum, positions.numel())
+    return totals
+
+
+def run_optimizer(model: Any, examples: list[TokenizedExample], config: LoraTrainConfig, *, step_callback=None) -> dict[str, Any]:
     import random
 
     import torch
@@ -135,33 +163,85 @@ def run_optimizer(model: Any, examples: list[TokenizedExample], config: LoraTrai
     model.train()
     step = 0
     last_loss = 0.0
+    updates = 0
+    cumulative = {role: [0.0, 0] for role in ("navigator", "coder")}
+    has_roles = any(ex.navigator_labels is not None for ex in examples)
+    metrics_path = config.output_dir / "loss_metrics.jsonl"
+    if has_roles:
+        config.output_dir.mkdir(parents=True, exist_ok=True)
+        if metrics_path.exists():
+            raise FileExistsError(f"Refusing to overwrite loss history: {metrics_path}")
+
+    def loss_metrics():
+        total_sum = sum(v[0] for v in cumulative.values())
+        total_count = sum(v[1] for v in cumulative.values())
+        return {**{role + "_loss": value / count if count else None
+                   for role, (value, count) in cumulative.items()},
+                "combined_loss": total_sum / total_count if total_count else None,
+                "role_tokens": {role: count for role, (_, count) in cumulative.items()}}
+
+    optimizer.zero_grad()
     while step < config.max_steps:
-        example = examples[order[step % len(order)]]
-        batch = {
-            "input_ids": torch.tensor([example.input_ids], dtype=torch.long),
-            "labels": torch.tensor([example.labels], dtype=torch.long),
-            "attention_mask": torch.tensor([example.attention_mask], dtype=torch.long),
-        }
-        device = next(model.parameters()).device
-        batch = {key: value.to(device) for key, value in batch.items()}
-        loss = model(**batch).loss
-        (loss / config.gradient_accumulation_steps).backward()
-        if (step + 1) % config.gradient_accumulation_steps == 0:
-            optimizer.step()
-            optimizer.zero_grad()
-        last_loss = float(loss.detach().cpu())
-        step += 1
-        if step == 1 or step % 50 == 0 or step == config.max_steps:
-            print(f"step {step}/{config.max_steps} loss={last_loss:.4f}", flush=True)
-    return {"steps": float(step), "last_loss": last_loss, "n_examples": float(len(examples))}
+        count = min(config.gradient_accumulation_steps, config.max_steps - step)
+        group = [examples[order[(step + offset) % len(order)]] for offset in range(count)]
+        denominator = sum(ex.n_supervised for ex in group) if config.loss_normalization == "supervised_tokens" else count
+        for example in group:
+            if step_callback is not None:
+                step_callback("start", step + 1, example)
+            batch = {
+                "input_ids": torch.tensor([example.input_ids], dtype=torch.long),
+                "labels": torch.tensor([example.labels], dtype=torch.long),
+                "attention_mask": torch.tensor([example.attention_mask], dtype=torch.long),
+            }
+            device = next(model.parameters()).device
+            batch = {key: value.to(device) for key, value in batch.items()}
+            output = model(**batch)
+            loss = output.loss
+            if example.navigator_labels is not None:
+                for role, (value, tokens) in role_loss_totals(output.logits, example).items():
+                    cumulative[role][0] += value
+                    cumulative[role][1] += tokens
+            weight = example.n_supervised if config.loss_normalization == "supervised_tokens" else 1
+            (loss * (weight / denominator)).backward()
+            last_loss = float(loss.detach().cpu())
+            step += 1
+            if step == 1 or step % 50 == 0 or step == config.max_steps:
+                print(f"step {step}/{config.max_steps} loss={last_loss:.4f}", flush=True)
+                if has_roles:
+                    record = {"step": step, "experiment_id": config.experiment_id,
+                              "training_role": example.source_role,
+                              "aggregation": "cumulative_supervised_tokens",
+                              "measurement": "training_forward_with_dropout",
+                              **loss_metrics()}
+                    with metrics_path.open("a") as handle:
+                        handle.write(json.dumps(record) + "\n")
+                    print(json.dumps(record), flush=True)
+            if step_callback is not None:
+                step_callback("end", step, example)
+        optimizer.step()
+        optimizer.zero_grad()
+        updates += 1
+    return {"steps": float(step), "optimizer_updates": float(updates), "last_loss": last_loss,
+            "n_examples": float(len(examples)), **(loss_metrics() if has_roles else {})}
+
 
 
 def train(config: LoraTrainConfig, local_model_path: Path | None, allow_download: bool) -> Path:
     from transformers import AutoTokenizer
+    import random
+    import torch
+
+    random.seed(config.seed)
+    torch.manual_seed(config.seed)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(config.seed)
 
     model = _load_backbone(config, local_model_path, allow_download)
     plan = plan_from_config(config)
     model = attach_lora(model, plan)
+    if config.gradient_checkpointing:
+        model.config.use_cache = False
+        model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
     tokenizer_source = str(local_model_path) if local_model_path else config.model_id
     tokenizer = AutoTokenizer.from_pretrained(
         tokenizer_source,
