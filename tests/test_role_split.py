@@ -221,6 +221,6 @@ def test_cli_writes_rows_stats_and_checksum(tmp_path: Path, capsys):
     rows = [json.loads(l) for l in out.with_suffix(".jsonl").read_text().splitlines()]
     stats = [json.loads(l) for l in out.with_suffix(".stats.jsonl").read_text().splitlines()]
     assert [r["role"] for r in rows] == ["navigator", "coder"]
-    assert all(r["protocol"] == "role_protocol_v1" for r in rows)
+    assert all(r["protocol"] == PROTOCOL["version"] for r in rows)
     assert [s["dropped"] for s in stats] == [None, "no_edit_found"]
     assert "sha256" in capsys.readouterr().out

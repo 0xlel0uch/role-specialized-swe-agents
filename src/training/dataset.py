@@ -22,6 +22,7 @@ original behavior:
 from __future__ import annotations
 
 import json
+import hashlib
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Iterable, Iterator, Protocol, Sequence
@@ -47,10 +48,13 @@ class TokenizedExample:
     attention_mask: list[int]
     n_supervised: int
     source_role: str | None
+    navigator_labels: list[int] | None = None
+    coder_labels: list[int] | None = None
 
 
 def iter_sft_rows(path: Path, roles: Sequence[str] = ()) -> Iterator[dict]:
     allowed = set(roles)
+    sources = {}
     with path.open() as handle:
         for line_no, line in enumerate(handle, start=1):
             line = line.strip()
@@ -60,11 +64,30 @@ def iter_sft_rows(path: Path, roles: Sequence[str] = ()) -> Iterator[dict]:
                 row = json.loads(line)
             except json.JSONDecodeError as exc:
                 raise ValueError(f"{path}:{line_no} is not JSON") from exc
-            if "messages" not in row or not isinstance(row["messages"], list):
-                raise ValueError(f"{path}:{line_no} missing messages list")
             source_role = row.get("role")
             if allowed and source_role not in allowed:
                 continue
+            if row.get("schema") == "role-phase-v3":
+                from src.data.role_export import digest
+                if digest(json.loads((path.parent / "protocol.json").read_text())) != row["protocol_sha256"]:
+                    raise ValueError("Protocol snapshot hash mismatch")
+                source = (path.parent / row["trajectory_file"]).resolve()
+                if source not in sources:
+                    payload = source.read_bytes()
+                    sources[source] = (hashlib.sha256(payload).hexdigest(), [json.loads(line) for line in payload.splitlines() if line.strip()])
+                sha, trajectories = sources[source]
+                if sha != row["source_sha256"]:
+                    raise ValueError("Trajectory source hash mismatch")
+                index = row["trajectory_index"]
+                if type(index) is not int or not 0 <= index < len(trajectories):
+                    raise ValueError("Invalid trajectory index")
+                trajectory = trajectories[index]
+                if trajectory["trajectory_id"] != row["trajectory_id"] or trajectory["instance_id"] != row["instance_id"]:
+                    raise ValueError("Trajectory/issue ID mismatch")
+                row = {**row, "messages": trajectory["messages"], "assistant_roles": trajectory["assistant_roles"],
+                       "handoff_message_index": trajectory["handoff_message_index"]}
+            if "messages" not in row or not isinstance(row["messages"], list):
+                raise ValueError(f"{path}:{line_no} missing messages list; regenerate obsolete prototype manifests")
             yield row
 
 
@@ -90,10 +113,12 @@ def _fit_head_preserving(
     total = sum(len(p["ids"]) for p in pieces)
     if total > max_seq_len:
         placeholder = None
-        for p in pieces[head_n:]:
+        for index, p in enumerate(pieces[head_n:], start=head_n):
             if total <= max_seq_len:
                 break
             if p["role"] != "user":
+                continue
+            if index and "<function=handoff_to_coder>" in pieces[index - 1]["content"]:
                 continue
             if placeholder is None:
                 placeholder = _encode_turn(tokenizer, "user", ELIDED_OUTPUT)
@@ -107,10 +132,30 @@ def _fit_head_preserving(
     rest_labels = [t for p in pieces[head_n:] for t in p["labels"]]
     if len(head_ids) + len(rest_ids) <= max_seq_len:
         return head_ids + rest_ids, head_labels + rest_labels
-    budget = max_seq_len - len(head_ids)
-    if budget <= 0:
-        raise ValueError("system prompt and issue alone exceed max_seq_len")
-    return head_ids + rest_ids[-budget:], head_labels + rest_labels[-budget:]
+    # Protect every supervised action and the handoff, rather than cutting an
+    # action in half or silently losing the coder's handoff. New role manifests
+    # use multiple windows; legacy rows fail explicitly if they cannot fit.
+    mandatory = set(range(head_n))
+    for i, p in enumerate(pieces):
+        if any(label != IGNORE_INDEX for label in p["labels"]) or "<function=handoff_to_coder>" in p["content"]:
+            mandatory.add(i)
+            if "<function=handoff_to_coder>" in p["content"] and i + 1 < len(pieces):
+                mandatory.add(i + 1)
+    needed = sum(len(pieces[i]["ids"]) for i in mandatory)
+    if needed > max_seq_len:
+        raise ValueError("Task, handoff and intact targets exceed max_seq_len; use role-phase-v3 windows")
+    budget = max_seq_len - needed
+    chosen = {}
+    for i in reversed(range(len(pieces))):
+        p = pieces[i]
+        if i in mandatory:
+            chosen[i] = (p["ids"], p["labels"])
+        elif budget:
+            size = min(budget, len(p["ids"]))
+            chosen[i] = (p["ids"][-size:], p["labels"][-size:])
+            budget -= size
+    return ([token for i in sorted(chosen) for token in chosen[i][0]],
+            [token for i in sorted(chosen) for token in chosen[i][1]])
 
 
 def tokenize_messages(
@@ -138,7 +183,7 @@ def tokenize_messages(
             raise ValueError("message 'train' must be true or false")
         ids = _encode_turn(tokenizer, role, content)
         supervise = train_flag and (train_on_input or role == "assistant")
-        pieces.append({"role": role, "ids": ids,
+        pieces.append({"role": role, "ids": ids, "content": content,
                        "labels": ids if supervise else [IGNORE_INDEX] * len(ids)})
 
     if truncation == "head_preserving":
@@ -172,6 +217,15 @@ def load_tokenized_examples(
 ) -> list[TokenizedExample]:
     examples: list[TokenizedExample] = []
     for row in iter_sft_rows(path, roles=roles):
+        if row.get("schema") == "role-phase-v3":
+            if train_on_input:
+                raise ValueError("Role manifests require train_on_input=false")
+            from src.training.phase_windows import as_example, phase_windows
+            for window in phase_windows(row, tokenizer, max_seq_len):
+                example = as_example(window, row["role"])
+                if example is not None:
+                    examples.append(example)
+            continue
         try:
             example = tokenize_messages(
                 row["messages"],
@@ -181,6 +235,8 @@ def load_tokenized_examples(
                 truncation=truncation,
             )
         except ValueError:
+            if row.get("role") in {"navigator", "coder", "shared"} or truncation == "head_preserving":
+                raise
             continue
         examples.append(
             TokenizedExample(

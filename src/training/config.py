@@ -36,6 +36,8 @@ class LoraTrainConfig:
     raw: Mapping[str, Any] = field(repr=False)
     # "tail" (original R2 behavior) or "head_preserving" (keeps system prompt + issue).
     truncation: str = "tail"
+    gradient_checkpointing: bool = False
+    loss_normalization: str = "examples"
 
     @property
     def config_hash(self) -> str:
@@ -83,6 +85,11 @@ def load_lora_config(path: Path) -> LoraTrainConfig:
     truncation = str(raw.get("truncation") or "tail")
     if truncation not in {"tail", "head_preserving"}:
         raise ValueError(f"truncation must be 'tail' or 'head_preserving', got {truncation!r}")
+    normalization = raw.get("loss_normalization", "examples")
+    if normalization not in {"examples", "supervised_tokens"}:
+        raise ValueError("loss_normalization must be examples or supervised_tokens")
+    if int(raw.get("gradient_accumulation_steps", 8)) < 1:
+        raise ValueError("gradient_accumulation_steps must be positive")
     return LoraTrainConfig(
         experiment_id=str(raw["experiment_id"]),
         description=str(raw.get("description") or ""),
@@ -101,10 +108,12 @@ def load_lora_config(path: Path) -> LoraTrainConfig:
         learning_rate=float(raw.get("learning_rate") or 2e-4),
         weight_decay=float(raw.get("weight_decay") or 0.0),
         max_steps=int(raw.get("max_steps") or 50),
-        warmup_steps=int(raw.get("warmup_steps") or 5),
+        warmup_steps=int(raw.get("warmup_steps", 5)),
         seed=int(raw.get("seed") or 42),
         train_on_input=bool(raw.get("train_on_input") or False),
         roles=roles,
         raw=raw,
         truncation=truncation,
+        gradient_checkpointing=bool(raw.get("gradient_checkpointing", False)),
+        loss_normalization=normalization,
     )
